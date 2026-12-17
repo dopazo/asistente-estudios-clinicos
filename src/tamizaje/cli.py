@@ -1,0 +1,146 @@
+"""Comando `tamizaje`. Solo traduce opciones a llamadas del núcleo: no contiene lógica."""
+
+import csv
+import json
+from datetime import date
+from typing import Annotated
+
+import typer
+
+from tamizaje import RAIZ
+from tamizaje.aviso import MOTIVOS_DESCARTE, generar_aviso, registrar
+from tamizaje.datos import leer_notas
+from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, ruta_estudio, validar
+from tamizaje.evaluar import evaluar_oficial, tabla_markdown
+from tamizaje.nucleo import evaluar_nota
+
+app = typer.Typer(no_args_is_help=True, help="Asistente de tamizaje para estudios clínicos.")
+estudio_app = typer.Typer(no_args_is_help=True, help="Validar y aprobar archivos de estudio.")
+app.add_typer(estudio_app, name="estudio")
+
+SALIDA = RAIZ / "resultados"
+MOSTRAR = {"cumple": "cumple", "no_cumple": "no cumple", "sin_info": "sin información", "no_aplica": "no aplica"}
+
+
+def _cargar(estudio_id: str):
+    try:
+        return cargar_estudio(ruta_estudio(estudio_id))
+    except EstudioNoAprobado as e:
+        typer.secho(f"No se puede usar el estudio: {e}", fg="red", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def procesar(
+    estudio: Annotated[str, typer.Option(help="Id del estudio, por ejemplo EST-01")],
+    nota: Annotated[str | None, typer.Option(help="Id de una nota")] = None,
+    todas: Annotated[bool, typer.Option(help="Procesa todas las notas")] = False,
+    solo_reglas: Annotated[bool, typer.Option(help="Sin modelo de decisión: funciona sin GPU")] = False,
+):
+    """Evalúa notas y guarda fichas, avisos y datos faltantes en resultados/."""
+    est, h = _cargar(estudio)
+    notas = leer_notas()
+    if nota:
+        notas = [n for n in notas if n.nota_id == nota]
+        if not notas:
+            typer.secho(f"No existe la nota {nota}", fg="red", err=True)
+            raise typer.Exit(1)
+    elif not todas:
+        typer.secho("Indique --nota o --todas", fg="red", err=True)
+        raise typer.Exit(1)
+    if not solo_reglas:
+        typer.secho("Aún no hay modelo de decisión (fase 4): se usa solo reglas como respaldo.", fg="yellow", err=True)
+
+    carpeta = SALIDA / "fichas" / est.id
+    carpeta.mkdir(parents=True, exist_ok=True)
+    faltantes = []
+    for n in notas:
+        ficha = evaluar_nota(est, h, n)
+        if not solo_reglas:
+            ficha.lector = "reglas_respaldo"
+        aviso = generar_aviso(est, ficha)
+        (carpeta / f"{n.nota_id}.json").write_text(
+            json.dumps({"ficha": ficha.model_dump(), "aviso": aviso}, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        if aviso:
+            registrar(ficha.paciente_id, est.id, "generado")
+        faltantes += [{"nota_id": n.nota_id, "paciente_id": n.paciente_id, "criterio": c} for c in ficha.datos_faltantes]
+        if len(notas) == 1:
+            _mostrar(est, ficha, aviso)
+    with (SALIDA / f"datos_faltantes_{est.id}.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["nota_id", "paciente_id", "criterio"])
+        w.writeheader()
+        w.writerows(faltantes)
+    if len(notas) > 1:
+        typer.echo(f"{len(notas)} fichas en {carpeta}")
+
+
+def _mostrar(est, ficha, aviso):
+    nombres = {c.id: c.nombre for c in est.criterios}
+    typer.echo(f"{ficha.nota_id} · {ficha.paciente_id} · sexo {ficha.sexo_biologico} · CIE-10 {ficha.cie10 or '—'}")
+    typer.secho(f"Resultado: {ficha.resultado}", bold=True)
+    for c in ficha.criterios:
+        extra = " (dudoso)" if c.duda else ""
+        prob = f" p={c.probabilidad:.2f}" if c.probabilidad is not None else ""
+        typer.echo(f"  {nombres[c.criterio]}: {MOSTRAR[c.estado]}{extra} [{c.origen}{prob}]")
+        if c.cita:
+            typer.echo(f"      «{c.cita}»")
+    if aviso:
+        typer.echo(f"\nAviso: {aviso}")
+
+
+@app.command()
+def evaluar(
+    estudio: Annotated[str, typer.Option(help="Id del estudio")],
+    conjunto: Annotated[str, typer.Option(help="Por ahora: oficial")] = "oficial",
+):
+    """Compara S1 (palabras clave) y S2 (reglas) con las notas etiquetadas."""
+    if conjunto != "oficial":
+        typer.secho("Por ahora solo existe el conjunto oficial; los demás llegan en la fase 2.", fg="red", err=True)
+        raise typer.Exit(1)
+    est, h = _cargar(estudio)
+    typer.echo(tabla_markdown(evaluar_oficial(est, h, salida=SALIDA / "evaluacion")))
+
+
+@estudio_app.command("validar")
+def estudio_validar(estudio: str):
+    """Revisa esquema, textos literales, fuente y ejemplos del archivo."""
+    errores = validar(ruta_estudio(estudio))
+    for e in errores:
+        typer.secho(e, fg="red")
+    if errores:
+        raise typer.Exit(1)
+    typer.secho(f"{estudio}: válido", fg="green")
+
+
+@estudio_app.command("aprobar")
+def estudio_aprobar(
+    estudio: str,
+    rol: Annotated[str, typer.Option(help="Quién aprueba")] = "equipo científico",
+):
+    """Aprueba el archivo con su hash actual. Lo ejecuta la persona responsable."""
+    try:
+        h = aprobar(ruta_estudio(estudio), rol, date.today())
+    except EstudioNoAprobado as e:
+        typer.secho(str(e), fg="red", err=True)
+        raise typer.Exit(1)
+    typer.secho(f"{estudio} aprobado. sha256 {h}", fg="green")
+
+
+@app.command("registrar")
+def registrar_evento(
+    paciente: str,
+    evento: Annotated[str, typer.Argument(help="visto, acepta_evaluar o descarta")],
+    estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
+    motivo: Annotated[str | None, typer.Option(help=f"Solo para descarta: {', '.join(MOTIVOS_DESCARTE)}")] = None,
+):
+    """Registra lo que hizo el médico con un aviso."""
+    if evento not in ("visto", "acepta_evaluar", "descarta"):
+        typer.secho("Evento inválido", fg="red", err=True)
+        raise typer.Exit(1)
+    try:
+        fila = registrar(paciente, estudio, evento, motivo)  # type: ignore[arg-type]
+    except ValueError as e:
+        typer.secho(str(e), fg="red", err=True)
+        raise typer.Exit(1)
+    typer.echo(json.dumps(fila, ensure_ascii=False))

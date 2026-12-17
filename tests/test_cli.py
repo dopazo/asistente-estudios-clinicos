@@ -1,0 +1,60 @@
+"""El comando completo sobre una copia aprobada del estudio, sin escribir en resultados/."""
+
+import json
+import shutil
+from datetime import date
+
+import pytest
+from typer.testing import CliRunner
+
+import tamizaje.aviso
+import tamizaje.cli
+import tamizaje.estudio
+from tamizaje.cli import app
+from tamizaje.estudio import aprobar, ruta_estudio
+
+runner = CliRunner()
+
+
+@pytest.fixture
+def entorno(tmp_path, monkeypatch):
+    estudios = tmp_path / "estudios"
+    estudios.mkdir()
+    shutil.copy(ruta_estudio("EST-01"), estudios / "EST-01.yaml")
+    aprobar(estudios / "EST-01.yaml", "pruebas", date(2026, 12, 17))
+    monkeypatch.setattr(tamizaje.estudio, "CARPETA_ESTUDIOS", estudios)
+    monkeypatch.setattr(tamizaje.cli, "SALIDA", tmp_path / "resultados")
+    monkeypatch.setattr(tamizaje.aviso, "REGISTRO", tmp_path / "resultados" / "registro.jsonl")
+    return tmp_path / "resultados"
+
+
+def test_procesar_una_nota(entorno):
+    r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--nota", "NOTA-028", "--solo-reglas"])
+    assert r.exit_code == 0, r.output
+    assert "no_candidato" in r.output and "insulina glargina" in r.output
+    ficha = json.loads((entorno / "fichas" / "EST-01" / "NOTA-028.json").read_text(encoding="utf-8"))
+    assert ficha["ficha"]["lector"] == "reglas" and ficha["aviso"] is None
+
+
+def test_procesar_todas_y_respaldo(entorno):
+    r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--todas"])
+    assert r.exit_code == 0, r.output
+    fichas = list((entorno / "fichas" / "EST-01").glob("*.json"))
+    assert len(fichas) == 60
+    assert json.loads(fichas[0].read_text(encoding="utf-8"))["ficha"]["lector"] == "reglas_respaldo"
+    assert (entorno / "datos_faltantes_EST-01.csv").exists()
+    assert (entorno / "registro.jsonl").exists()
+
+
+def test_evaluar(entorno):
+    r = runner.invoke(app, ["evaluar", "--estudio", "EST-01", "--conjunto", "oficial"])
+    assert r.exit_code == 0, r.output
+    assert "210/210" in r.output
+    assert (entorno / "evaluacion" / "EST-01_oficial.json").exists()
+
+
+def test_registrar(entorno):
+    assert runner.invoke(app, ["registrar", "PAC-303", "visto"]).exit_code == 0
+    assert runner.invoke(app, ["registrar", "PAC-303", "descarta", "--motivo", "otro"]).exit_code == 0
+    assert runner.invoke(app, ["registrar", "PAC-303", "descarta"]).exit_code == 1
+    assert len((entorno / "registro.jsonl").read_text(encoding="utf-8").splitlines()) == 2

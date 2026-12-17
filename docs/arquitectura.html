@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de estudios clínicos: el flujo</title>
+<style>
+:root{
+  --ink:#1d2430; --muted:#5d6878; --line:#dfe3ea; --paper:#fbfaf7; --card:#fff;
+  --favor:#2f7d5b; --favor-bg:#e5f3ec;
+  --descarta:#b8433a; --descarta-bg:#f8e6e3;
+  --falta:#b07a12; --falta-bg:#fbf1dc;
+  --na:#8a93a3; --na-bg:#eef0f4;
+  --accent:#34506f; --accent-bg:#e8eef5;
+  --a-mask:#5d6878; --a-mask-bg:#eef0f4;
+  --a-rule:#2d6a8a; --a-rule-bg:#e3f0f6;
+  --a-model:#6b4fa0; --a-model-bg:#efe9f8;
+  --a-code:#1d2430; --a-code-bg:#f1f2f4;
+  --a-person:#2f7d5b; --a-person-bg:#e5f3ec;
+  --a-study:#9a6a00; --a-study-bg:#fff4c7;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+header{max-width:980px;margin:0 auto;padding:36px 20px 8px}
+header h1{font-size:26px;margin:0 0 4px}
+header p{margin:0;color:var(--muted)}
+nav{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.95);border-bottom:1px solid var(--line)}
+nav ol{display:flex;list-style:none;margin:0 auto;padding:0 12px;max-width:980px;overflow-x:auto}
+nav li{flex:1 0 auto}
+nav a{display:block;padding:9px 8px 7px;text-decoration:none;color:var(--muted);font-size:13px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a b{display:inline-block;width:19px;height:19px;border-radius:50%;background:var(--na-bg);text-align:center;line-height:19px;font-size:11px;margin-right:5px}
+nav a.visto b{background:var(--accent);color:#fff}
+nav a.activo{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:0 20px 60px}
+section{padding:40px 0 10px;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font-size:21px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;font-family:system-ui,"Segoe UI",sans-serif}
+.favor{background:var(--favor-bg);color:var(--favor)}
+.descarta{background:var(--descarta-bg);color:var(--descarta)}
+.falta{background:var(--falta-bg);color:var(--falta)}
+.na{background:var(--na-bg);color:var(--na)}
+.small{font-size:12.5px;color:var(--muted)}
+.honesto{font-size:12.5px;color:var(--falta);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+button{font:inherit}
+
+/* ---------- flujo ---------- */
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.controles .ej{display:flex;flex-wrap:wrap;gap:6px}
+.controles .ej button{border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.controles .ej button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.controles .nav-paso{margin-left:auto;display:flex;gap:6px;align-items:center}
+.controles .nav-paso button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;cursor:pointer}
+.leyenda-actores{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.leyenda-actores span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+.flujo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px 22px}
+.flujo svg.flechas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.nodo{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:9px 12px 10px;cursor:pointer;transition:opacity .25s, box-shadow .25s}
+.nodo.span{grid-column:1 / span 2}
+.nodo .cab{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14.5px}
+.nodo .cab i{font-style:normal;display:inline-flex;width:21px;height:21px;border-radius:50%;background:var(--c);color:#fff;font-size:11.5px;align-items:center;justify-content:center;flex:none}
+.nodo .ej{font-family:var(--mono);font-size:12.5px;margin-top:6px;padding:6px 8px;background:var(--cb);border-radius:6px;line-height:1.55;min-height:22px}
+.nodo .usa{display:inline-block;margin-top:6px;font-size:11.5px;background:var(--a-study-bg);color:var(--a-study);border-radius:5px;padding:1px 7px;font-weight:600}
+.flujo.paso .nodo{opacity:.32}
+.flujo.paso .nodo.on{opacity:1;box-shadow:0 0 0 3px rgba(52,80,111,.2)}
+.flujo.paso .nodo.ref{opacity:1}
+.nodo.estudio{background:var(--a-study-bg);border-color:#ecd78f}
+.nodo.estudio .ej{background:#fff}
+.mask{background:#1d2430;color:#fff;border-radius:3px;padding:0 4px;font-size:11.5px}
+.hl{background:#fff4c7;border-radius:3px}
+.explica{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--accent-bg);font-size:14.5px;min-height:44px}
+.explica b{color:var(--accent)}
+
+/* ---------- estudio ---------- */
+.crit div{padding:6px 10px;border-radius:6px;cursor:pointer;font-size:14px;border:1px solid transparent}
+.crit div:hover{background:#f3f5f8}
+.crit div.sel{background:var(--a-study-bg);border-color:#ecd78f}
+.crit .g{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;cursor:default;padding-top:10px}
+pre.yaml{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;min-height:230px}
+.o-texto{background:var(--accent-bg);border-radius:3px}.o-persona{background:var(--a-study-bg);border-radius:3px}.o-ejemplo{background:var(--favor-bg);border-radius:3px}.yc{color:#8a93a3}
+.origen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+.origen span{padding:2px 8px;border-radius:6px}
+
+/* ---------- simulador ---------- */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.presets button{border:1px dashed #a9b8c9;background:none;border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer}
+.presets button.on{background:var(--accent-bg);border-style:solid}
+.ctl{margin-bottom:11px}
+.ctl .t{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;font-size:13px;cursor:pointer}
+.seg.r button.on{border-color:var(--a-rule);background:var(--a-rule-bg);font-weight:600}
+.seg.m button.on{border-color:var(--a-model);background:var(--a-model-bg);font-weight:600}
+.seg.k button.on{border-color:var(--accent);background:var(--accent-bg);font-weight:600}
+input[type=range]{width:100%}
+input[type=range]:disabled{opacity:.35}
+.regla-fusion{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;align-items:center}
+.regla-fusion div{padding:5px 8px;border-radius:6px;opacity:.35}
+.regla-fusion div.on{opacity:1;background:#f1f3f6;font-weight:600}
+.barra{position:relative;height:26px;border-radius:6px;background:#eef0f4;margin:6px 0 2px;overflow:hidden}
+.barra .fill{position:absolute;left:0;top:0;bottom:0;background:var(--a-model-bg);border-right:2px solid var(--a-model)}
+.barra .u{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink)}
+.barra .u span{position:absolute;top:5px;left:4px;font-size:11px;font-family:var(--mono);white-space:nowrap}
+.resultado-sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.balanza{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13.5px}
+.balanza .f{color:var(--muted)}
+
+/* ---------- medición ---------- */
+.conj{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:13.5px;margin:5px 0}
+.puntos{display:flex;flex-wrap:wrap;gap:3px}
+.puntos i{width:11px;height:11px;border-radius:2px;display:inline-block;background:var(--c)}
+.congelar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:12.5px;color:var(--descarta);font-weight:600}
+.congelar::before,.congelar::after{content:"";flex:1;border-top:2px dashed var(--descarta)}
+.metricas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.metricas span{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px}
+.metricas b{color:var(--accent);margin-right:4px}
+
+/* ---------- fases ---------- */
+.fases{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+@media (max-width:760px){.fases{grid-template-columns:repeat(4,1fr)}}
+.fase{border-radius:8px;padding:9px 8px;font-size:12.5px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:70px}
+.fase b{display:block;font-size:11px;color:var(--muted)}
+.fase.min{border-top:5px solid var(--accent)}
+.fase.gen{border-top:5px solid var(--a-model)}
+.fase.opc{border-top:5px dashed #a9b8c9}
+.fase.on{outline:2px solid var(--ink)}
+#faseDet{margin-top:10px;font-size:14px;min-height:44px}
+footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Asistente de estudios clínicos</h1>
+  <p>Cómo pasa una nota clínica a un aviso para el médico.</p>
+</header>
+
+<nav><ol>
+  <li><a href="#flujo"><b>1</b>El flujo</a></li>
+  <li><a href="#estudio"><b>2</b>El archivo del estudio</a></li>
+  <li><a href="#fusion"><b>3</b>Reglas + modelo</a></li>
+  <li><a href="#medicion"><b>4</b>Cómo se mide</a></li>
+  <li><a href="#fases"><b>5</b>Fases</a></li>
+</ol></nav>
+
+<main>
+
+<!-- 1. FLUJO -->
+<section id="flujo">
+  <h2>1 · El flujo, con una nota real</h2>
+  <p class="sub">Elige una nota y avanza con ▶. Cada caja muestra qué le pasa a esa nota.</p>
+
+  <div class="controles">
+    <div class="ej" id="ejemplos"></div>
+    <div class="nav-paso"><button id="prev">◀</button><span class="small" id="pasoN"></span><button id="next">▶</button><button id="todo">ver todo</button></div>
+  </div>
+  <div class="leyenda-actores">
+    <span style="--c:var(--a-study)">archivo del estudio</span>
+    <span style="--c:var(--a-mask)">enmascarador</span>
+    <span style="--c:var(--a-rule)">reglas</span>
+    <span style="--c:var(--a-model)">modelo de decisión</span>
+    <span style="--c:var(--a-code)">código</span>
+    <span style="--c:var(--a-person)">persona</span>
+  </div>
+
+  <div class="flujo" id="diagrama">
+    <svg class="flechas" id="flechas"></svg>
+    <div class="nodo span estudio" data-n="estudio" data-p="0" style="--c:var(--a-study);--cb:#fff"><div class="cab"><i>0</i>Antes, una vez por estudio: el archivo EST-01.yaml</div><div class="ej" id="e-estudio"></div></div>
+    <div class="nodo span" data-n="nota" data-p="1" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>1</i>Llega la nota</div><div class="ej" id="e-nota"></div></div>
+    <div class="nodo span" data-n="mask" data-p="2" style="--c:var(--a-mask);--cb:var(--a-mask-bg)"><div class="cab"><i>2</i>Enmascarar datos personales</div><div class="ej" id="e-mask"></div></div>
+    <div class="nodo span" data-n="orac" data-p="3" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>3</i>Numerar oraciones</div><div class="ej" id="e-orac"></div></div>
+    <div class="nodo" data-n="reglas" data-p="4" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>4</i>Reglas <span class="small">· en paralelo</span></div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y ejemplos</span></div>
+    <div class="nodo" data-n="modelo" data-p="4" style="--c:var(--a-model);--cb:var(--a-model-bg)"><div class="cab"><i>4</i>Modelo de decisión <span class="small">· en paralelo</span></div><div class="ej" id="e-modelo"></div><span class="usa">usa: preguntas</span></div>
+    <div class="nodo span" data-n="fusion" data-p="5" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>5</i>Fusión</div><div class="ej" id="e-fusion"></div><span class="usa">usa: umbrales</span></div>
+    <div class="nodo span" data-n="res" data-p="6" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>6</i>Resultado del paciente</div><div class="ej" id="e-res"></div><span class="usa">usa: inclusión o exclusión de cada criterio</span></div>
+    <div class="nodo" data-n="ficha" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Ficha: evidencia por criterio</div><div class="ej" id="e-ficha"></div></div>
+    <div class="nodo" data-n="aviso" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Aviso al médico</div><div class="ej" id="e-aviso"></div></div>
+    <div class="nodo span" data-n="persona" data-p="8" style="--c:var(--a-person);--cb:var(--a-person-bg)"><div class="cab"><i>8</i>Decide una persona</div><div class="ej" id="e-persona"></div></div>
+  </div>
+  <div class="explica" id="explica"></div>
+</section>
+
+<!-- 2. ESTUDIO -->
+<section id="estudio">
+  <h2>2 · El archivo del estudio</h2>
+  <p class="sub">El motor no sabe de diabetes: todo sale de este archivo. Haz clic en un criterio.</p>
+  <div class="grid2">
+    <div class="card crit" id="crit"></div>
+    <div class="card"><pre class="yaml" id="yaml"></pre>
+      <div class="origen"><span class="o-texto">del texto</span><span class="o-ejemplo">ejemplo del texto = prueba</span><span class="o-persona">lo agrega una persona</span></div>
+    </div>
+  </div>
+  <p class="small">Una persona del equipo científico lo aprueba. Si después cambia, hay que aprobarlo de nuevo.</p>
+</section>
+
+<!-- 3. FUSION -->
+<section id="fusion">
+  <h2>3 · Reglas + modelo: quién gana</h2>
+  <p class="sub">Elige un caso o mueve los controles.</p>
+  <div class="presets" id="presets"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ctl"><span class="t">Criterio</span><div class="seg k" id="cTipo"></div></div>
+      <div class="ctl"><span class="t">Reglas</span><div class="seg r" id="cRegla"></div></div>
+      <div class="ctl"><span class="t">Modelo</span><div class="seg m" id="cModelo"></div></div>
+      <div class="ctl"><span class="t">Probabilidad del modelo · <span id="pV"></span></span><input type="range" id="cP" min="0.5" max="1" step="0.01"></div>
+      <div class="ctl"><span class="t">Umbral general · <span id="gV"></span></span><input type="range" id="cG" min="0.5" max="0.99" step="0.01"></div>
+      <div class="ctl"><span class="t">Umbral descarta · <span id="dV"></span></span><input type="range" id="cD" min="0.5" max="0.99" step="0.01"></div>
+    </div>
+    <div class="card">
+      <div class="regla-fusion" id="tablaF"></div>
+      <div id="barra"></div>
+      <div class="resultado-sim"><span>Criterio:</span><span id="oE"></span><span>→ paciente:</span><span id="oP"></span></div>
+    </div>
+  </div>
+  <div class="balanza">
+    <span class="chip na">umbral ↑</span><span class="f">→</span><span>el modelo decide menos solo</span><span class="f">→</span>
+    <span class="chip favor">candidatos perdidos ↓</span><span class="chip falta">revisiones ↑</span>
+  </div>
+  <p class="honesto">Probabilidades ilustrativas: aún no se ejecuta ningún modelo. La lógica es la de la spec.</p>
+</section>
+
+<!-- 4. MEDICION -->
+<section id="medicion">
+  <h2>4 · Cómo se mide</h2>
+  <p class="sub">Un cuadrado = una nota. Las oficiales salen de una plantilla, así que se agregan notas difíciles propias.</p>
+  <div id="conjuntos"></div>
+  <div class="metricas">
+    <span><b>1</b>Candidatos perdidos = 0</span>
+    <span><b>2</b>Avisos equivocados</span>
+    <span><b>3</b>Macro-F1 frente a palabras clave</span>
+    <span><b>4</b>Revisiones evitables</span>
+    <span><b>5</b>Citas literales 100 % · datos filtrados 0</span>
+  </div>
+</section>
+
+<!-- 5. FASES -->
+<section id="fases">
+  <h2>5 · Fases</h2>
+  <p class="sub">Haz clic en una fase.</p>
+  <div class="fases" id="fasesG"></div>
+  <div class="card" id="faseDet"></div>
+</section>
+
+</main>
+<footer>Fuente: docs/spec-asistente-estudios.md · notas y etiquetas de 03_estudios_clinicos/ (ficticias).</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(t,a={},html='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=html;return e;};
+const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
+
+/* nav */
+const links=$$('nav a'), secs=links.map(a=>$(a.getAttribute('href')));
+function marcar(){const y=scrollY+120;let k=0;secs.forEach((s,i)=>{if(s.offsetTop<=y)k=i});links.forEach((a,i)=>{a.classList.toggle('activo',i===k);a.classList.toggle('visto',i<=k)})}
+addEventListener('scroll',marcar,{passive:true});marcar();
+
+/* ===== 1. flujo ===== */
+const EJ={
+ 'NOTA-028':{tab:'NOTA-028 · usa insulina',
+  estudio:'insulina: exclusión · términos [insulina, glargina…] · umbrales 0,80 / 0,90',
+  nota:'PAC-328 · mujer · 11 oraciones<br>«…Medicamentos: metformina 850 mg cada 12 horas, insulina glargina 20 UI cada noche…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O05 Función renal: … VFG estimada 73 mL/min.<br><span class="hl">O06 Medicamentos: metformina 850 mg…, insulina glargina 20 UI cada noche…</span><br>O07 Test de embarazo negativo.',
+  reglas:'insulina → <b>usa</b><br>firme · O06',
+  modelo:'¿Usa insulina? → <b>usa</b><br>evidencia → O06',
+  fusion:'Regla firme: manda → insulina = <b>cumple</b> (la exclusión se da)',
+  res:chip('descarta','No candidato')+' una exclusión se da',
+  ficha:'Usa insulina (excluye)<br>cita: «Medicamentos: … insulina glargina 20 UI cada noche…»',
+  aviso:'No se genera.',
+  persona:'Nada que decidir: no hubo aviso.'},
+ 'NOTA-025':{tab:'NOTA-025 · falta HbA1c',
+  estudio:'hba1c: inclusión · términos [HbA1c, hemoglobina glicosilada] · rango 7,5–10',
+  nota:'PAC-325 · mujer · 11 oraciones<br>«…Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O03 Antecedentes: Diabetes mellitus tipo 2…<br><span class="hl">O04 Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL.</span><br>(ninguna dice HbA1c)',
+  reglas:'hba1c → <b>nada</b><br>no está el término',
+  modelo:'¿Qué oración informa la HbA1c? → <b>other</b> (ninguna)',
+  fusion:'Nada + sin dato → hba1c = <b>sin información</b>',
+  res:chip('falta','Revisar')+' falta HbA1c y nada lo descarta',
+  ficha:'HbA1c: sin información<br>→ va a datos_faltantes.csv del equipo científico',
+  aviso:'«PAC-325: podría calificar para EST-01, pero falta información. … Falta: HbA1c. …» (37 palabras)',
+  persona:'El médico decide si pide el examen.'},
+ 'NOTA-003':{tab:'NOTA-003 · candidato',
+  estudio:'hba1c: inclusión · términos [HbA1c, hemoglobina glicosilada] · rango 7,5–10',
+  nota:'PAC-303 · hombre · 11 oraciones<br>«…Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O03 Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019…<br><span class="hl">O04 Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.</span>',
+  reglas:'hba1c → 9,1 está en 7,5–10<br><b>cumple</b> · firme · O04',
+  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>',
+  fusion:'Regla firme → hba1c = <b>cumple</b>. Igual con los otros 6 criterios.',
+  res:chip('favor','Posible candidato')+' 3 inclusiones, ninguna exclusión',
+  ficha:'7 criterios, cada uno con su cita literal',
+  aviso:'«PAC-303: posible candidato a EST-01. Cumple edad (50 años), diabetes tipo 2 (abril de 2019) y HbA1c (9,1 %). …» (49 palabras)',
+  persona:'El médico decide si conversa con el paciente.'},
+ 'NOTA-009':{tab:'NOTA-009 · datos personales',
+  estudio:'hba1c: inclusión · rango 7,5–10',
+  nota:'PAC-309 · mujer · 12 oraciones<br>«…Datos de contacto: Fernanda Vergara Pizarro, teléfono +56 9 5550 5687.»',
+  mask:'«Datos de contacto: <span class="mask">[NOMBRE]</span>, teléfono <span class="mask">[TELÉFONO]</span>.»',
+  orac:'<span class="hl">O04 Exámenes recientes: HbA1c 6,8 %, colesterol LDL 96 mg/dL.</span><br>…<br>O12 Datos de contacto: <span class="mask">[NOMBRE]</span>, teléfono <span class="mask">[TELÉFONO]</span>.',
+  reglas:'hba1c → 6,8 &lt; 7,5<br><b>no cumple</b> · firme · O04',
+  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>',
+  fusion:'Regla firme → hba1c = <b>no cumple</b>',
+  res:chip('descarta','No candidato')+' HbA1c fuera de rango',
+  ficha:'HbA1c fuera de rango, con su cita<br>sin nombre ni teléfono',
+  aviso:'No se genera.',
+  persona:'Nada que decidir: no hubo aviso.'},
+};
+const PASOS=[
+ '<b>0 · Archivo del estudio.</b> Obligatorio: dice qué buscar, qué preguntar y con qué umbrales. Para EST-01 se escribe primero a mano; generarlo desde el texto vendrá después.',
+ '<b>1 · La nota llega</b> en texto libre, sin formato fijo. Nunca sale del equipo.',
+ '<b>2 · Se ocultan los datos personales</b> con etiquetas como [NOMBRE]. Regex para teléfonos, correos y RUT; un modelo local, aún por elegir, para los nombres.',
+ '<b>3 · Se numeran las oraciones</b> (O01, O02…). Sin modelo. Sirve para que después el modelo responda con un número y no pueda inventar una cita.',
+ '<b>4 · Dos lectores en paralelo,</b> sin verse. <b>Reglas:</b> buscan los términos y sinónimos del archivo, entienden negaciones y comparan números; dicen si están seguras (firme) o no (flexible). <b>Modelo:</b> por criterio, elige la oración de evidencia y, si corresponde, qué dice, con su probabilidad.',
+ '<b>5 · Fusión.</b> Regla firme: gana la regla. Regla flexible: el modelo debe coincidir. Reglas sin nada: decide el modelo solo si supera el umbral (0,90 si descarta, 0,80 si no). Si no: «sin información».',
+ '<b>6 · Resultado.</b> Algo descarta → no candidato (el descarte gana aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
+ '<b>7 · Salidas.</b> Ficha: el detalle por criterio, con la cita literal y quién decidió. Aviso: el resumen para el médico, solo si podría calificar. Lo que falta va al equipo científico (datos_faltantes.csv).',
+ '<b>8 · Decide el médico.</b> Se registra si vio el aviso, si aceptó evaluar o si lo descartó.',
+];
+let ej='NOTA-028', paso=0, todo=false;
+Object.entries(EJ).forEach(([k,v])=>{const b=el('button',{},v.tab);b.dataset.k=k;b.onclick=()=>{ej=k;pinta()};$('#ejemplos').appendChild(b)});
+$('#prev').onclick=()=>{todo=false;paso=Math.max(0,paso-1);pinta()};
+$('#next').onclick=()=>{todo=false;paso=Math.min(PASOS.length-1,paso+1);pinta()};
+$('#todo').onclick=()=>{todo=!todo;pinta()};
+$$('.nodo').forEach(n=>n.onclick=()=>{todo=false;paso=+n.dataset.p;pinta()});
+function pinta(){
+  const d=EJ[ej];
+  $$('#ejemplos button').forEach(b=>b.classList.toggle('on',b.dataset.k===ej));
+  ['estudio','nota','mask','orac','reglas','modelo','fusion','res','ficha','aviso','persona'].forEach(k=>$('#e-'+k).innerHTML=d[k]);
+  $('#diagrama').classList.toggle('paso',!todo);
+  $$('.nodo').forEach(n=>{n.classList.toggle('on',+n.dataset.p===paso); n.classList.toggle('ref',[4,5,6].includes(paso)&&n.dataset.n==='estudio');});
+  $('#pasoN').textContent= todo?'':`${paso} / ${PASOS.length-1}`;
+  $('#todo').textContent= todo?'paso a paso':'ver todo';
+  $('#explica').innerHTML= todo?'Vista completa. Usa ◀ ▶ para recorrerla paso a paso.':PASOS[paso];
+  requestAnimationFrame(flechas);
+}
+const ARISTAS=[['nota','mask'],['mask','orac'],['orac','reglas'],['orac','modelo'],['reglas','fusion'],['modelo','fusion'],['fusion','res'],['res','ficha'],['res','aviso'],['aviso','persona'],['ficha','persona']];
+function flechas(){
+  const base=$('#diagrama').getBoundingClientRect(), r=n=>$(`.nodo[data-n="${n}"]`).getBoundingClientRect();
+  let s='<defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7d8796"/></marker></defs>';
+  ARISTAS.forEach(([a,b])=>{
+    const A=r(a),B=r(b);
+    const x1=A.left+A.width/2-base.left, y1=A.bottom-base.top, x2=B.left+B.width/2-base.left, y2=B.top-base.top-2, ym=(y1+y2)/2;
+    s+=`<path d="M${x1},${y1} C${x1},${ym} ${x2},${ym} ${x2},${y2}" fill="none" stroke="#7d8796" stroke-width="1.6" marker-end="url(#pt)"/>`;
+  });
+  $('#flechas').innerHTML=s;
+}
+addEventListener('resize',flechas);
+pinta();
+
+/* ===== 2. estudio ===== */
+const CRIT=[
+ {g:'Inclusión'},
+ {t:'Edad de 40 a 75 años.',y:`id: <T>edad</T> · tipo: <T>inclusion</T>
+verificacion:
+  clase: rango_numerico
+  terminos: <T>[años]</T>  numero_antes: <T>true</T>
+  minimo: <T>40</T>   maximo: <T>75</T>
+ejemplos:
+  - <E>"paciente de 58 años" → cumple</E>`},
+ {t:'Diabetes tipo 2 diagnosticada hace 1 año o más.',y:`id: <T>diagnostico</T> · tipo: <T>inclusion</T>
+verificacion:
+  clase: antiguedad
+  terminos: <T>[diabetes mellitus tipo 2]</T>
+  minimo_meses: <T>12</T>
+sinonimos: <P>[DM2]</P>
+equivalentes:
+  no_cumple: <P>[diabetes tipo 1, DM1]</P>
+ejemplos:
+  - <E>"…diagnosticada en marzo de 2020" → cumple</E>`},
+ {t:'HbA1c entre 7,5 % y 10,0 %.',y:`id: <T>hba1c</T> · tipo: <T>inclusion</T>
+verificacion:
+  clase: rango_numerico
+  terminos: <T>[HbA1c, hemoglobina glicosilada]</T>
+  minimo: <T>7.5</T>   maximo: <T>10.0</T>
+sinonimos: <P>[A1c, Hb glicada]</P>
+ejemplos:
+  - <E>"HbA1c 8,4 %" → cumple</E>`},
+ {g:'Exclusión'},
+ {t:'Embarazo. No aplica a hombres ni a mayores de 50.',y:`id: <T>embarazo</T> · tipo: <T>exclusion</T>
+aplica_si: <T>{sexo_biologico: ["2"], edad_maxima: 50, edad_segun: edad}</T>  <C># 2 = Mujer (N°231)</C>
+verificacion:
+  clase: presencia
+  terminos: <T>[embarazo]</T>
+equivalentes:
+  no_cumple: <P>[histerectomía, menopausia]</P>
+pregunta: <P>¿Está embarazada actualmente?</P>`},
+ {t:'Insuficiencia renal grave (VFG menor de 30 mL/min).',y:`id: <T>renal</T> · tipo: <T>exclusion</T>
+verificacion:
+  clase: rango_numerico
+  terminos: <T>[VFG]</T>
+  maximo: <T>30</T>  incluye_limites: <T>false</T>  <C># 30 no excluye</C>
+equivalentes:
+  cumple: <P>[ERC etapa 4, ERC etapa 5, diálisis]</P>
+ejemplos:
+  - <E>"VFG estimada 72 mL/min" → no_cumple</E>`},
+ {t:'Uso de insulina.',y:`id: <T>insulina</T> · tipo: <T>exclusion</T>
+verificacion:
+  clase: presencia
+  terminos: <T>[insulina]</T>
+sinonimos: <P>[glargina, Lantus, NPH]</P>
+pregunta: <P>¿Usa insulina actualmente?</P>
+aclaraciones: <P>[No cuenta la de familiares.]</P>
+ejemplos:
+  - <E>"No usa insulina" → no_cumple</E>`},
+ {t:'Otro estudio clínico en los últimos 6 meses.',y:`id: <T>otro_estudio</T> · tipo: <T>exclusion</T>
+verificacion:
+  clase: presencia
+  terminos: <T>[estudio clínico]</T> <P>[estudio, ensayo]</P>
+  ventana_meses: <T>6</T>
+no_cuentan: <P>[estudio del sueño]</P>
+contexto: <P>[particip, ingres, enrol]</P>  <C># «estudio de orina» no cuenta</C>
+ejemplos:
+  - <E>"No participa en otros estudios clínicos" → no_cumple</E>`},
+];
+const pintaY=s=>s.replace(/<T>(.*?)<\/T>/g,'<span class="o-texto">$1</span>').replace(/<P>(.*?)<\/P>/g,'<span class="o-persona">$1</span>').replace(/<E>(.*?)<\/E>/g,'<span class="o-ejemplo">$1</span>').replace(/<C>(.*?)<\/C>/g,'<span class="yc">$1</span>');
+CRIT.forEach(c=>{
+  if(c.g){$('#crit').appendChild(el('div',{class:'g'},c.g));return;}
+  const d=el('div',{},c.t); d.onclick=()=>{$$('#crit div').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');$('#yaml').innerHTML=pintaY(c.y)};
+  $('#crit').appendChild(d); if(c.t.startsWith('Uso de insulina'))d.click();
+});
+
+/* ===== 3. fusión ===== */
+const S={tipo:'exclusion',regla:'firme_cumple',modelo:'no_cumple',p:0.70,g:0.80,d:0.90};
+const OPC={cTipo:[['inclusion','inclusión'],['exclusion','exclusión']],
+ cRegla:[['firme_cumple','firme: cumple'],['firme_no','firme: no cumple'],['flex_cumple','flexible: cumple'],['flex_no','flexible: no cumple'],['nada','nada']],
+ cModelo:[['cumple','cumple'],['no_cumple','no cumple'],['sin_dato','sin dato']]};
+const KEY={cTipo:'tipo',cRegla:'regla',cModelo:'modelo'};
+for(const id in OPC) OPC[id].forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>{S[KEY[id]]=v;$$('#presets button').forEach(x=>x.classList.remove('on'));sim()};$('#'+id).appendChild(b)});
+[['cP','p'],['cG','g'],['cD','d']].forEach(([id,k])=>$('#'+id).oninput=e=>{S[k]=+e.target.value;sim()});
+const PRE=[
+ ['NOTA-028: insulina en la lista',{tipo:'exclusion',regla:'firme_cumple',modelo:'no_cumple',p:0.70}],
+ ['«Madre usuaria de insulina»',{tipo:'exclusion',regla:'flex_cumple',modelo:'no_cumple',p:0.93}],
+ ['«No ha dejado la Lantus»',{tipo:'exclusion',regla:'nada',modelo:'cumple',p:0.86}],
+ ['«A1c 8.4» abreviado',{tipo:'inclusion',regla:'flex_cumple',modelo:'cumple',p:0.95}],
+ ['NOTA-025: sin HbA1c',{tipo:'inclusion',regla:'nada',modelo:'sin_dato',p:0.90}],
+];
+PRE.forEach(([t,v],i)=>{const b=el('button',{},t);b.onclick=()=>{Object.assign(S,v,{g:.8,d:.9});$$('#presets button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sim()};$('#presets').appendChild(b);if(i===0)b.classList.add('on')});
+const ET={cumple:'cumple',no_cumple:'no cumple',sin_info:'sin información'};
+const efecto=(tipo,e)=> e==='sin_info'?'falta': ((tipo==='inclusion')===(e==='cumple')?'favor':'descarta');
+function sim(){
+  for(const id in OPC) $$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[KEY[id]]));
+  $('#cP').value=S.p;$('#cG').value=S.g;$('#cD').value=S.d;
+  $('#pV').textContent=S.p.toFixed(2);$('#gV').textContent=S.g.toFixed(2);$('#dV').textContent=S.d.toFixed(2);
+  $('#cP').disabled=S.modelo==='sin_dato';
+  const x=S.regla.endsWith('_no')?'no_cumple':'cumple';
+  let fila,estado,umbral=null,desc=false;
+  if(S.regla.startsWith('firme')){fila=0;estado=x}
+  else if(S.regla.startsWith('flex')){ if(S.modelo===x){fila=1;estado=x}else{fila=2;estado='sin_info'} }
+  else if(S.modelo==='sin_dato'){fila=5;estado='sin_info'}
+  else{ desc=efecto(S.tipo,S.modelo)==='descarta'; umbral=desc?S.d:S.g; if(S.p>=umbral){fila=3;estado=S.modelo}else{fila=4;estado='sin_info'} }
+  const F=[['regla firme','gana la regla'],['regla flexible + modelo coincide','vale ese estado'],['regla flexible + modelo distinto','sin información'],['reglas nada + modelo ≥ umbral','gana el modelo'],['reglas nada + modelo < umbral','sin información'],['reglas nada + modelo sin dato','sin información']];
+  $('#tablaF').innerHTML=F.map((f,i)=>`<div class="${i===fila?'on':''}">${f[0]}</div><div class="${i===fila?'on':''}">→ ${f[1]}</div>`).join('');
+  $('#barra').innerHTML= umbral===null?'':`<div class="small" style="margin-top:10px">se usa el umbral <b>${desc?'descarta':'general'}</b>${desc?' (el estado dejaría fuera a la persona)':''}</div><div class="barra"><div class="fill" style="width:${(S.p-.5)/.5*100}%"></div><div class="u" style="left:${(umbral-.5)/.5*100}%"><span>${umbral.toFixed(2)}</span></div></div>`;
+  const ef=efecto(S.tipo,estado);
+  $('#oE').innerHTML=chip(ef,ET[estado]);
+  $('#oP').innerHTML= ef==='descarta'?chip('descarta','No candidato'): ef==='falta'?chip('falta','Revisar'):chip('favor','Posible candidato');
+}
+sim();
+
+/* ===== 4. medición ===== */
+const CONJ=[['Oficial etiquetado',30,'#d6dbe3','cumplimiento'],['Oficial sin etiqueta',30,'#d6dbe3','cumplimiento'],['Difícil · ajuste',12,'#a9b8c9','se mira al desarrollar'],null,['Difícil · prueba',28,'var(--accent)','evaluación principal'],['EST-02 · prueba',10,'var(--a-model)','otro estudio']];
+$('#conjuntos').innerHTML=CONJ.map(c=>!c?'<div class="congelar">se congela todo en un commit</div>':`<div class="conj"><div><b>${c[0]}</b><div class="small">${c[3]}</div></div><div class="puntos" style="--c:${c[2]}">${'<i></i>'.repeat(c[1])}</div></div>`).join('');
+
+/* ===== 5. fases ===== */
+const FASES=[['0','Repositorio','min','git init con identidad neutra y repositorio en GitHub.'],
+ ['1','Mínimo con reglas','min','Archivo EST-01 a mano y motor con reglas. CA1–CA6 pasan sin modelo.'],
+ ['2','Notas difíciles','min','12 de ajuste; 28 de prueba en sesión aparte.'],
+ ['3','Enmascarador','min','Elegir el modelo de nombres: cero nombres filtrados.'],
+ ['4','Modelo local','min','Probar los cinco modelos (exp-01).'],
+ ['5','Evaluación final','min','Congelar, exp-02, errores y README.'],
+ ['6','Otros estudios','gen','EST-02, API local y borrador desde el texto (exp-03).']];
+FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});
+</script>
+</body>
+</html>

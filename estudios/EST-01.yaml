@@ -1,0 +1,95 @@
+# Archivo del estudio EST-01 (ficticio). Escrito a mano a partir de criterios_EST-01.md.
+# Lo aprueba una persona con `uv run tamizaje estudio aprobar EST-01`; si el contenido cambia,
+# hay que aprobarlo de nuevo.
+id: EST-01
+fuente: {archivo: 03_estudios_clinicos/criterios_EST-01.md, sha256: "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb"}
+fecha_referencia: 2026-12-16
+cie10:
+  E11: [diabetes mellitus tipo 2, diabetes tipo 2, DM2]
+  E10: [diabetes mellitus tipo 1, diabetes tipo 1, DM1]
+umbrales: {general: 0.80, descarta: 0.90}
+estado: aprobado
+aprobacion: {rol: equipo científico, fecha: 2026-12-17, sha256: "b2ae5132ff88424a70d49998cb8d4842fd868ee94de4d91252a93b021f71758a"}
+pendientes: []
+
+criterios:
+  - id: edad
+    tipo: inclusion
+    nombre: Edad de 40 a 75 años
+    corto: edad
+    texto_original: "Edad de 40 a 75 años."
+    verificacion: {clase: rango_numerico, terminos: [años], numero_antes: true, minimo: 40, maximo: 75, incluye_limites: true}
+    ejemplos:
+      - {frase: "paciente de 58 años", estado: cumple}
+
+  - id: diagnostico
+    tipo: inclusion
+    nombre: Diabetes tipo 2 hace 1 año o más
+    corto: diagnóstico de DM2
+    texto_original: "Diabetes tipo 2 diagnosticada hace 1 año o más."
+    verificacion: {clase: antiguedad, terminos: [diabetes mellitus tipo 2, diabetes tipo 2], minimo_meses: 12}
+    sinonimos: [DM2, DM tipo 2]
+    equivalentes: {no_cumple: [diabetes mellitus tipo 1, diabetes tipo 1, DM1]}
+    ejemplos:
+      - {frase: "diabetes mellitus tipo 2 diagnosticada en marzo de 2020", estado: cumple}
+
+  - id: hba1c
+    tipo: inclusion
+    nombre: HbA1c entre 7,5 % y 10 %
+    corto: HbA1c
+    texto_original: "HbA1c entre 7,5 % y 10,0 %."
+    verificacion: {clase: rango_numerico, terminos: [HbA1c, hemoglobina glicosilada], unidad: "%", minimo: 7.5, maximo: 10.0, incluye_limites: true}
+    sinonimos: [A1c, Hb glicada]
+    ejemplos:
+      - {frase: "HbA1c 8,4 %", estado: cumple}
+      - {frase: "hemoglobina glicosilada 8,4", estado: cumple}
+
+  - id: embarazo
+    tipo: exclusion
+    nombre: Embarazo (excluye)
+    corto: embarazo
+    texto_original: "Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica."
+    aplica_si: {sexo_biologico: ["2"], edad_maxima: 50, edad_segun: edad}   # 2 = Mujer según la N°231
+    verificacion: {clase: presencia, terminos: [embarazo, embarazada, gestación]}
+    equivalentes: {no_cumple: [histerectomía, menopausia]}
+    pregunta: ¿La paciente está embarazada actualmente?
+    aclaraciones: [No cuentan los embarazos anteriores ni un atraso menstrual sin test.]
+
+  - id: renal
+    tipo: exclusion
+    nombre: Insuficiencia renal grave, VFG menor de 30 (excluye)
+    corto: función renal
+    texto_original: "Insuficiencia renal grave (velocidad de filtración glomerular, VFG, menor de 30 mL/min)."
+    verificacion: {clase: rango_numerico, terminos: [VFG, velocidad de filtración glomerular], unidad: mL/min, maximo: 30, incluye_limites: false}
+    sinonimos: [TFG, VFGe]
+    equivalentes:
+      cumple: [ERC etapa 4, ERC etapa 5, diálisis, hemodiálisis]
+      no_cumple: [ERC etapa 1, ERC etapa 2, ERC etapa 3]
+    ejemplos:
+      - {frase: "VFG estimada 72 mL/min", estado: no_cumple}
+
+  - id: insulina
+    tipo: exclusion
+    nombre: Usa insulina (excluye)
+    corto: insulina
+    texto_original: "Uso de insulina."
+    verificacion: {clase: presencia, terminos: [insulina], lista_de_medicamentos: true}
+    sinonimos: [glargina, Lantus, NPH, detemir]
+    pregunta: ¿El paciente usa insulina actualmente?
+    aclaraciones: [No cuentan la insulina de familiares, la suspendida ni la solo propuesta.]
+    ejemplos:
+      - {frase: "No usa insulina", estado: no_cumple}
+      - {frase: "sin insulina", estado: no_cumple}
+
+  - id: otro_estudio
+    tipo: exclusion
+    nombre: Otro estudio clínico en los últimos 6 meses (excluye)
+    corto: otro estudio
+    texto_original: "Participación en otro estudio clínico en los últimos 6 meses."
+    verificacion: {clase: presencia, terminos: [estudio clínico, ensayo clínico, estudio, ensayo], ventana_meses: 6}
+    no_cuentan: [estudio del sueño, estudio de imágenes, estudio de imagen]
+    contexto: [particip, ingres, enrol]   # «estudio» solo cuenta si se habla de participar en él
+    pregunta: ¿El paciente participa o participó en otro estudio clínico en los últimos 6 meses?
+    aclaraciones: [No cuenta si fue invitado, pero no ingresó.]
+    ejemplos:
+      - {frase: "No participa en otros estudios clínicos", estado: no_cumple}

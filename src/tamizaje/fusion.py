@@ -1,0 +1,61 @@
+"""Fusión por criterio de la lectura de reglas y la del modelo (tabla de la sección 4 de la spec),
+y resultado por paciente (R4)."""
+
+from dataclasses import dataclass
+
+from tamizaje.estudio import Criterio
+from tamizaje.modelos import Estado, Lectura, Origen, Resultado
+
+
+@dataclass
+class LecturaModelo:
+    estado: Estado
+    oracion: str | None
+    probabilidad: float
+    probabilidad_de: str  # "estado" u "oracion"
+
+
+@dataclass
+class Fusionado:
+    estado: Estado
+    oracion: str | None
+    origen: Origen
+    duda: bool = False
+    probabilidad: float | None = None
+    probabilidad_de: str | None = None
+    valor: str | None = None
+
+
+def descarta(c: Criterio, estado: Estado) -> bool:
+    """¿Este estado deja fuera a la persona? Inclusión no cumplida o exclusión que se da."""
+    return (c.tipo == "inclusion" and estado == "no_cumple") or (c.tipo == "exclusion" and estado == "cumple")
+
+
+def fusionar(c: Criterio, reglas: Lectura, modelo: LecturaModelo | None, umbrales: dict[str, float]) -> Fusionado:
+    concluye = reglas.estado != "sin_info"
+    if concluye and reglas.firme:
+        return Fusionado(reglas.estado, reglas.oracion, "regla_firme", valor=reglas.valor)
+    if concluye:  # flexible: el modelo debe coincidir
+        if modelo and modelo.estado == reglas.estado:
+            return Fusionado(
+                reglas.estado, reglas.oracion, "acuerdo",
+                probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de, valor=reglas.valor,
+            )
+        return Fusionado("sin_info", reglas.oracion, "desacuerdo", duda=True, valor=reglas.valor)
+    # Las reglas no concluyen: decide el modelo si alcanza el umbral.
+    hubo_mencion = reglas.oracion is not None
+    if modelo and modelo.estado != "sin_info":
+        umbral = umbrales["descarta"] if descarta(c, modelo.estado) else umbrales["general"]
+        if modelo.probabilidad >= umbral:
+            return Fusionado(modelo.estado, modelo.oracion, "modelo", probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de)
+        return Fusionado("sin_info", modelo.oracion, "modelo", duda=True, probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de)
+    return Fusionado("sin_info", reglas.oracion, "sin_dato", duda=hubo_mencion, valor=reglas.valor)
+
+
+def resultado(criterios: list[Criterio], estados: dict[str, Estado]) -> Resultado:
+    """R4: el descarte gana aunque falten datos; si no, falta alguno → revisar."""
+    if any(descarta(c, estados[c.id]) for c in criterios):
+        return "no_candidato"
+    if any(estados[c.id] == "sin_info" for c in criterios):
+        return "revisar"
+    return "candidato"

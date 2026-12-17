@@ -1,0 +1,27 @@
+# Privado: notas de envío y registro del autor
+CLAUDE.local.md
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Python y uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Modelos descargados y cachés locales
+modelos/
+.cache/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

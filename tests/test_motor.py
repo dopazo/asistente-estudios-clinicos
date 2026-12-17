@@ -1,0 +1,161 @@
+"""Motor genérico: archivo del estudio, N°231, oraciones, reglas, registro y S1."""
+
+import re
+import shutil
+from datetime import date
+from pathlib import Path
+
+import pytest
+import yaml
+
+from tamizaje import RAIZ
+from tamizaje.aviso import registrar
+from tamizaje.datos import CodigoDesconocido, codigo_n231
+from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, ruta_estudio, validar
+from tamizaje.evaluar import evaluar_oficial
+from tamizaje.lector_reglas import leer_frase
+from tamizaje.nucleo import evaluar_nota
+from tamizaje.oraciones import dividir
+
+# --- Archivo del estudio -----------------------------------------------------------------------
+
+
+def test_est01_es_valido():
+    assert validar(ruta_estudio("EST-01")) == []
+
+
+def test_rechaza_borrador(tmp_path):
+    copia = tmp_path / "EST-01.yaml"
+    texto = ruta_estudio("EST-01").read_text(encoding="utf-8")
+    texto = "\n".join(l for l in texto.splitlines() if not l.startswith("aprobacion:"))
+    copia.write_text(re.sub(r"^estado: .*$", "estado: borrador", texto, flags=re.M), encoding="utf-8")
+    with pytest.raises(EstudioNoAprobado, match="borrador"):
+        cargar_estudio(copia)
+
+
+def test_rechaza_archivo_modificado(tmp_path):
+    copia = tmp_path / "EST-01.yaml"
+    shutil.copy(ruta_estudio("EST-01"), copia)
+    aprobar(copia, "pruebas", date(2026, 12, 17))
+    cargar_estudio(copia)
+    copia.write_text(copia.read_text(encoding="utf-8").replace("minimo: 40", "minimo: 18"), encoding="utf-8")
+    with pytest.raises(EstudioNoAprobado, match="cambió"):
+        cargar_estudio(copia)
+
+
+def test_rechaza_pendientes(tmp_path):
+    copia = tmp_path / "EST-01.yaml"
+    shutil.copy(ruta_estudio("EST-01"), copia)
+    copia.write_text(copia.read_text(encoding="utf-8").replace("pendientes: []", "pendientes: [revisar plazo]"), encoding="utf-8")
+    with pytest.raises(EstudioNoAprobado, match="pendientes"):
+        aprobar(copia, "pruebas", date(2026, 12, 17))
+
+
+def test_validacion_detecta_ejemplo_que_no_calza(tmp_path):
+    copia = tmp_path / "EST-01.yaml"
+    datos = yaml.safe_load(ruta_estudio("EST-01").read_text(encoding="utf-8"))
+    datos["criterios"][0]["ejemplos"] = [{"frase": "paciente de 80 años", "estado": "cumple"}]
+    copia.write_text(yaml.safe_dump(datos, allow_unicode=True), encoding="utf-8")
+    assert any("80 años" in e for e in validar(copia))
+
+
+def test_codigo_no_nombra_criterios_del_estudio():
+    """El motor no conoce EST-01: todo lo específico está en el YAML."""
+    prohibidas = ["insulina", "embarazo", "hba1c", "vfg", "glargina", "diabetes", "lantus", "dm2"]
+    for archivo in (RAIZ / "src").rglob("*.py"):
+        texto = archivo.read_text(encoding="utf-8").lower()
+        assert [p for p in prohibidas if p in texto] == [], archivo.name
+
+
+# --- N°231 -------------------------------------------------------------------------------------
+
+
+def test_codigos_n231_desde_listas_oficiales():
+    assert codigo_n231("sexo_biologico_v1.0.0", "2").valor == "Mujer"
+    assert codigo_n231("tipo_identificador_v1.0.0", "7").valor == "Número de Historia Clínica"
+    with pytest.raises(CodigoDesconocido):
+        codigo_n231("sexo_biologico_v1.0.0", "4")
+
+
+@pytest.mark.parametrize(("sexo", "esperado"), [("1", "no_aplica"), ("2", "sin_info"), ("3", "sin_info"), ("93", "sin_info"), ("99", "sin_info")])
+def test_sexo_n231_y_aplica_si(estudio_aprobado, notas, sexo, esperado):
+    est, h = estudio_aprobado
+    nota = notas["NOTA-017"]  # mujer de 42 sin mención de embarazo
+    texto = nota.texto.replace("Paciente mujer", "Paciente") if sexo != "2" else nota.texto
+    ficha = evaluar_nota(est, h, nota.model_copy(update={"sexo_biologico": sexo, "texto": texto}))
+    assert {c.criterio: c.estado for c in ficha.criterios}["embarazo"] == esperado
+    assert ficha.sexo_biologico.codigo == sexo
+
+
+def test_texto_contradice_sexo_codificado(estudio_aprobado, notas):
+    est, h = estudio_aprobado
+    nota = notas["NOTA-020"]  # mujer de 47 con test negativo, pero codificada como hombre
+    ficha = evaluar_nota(est, h, nota.model_copy(update={"sexo_biologico": "1"}))
+    embarazo = next(c for c in ficha.criterios if c.criterio == "embarazo")
+    assert embarazo.estado == "sin_info" and embarazo.duda
+
+
+# --- Oraciones y reglas -------------------------------------------------------------------------
+
+
+def test_oraciones_no_cortan_decimales():
+    o = dividir("HbA1c 7,6 %, LDL 8.4 mg/dL. ERC et. 4 en control. Sin insulina")
+    assert [x.original for x in o] == ["HbA1c 7,6 %, LDL 8.4 mg/dL.", "ERC et. 4 en control.", "Sin insulina"]
+
+
+@pytest.mark.parametrize(
+    ("criterio", "frase", "estado"),
+    [
+        ("edad", "Paciente de 50 años", "cumple"),
+        ("edad", "Paciente de 76 años", "no_cumple"),
+        ("hba1c", "HbA1c 10,0 %", "cumple"),
+        ("hba1c", "HbA1c 7,4 %", "no_cumple"),
+        ("hba1c", "Meta de HbA1c < 7 %", "sin_info"),
+        ("hba1c", "HbA1c 7,2 %. HbA1c 8,1 %", "sin_info"),
+        ("renal", "VFG estimada 30 mL/min", "no_cumple"),
+        ("renal", "VFG estimada 29 mL/min", "cumple"),
+        ("renal", "ERC etapa 4", "cumple"),
+        ("diagnostico", "Diabetes mellitus tipo 2 diagnosticada en diciembre de 2025", "sin_info"),
+        ("diagnostico", "Diabetes mellitus tipo 2 diagnosticada en noviembre de 2025", "cumple"),
+        ("diagnostico", "Diabetes mellitus tipo 2 de larga data", "sin_info"),
+        ("diagnostico", "Diabetes mellitus tipo 1 desde 2009", "no_cumple"),
+        ("insulina", "Madre usuaria de insulina", "sin_info"),
+        ("insulina", "Medicamentos: metformina 850 mg cada 12 horas", "no_cumple"),
+        ("otro_estudio", "Participó en un estudio que terminó en junio de 2026", "sin_info"),
+        ("otro_estudio", "Participó en un ensayo que terminó en agosto de 2026", "cumple"),
+        ("otro_estudio", "Se realizó un estudio del sueño", "sin_info"),
+        ("otro_estudio", "Se solicita estudio de orina en noviembre de 2026", "sin_info"),
+        ("otro_estudio", "Participa actualmente en el estudio ABC-82", "cumple"),
+        ("edad", "DM2 hace 10 años", "sin_info"),
+        ("edad", "Diabetes de 12 años de evolución", "sin_info"),
+        ("edad", "Paciente de 61 años, con diabetes desde hace 10 años", "cumple"),
+        ("embarazo", "Embarazos anteriores sin complicaciones", "sin_info"),
+    ],
+)
+def test_reglas_casos_de_las_convenciones(estudio_aprobado, criterio, frase, estado):
+    """Sin modelo, una lectura dudosa queda como sin_info (ver fusión); aquí se mira la lectura de reglas."""
+    est, _ = estudio_aprobado
+    lectura = leer_frase(est.criterio(criterio), frase, est.fecha_referencia)
+    obtenido = lectura.estado if lectura.firme else "sin_info"
+    assert obtenido == estado
+
+
+# --- Registro y evaluación ----------------------------------------------------------------------
+
+
+def test_registro_de_eventos(tmp_path):
+    ruta = tmp_path / "registro.jsonl"
+    registrar("PAC-303", "EST-01", "visto", ruta=ruta)
+    registrar("PAC-303", "EST-01", "descarta", "ya_evaluado", ruta=ruta)
+    with pytest.raises(ValueError):
+        registrar("PAC-303", "EST-01", "descarta", "porque sí", ruta=ruta)
+    assert len(ruta.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_evaluacion_oficial(estudio_aprobado, tmp_path):
+    est, h = estudio_aprobado
+    informe = evaluar_oficial(est, h, salida=tmp_path)
+    s2 = informe["sistemas"]["S2_reglas"]
+    assert s2["candidatos_perdidos"] == 0
+    assert s2["aciertos_criterio"] == 210
+    assert (tmp_path / "EST-01_oficial.md").exists()

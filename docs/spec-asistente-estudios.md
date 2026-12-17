@@ -1,0 +1,352 @@
+# Asistente de tamizaje para estudios clínicos
+
+**Estado:** aprobada por el autor el 17-12-2026 · **Entrega:** hasta el 22-12-2026 · **Diagrama del flujo:** [arquitectura.html](arquitectura.html)
+
+## 1. Objetivo
+
+Un asistente que lee una nota clínica, revisa los criterios de **un estudio definido en un archivo** y clasifica a la persona como «posible candidato», «no candidato» o «revisar». Cada criterio lleva la cita literal que lo respalda y, si decidió el modelo, su probabilidad. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico.
+
+- **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, comprueba que sirve para otros.
+- **Local:** el asistente corre en el equipo, sin enviar notas afuera, sin claves y sin costo por uso. Gemini Decision 2 se prueba solo como comparación en exp-01, con texto enmascarado.
+- **La persona decide:** el equipo científico aprueba el archivo del estudio y el médico decide sobre cada paciente.
+
+| Parte | Hace | No hace |
+|---|---|---|
+| Enmascarador | Oculta datos personales antes de todo | Enviar texto afuera |
+| Reglas | Encuentran términos, negaciones y números conocidos | Interpretar lenguaje ambiguo |
+| Modelo de decisión | Elige la oración de evidencia e interpreta el lenguaje | Escribir texto o comparar números |
+| Código | Compara números y fechas, copia citas, aplica R4 | Adivinar |
+| Persona | Aprueba el estudio y decide | |
+
+**Por qué notas propias:** las 60 notas oficiales salen de una plantilla (51 oraciones distintas sin contar números) y unas regex escritas después de verlas aciertan las 210 etiquetas. Sirven para comprobar CA1–CA7, no para medir calidad.
+
+## 2. Tipos
+
+```python
+Estado = Literal["cumple", "no_cumple", "sin_info", "no_aplica"]
+Resultado = Literal["candidato", "no_candidato", "revisar"]
+
+class CodigoN231(BaseModel):
+    codigo: str        # tal como viene en la nota: "2"
+    valor: str         # valor oficial de la lista: "Mujer"
+    lista: str         # "sexo_biologico_v1.0.0"
+
+class Oracion(BaseModel):
+    id: str            # "O01"
+    original: str      # nunca sale del equipo
+    enmascarada: str   # lo que lee el modelo
+
+class CriterioEvaluado(BaseModel):
+    criterio: str      # id del archivo del estudio
+    estado: Estado
+    cita: str | None
+    duda: bool = False # hay dato, pero no es concluyente
+    origen: Literal["regla_firme", "acuerdo", "modelo", "desacuerdo", "sin_dato", "no_aplica"]
+    probabilidad: float | None = None
+    probabilidad_de: Literal["estado", "oracion"] | None = None
+    valor: str | None = None   # valor o fecha leída: "7,6", "agosto de 2026"
+
+class Ficha(BaseModel):
+    estudio_id: str
+    estudio_hash: str
+    nota_id: str
+    paciente_id: str   # PAC-###
+    tipo_identificador: CodigoN231   # 7 · Número de Historia Clínica
+    sexo_biologico: CodigoN231       # 2 · Mujer
+    medico_id: str
+    resultado: Resultado
+    cie10: str | None
+    criterios: list[CriterioEvaluado]
+    datos_faltantes: list[str]
+    lector: Literal["asistente", "reglas", "reglas_respaldo"]
+    modelo: str | None
+```
+
+- En una exclusión, `cumple` significa que la exclusión se da. A las personas se les muestra «Usa insulina (excluye)».
+- La probabilidad solo existe si decidió o confirmó el modelo. En criterios numéricos es la probabilidad de haber elegido la oración correcta, porque el valor lo compara el código.
+- Un criterio dudoso se informa como `sin_info` (R2 no tiene otro valor) y `duda` conserva la diferencia.
+
+**Códigos de la Norma Técnica N°231.** El sexo biológico y el tipo de identificador se traducen con las listas oficiales de `03_estudios_clinicos/codigos_n231/` (UTF-8 con BOM y separador `;`), no con valores escritos en el código. La ficha muestra código y valor oficial, por ejemplo «2 · Mujer (N°231)». Un código que no esté en su lista se informa como error de datos y no se adivina. Con sexo 3 (Intersexual), 93 (No informado) o 99 (Desconocido) no se puede saber si un criterio con `aplica_si` de sexo aplica, así que queda en `sin_info` (R5). El diagnóstico se codifica con CIE-10, como pide la norma.
+
+## 3. Archivo del estudio
+
+Un YAML por estudio en `estudios/`. Cada criterio declara una **clase de verificación**, que define cómo lo leen las reglas y qué se le pregunta al modelo:
+
+| Clase | Qué comprueba | En EST-01 |
+|---|---|---|
+| `rango_numerico` | Un valor junto a su término, dentro de un rango | Edad, HbA1c, VFG < 30 |
+| `antiguedad` | Una condición con fecha anterior a un plazo | Diagnóstico hace 1 año o más |
+| `presencia` | Si algo ocurre o no, con negaciones y ventana opcional | Embarazo, insulina, otro estudio |
+| `abierto` | Lo que no calza en las anteriores; lo decide solo el modelo y nunca es firme | — |
+
+```yaml
+id: EST-01
+fuente: {archivo: 03_estudios_clinicos/criterios_EST-01.md, sha256: "…"}
+fecha_referencia: 2026-12-16
+cie10: {E11: [diabetes mellitus tipo 2, DM2], E10: [diabetes mellitus tipo 1, DM1]}
+umbrales: {general: 0.80, descarta: 0.90}
+estado: aprobado
+aprobacion: {rol: equipo científico, fecha: 2026-12-18, sha256: "…"}   # aquí aprueba el autor
+pendientes: []
+
+criterios:
+  - id: edad
+    tipo: inclusion
+    nombre: Edad de 40 a 75 años      # en la ficha
+    corto: edad                       # en el aviso, que tiene 60 palabras o menos
+    texto_original: "Edad de 40 a 75 años."
+    verificacion: {clase: rango_numerico, terminos: [años], numero_antes: true, minimo: 40, maximo: 75, incluye_limites: true}
+    ejemplos: [{frase: "paciente de 58 años", estado: cumple}]
+
+  - id: diagnostico
+    tipo: inclusion
+    texto_original: "Diabetes tipo 2 diagnosticada hace 1 año o más."
+    verificacion: {clase: antiguedad, terminos: [diabetes mellitus tipo 2, diabetes tipo 2], minimo_meses: 12}
+    sinonimos: [DM2, DM tipo 2]
+    equivalentes: {no_cumple: [diabetes tipo 1, DM1]}
+    ejemplos: [{frase: "diabetes mellitus tipo 2 diagnosticada en marzo de 2020", estado: cumple}]
+
+  - id: hba1c
+    tipo: inclusion
+    texto_original: "HbA1c entre 7,5 % y 10,0 %."
+    verificacion: {clase: rango_numerico, terminos: [HbA1c, hemoglobina glicosilada], unidad: "%", minimo: 7.5, maximo: 10.0, incluye_limites: true}
+    sinonimos: [A1c, Hb glicada]
+    ejemplos: [{frase: "HbA1c 8,4 %", estado: cumple}]
+
+  - id: embarazo
+    tipo: exclusion
+    texto_original: "Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica."
+    aplica_si: {sexo_biologico: ["2"], edad_maxima: 50, edad_segun: edad}   # 2 = Mujer según la N°231
+    verificacion: {clase: presencia, terminos: [embarazo, embarazada, gestación]}
+    equivalentes: {no_cumple: [histerectomía, menopausia]}
+    pregunta: ¿La paciente está embarazada actualmente?
+    aclaraciones: [No cuentan los embarazos anteriores ni un atraso menstrual sin test.]
+
+  - id: renal
+    tipo: exclusion
+    texto_original: "Insuficiencia renal grave (velocidad de filtración glomerular, VFG, menor de 30 mL/min)."
+    verificacion: {clase: rango_numerico, terminos: [VFG, velocidad de filtración glomerular], unidad: mL/min, maximo: 30, incluye_limites: false}
+    sinonimos: [TFG, VFGe]
+    equivalentes: {cumple: [ERC etapa 4, ERC etapa 5, diálisis], no_cumple: [ERC etapa 1, ERC etapa 2, ERC etapa 3]}
+    ejemplos: [{frase: "VFG estimada 72 mL/min", estado: no_cumple}]
+
+  - id: insulina
+    tipo: exclusion
+    texto_original: "Uso de insulina."
+    verificacion: {clase: presencia, terminos: [insulina], lista_de_medicamentos: true}
+    sinonimos: [glargina, Lantus, NPH, detemir]
+    pregunta: ¿El paciente usa insulina actualmente?
+    aclaraciones: [No cuentan la insulina de familiares, la suspendida ni la solo propuesta.]
+    ejemplos: [{frase: "No usa insulina", estado: no_cumple}, {frase: "sin insulina", estado: no_cumple}]
+
+  - id: otro_estudio
+    tipo: exclusion
+    texto_original: "Participación en otro estudio clínico en los últimos 6 meses."
+    verificacion: {clase: presencia, terminos: [estudio clínico, ensayo clínico, estudio, ensayo], ventana_meses: 6}
+    no_cuentan: [estudio del sueño, estudio de imágenes]
+    contexto: [particip, ingres, enrol]   # «estudio» solo cuenta si se habla de participar en él
+    pregunta: ¿El paciente participa o participó en otro estudio clínico en los últimos 6 meses?
+    aclaraciones: [No cuenta si fue invitado, pero no ingresó.]
+    ejemplos: [{frase: "No participa en otros estudios clínicos", estado: no_cumple}]
+```
+
+- **Fragmento:** el archivo completo está en `estudios/EST-01.yaml`; todos los criterios llevan `nombre` y `corto`.
+- **Origen de los campos:** límites, unidades, ventanas y `aplica_si` salen del texto; `ejemplos`, de «Cómo suelen aparecer en una nota», con el estado que asigna una persona. `sinonimos`, `equivalentes`, `no_cuentan`, `contexto` y `aclaraciones` los agrega una persona, porque el texto no dice «Lantus» ni «ERC etapa 4».
+- **Validación:** `tamizaje estudio validar` revisa el esquema, que cada `texto_original` esté literal en el texto de los criterios y que cada ejemplo dé su estado esperado con las reglas.
+- **Aprobación:** el motor rechaza un archivo en `borrador` o con `pendientes`. El `sha256` se calcula sin `estado` ni `aprobacion`; si el contenido cambia, hay que aprobar de nuevo. Cada ficha guarda el hash usado.
+
+### Del texto al archivo
+
+`tamizaje estudio estructurar` envía el texto de los criterios a un modelo generativo (local o Gemini: el texto no trae datos de pacientes) y pide un YAML con este esquema. El borrador pasa por la validación, anota en `pendientes` lo que el texto no resuelve y **solo una persona lo aprueba**: un error al estructurar un criterio afecta a todos los pacientes. Para EST-01 el archivo se escribe primero a mano; el borrador automático viene después.
+
+## 4. Flujo por nota
+
+1. **Enmascarar** (R6, CA3): regex para correo, teléfono y RUT (sin validar el dígito verificador) y un modelo local para nombres. No se ocultan edad, sexo ni fechas clínicas. Una última barrera revisa toda salida.
+2. **Numerar oraciones:** se divide por punto, salto de línea o punto y coma, sin cortar decimales ni abreviaturas.
+3. **Leer, en paralelo:**
+   - **Reglas:** un lector por clase, armado con los términos, sinónimos y ejemplos del archivo. Firme si la encontró un término o un equivalente del archivo sin señales de duda («meta», «previa», un familiar, un comparador, varios valores distintos); flexible si la encontró un sinónimo o hay duda.
+   - **Modelo de decisión:** por criterio, «¿qué oración lo demuestra?» (`O01`…`Onn`, `other`) y, en `presencia` y `abierto`, «¿qué dice la nota?» (por ejemplo `usa`, `no_usa`, `sin_dato`). Las opciones van en orden alfabético. En las clases numéricas, el código lee el valor junto a su término en la oración elegida.
+4. **Fusión** por criterio:
+
+   | Reglas | Modelo | Estado |
+   |---|---|---|
+   | X, firme | Cualquiera | X; se anota si no coincide |
+   | X, flexible | X | X |
+   | X, flexible | Distinto o sin dato | `sin_info` con duda |
+   | Nada | X con probabilidad ≥ umbral | X |
+   | Nada | X bajo el umbral | `sin_info` con duda |
+   | Nada | Sin dato | `sin_info` |
+
+   El umbral `descarta` (0,90) se usa si el estado dejaría fuera a la persona; `general` (0,80) en el resto. Están en el archivo del estudio: subirlos manda más casos a revisión y pierde menos candidatos.
+5. **Resultado** (R4): si algún criterio descarta (inclusión `no_cumple` o exclusión `cumple`) → no candidato; si no, y falta alguno → revisar; si no → posible candidato. El descarte gana aunque falten datos.
+6. **Salidas:** la ficha con la cita literal de cada criterio (se copia desde la oración enmascarada y se comprueba `cita in nota_enmascarada`: si la oración de evidencia trae un dato personal, la cita lo muestra como `[RUT]`, `[NOMBRE]`, etc.); el aviso, con plantilla y solo si el resultado es candidato o revisar sin descarte; `datos_faltantes.csv` para el equipo científico; y el registro de eventos del médico (`generado`, `visto`, `acepta_evaluar`, `descarta`, con motivo de una lista cerrada).
+
+**Modos:** asistente (reglas y modelo), `--solo-reglas` (sin GPU ni modelos) y respaldo automático a solo reglas si el modelo no carga o tarda más de 60 s.
+
+## 5. Modelos locales
+
+**Modelo de decisión.** Se prueban en este orden, tomado del tablero [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) (12-12-2026), que ordena la búsqueda pero no mide español ni notas clínicas:
+
+| Orden | Modelo | Peso | Puntaje | ECE | Licencia |
+|---|---|---|---|---|---|
+| 1 | [Liquid d1-2B](https://huggingface.co/LiquidAI/d1-2B) | ~3,8 GB | 34,4 | 0,012 | LFM 1.0 |
+| 2 | [GLiDE-0.8B](https://huggingface.co/fastino/GLiDE-0.8B) | 1,5 GB | 35,9 | 0,076 | Fastino Community |
+| 3 | [Jev-Style 2B v4.2](https://huggingface.co/chaoliangUNSW/Jev-Style-2B-Decision-v4.2) | ~4,4 GB | 35,1 | 0,123 | Apache 2.0 |
+| 4 | [Laya](https://github.com/NandhaKishorM/laya), motor nuevo | — | sin medir | sin medir | Apache 2.0 |
+| 5 | [Jev-Style 0.8B v3](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3) | 1,5 GB | 12,5 | 0,084 | Apache 2.0 |
+| Comparación | [Gemini Decision 2](https://aistudio.google.com/docs/decisions-api), vía Google AI Studio | En la nube | — | — | Servicio pagado por uso |
+
+Se usa el primero que: corra en 30 s o menos por nota, pase CA1–CA6, no pierda candidatos en ajuste y acierte solo el 80 % de los criterios de ajuste. Con 12 notas, elegir «el mejor» sería en parte azar. Si ninguno cumple, se entrega solo con reglas.
+
+**Gemini Decision 2** recibe las mismas preguntas, solo con texto enmascarado, y sus resultados van en la misma tabla. No se elige como modelo del asistente: sirve para saber cuánto se pierde o se gana por usar un modelo local. Su nivel gratuito permite a Google usar los datos para mejorar sus productos; aquí son ficticios y enmascarados, pero con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
+
+**Enmascarador de nombres.** Se comparan [DeTars-PII](https://huggingface.co/DeTars/DeTars-PII-v1), [GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) y [BSC MEDDOCAN](https://huggingface.co/BSC-NLP4BIA/bsc-bio-ehr-es-meddocan): gana el que filtre cero nombres y, con empate, el que oculte menos texto de más.
+
+Toda descarga se hace con aprobación del autor.
+
+## 6. Datos propios
+
+**EST-01, 40 notas difíciles:** 12 de ajuste (se miran al desarrollar) y 28 de prueba (no se miran hasta el final), en 7 categorías: abreviadas, negaciones, números engañosos, fechas, otra persona, dato faltante y datos personales en medio del texto. Prueba: 10 candidatos, 10 no candidatos y 8 por revisar, con al menos 3 casos de cada exclusión. Archivos: `notas.csv`, `etiquetas.csv`, `evidencia.csv` y `datos_personales.csv`.
+
+| Nota | Dificultad | Resultado |
+|---|---|---|
+| AJU-01 | «DM2 dg 2019, A1c 8.4, TFG 72, s/insulina» | Candidato |
+| AJU-02 | «ERC et. 4», sin VFG | No candidato |
+| AJU-03 | «Se conversa sobre insulina, prefiere no iniciar» | Candidato |
+| AJU-04 | «No ha dejado la Lantus» | No candidato |
+| AJU-05 | «Meta de HbA1c < 7 %. Actual 8,9 %» | Candidato |
+| AJU-06 | HbA1c 8,8 % en marzo y 7,1 % en noviembre | No candidato |
+| AJU-07 | «Participó en un ensayo hasta agosto de este año» | No candidato |
+| AJU-08 | «Madre usuaria de insulina»; el paciente usa metformina | Candidato |
+| AJU-09 | «DM en control», sin tipo | Revisar |
+| AJU-10 | HbA1c 7,2 % y 8,1 %, sin fecha | Revisar |
+| AJU-11 | Nombre y teléfono en el texto; mujer de 41 años con atraso, sin test | Revisar |
+| AJU-12 | Nombre de la hija y RUT; no menciona medicamentos | Revisar |
+
+**EST-02, segundo estudio ficticio:** edad 45–80, enfermedad renal crónica hace 6 meses o más, VFG 30–59 (inclusión); diálisis o trasplante, embarazo, uso crónico de AINE y expectativa de vida menor a 1 año (`abierto`) (exclusión). La VFG tiene aquí el papel opuesto que en EST-01. Incluye su texto de criterios, su YAML y 10 notas de prueba (4, 3 y 3), evaluadas sin tocar el código.
+
+**Para no hacerse trampa:** las notas de prueba y las de EST-02 se escriben en una sesión aparte que no ve el código, parten de una ficha con los valores verdaderos y el autor las revisa antes de ejecutar. Motor, archivo del estudio y modelo se congelan en un commit antes de la primera ejecución sobre la prueba, y esa es la que se informa.
+
+### Convenciones de etiquetado
+
+Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los criterios no fijan un plazo, no se inventa uno.
+
+| Criterio | Situación | Etiqueta |
+|---|---|---|
+| Edad | Solo año de nacimiento | Se calcula si todo el año da el mismo estado; si no, `sin_info` |
+| Edad | 50 años exactos | El criterio de embarazo aplica |
+| Diagnóstico | Fecha parcial («en 2025») | Intervalo: si cruza el 16-12-2025, `sin_info` |
+| Diagnóstico | «De larga data», sin fecha | `sin_info` |
+| Diagnóstico | «DM» sin tipo | `sin_info` |
+| Diagnóstico | Diabetes tipo 1 | `no_cumple` |
+| HbA1c | Varios valores con fecha | El más reciente |
+| HbA1c | Varios sin fecha y con distinto estado | `sin_info` |
+| HbA1c | Meta, pendiente o solo glicemia | `sin_info` |
+| HbA1c | Valor antiguo | Se usa y la ficha muestra la fecha |
+| Renal | ERC etapa 4 o 5, o diálisis | `cumple` |
+| Renal | ERC etapa 1 a 3 | `no_cumple` |
+| Renal | Solo creatinina | `sin_info`; no se calcula la VFG |
+| Renal | VFG de 30 exacto | `no_cumple` |
+| Insulina | Se inicia en este control | `cumple` |
+| Insulina | Suspendida, sin importar hace cuánto | `no_cumple` |
+| Insulina | Solo propuesta o rechazada | `no_cumple` si se ve el tratamiento actual; si no, `sin_info` |
+| Insulina | Lista de medicamentos sin insulina | `no_cumple` |
+| Insulina | Sin lista ni mención | `sin_info` |
+| Embarazo | Histerectomía o menopausia | `no_cumple` |
+| Embarazo | Embarazos anteriores o atraso sin test | `sin_info` |
+| Embarazo | Sexo del texto contradice el código | `sin_info` |
+| Embarazo | Código N°231 de sexo 3, 93 o 99 | `sin_info`: no se sabe si aplica |
+| Embarazo | Mujer de 50 o menos sin mención | `sin_info` (como NOTA-017) |
+| Otro estudio | Terminó antes del 16-06-2026 | `no_cumple` |
+| Otro estudio | Terminó después o sigue activo | `cumple` |
+| Otro estudio | Fecha parcial que cruza el 16-06-2026 | `sin_info` |
+| Otro estudio | Invitado, pero no ingresó | `no_cumple` |
+| Otro estudio | Sin mención | `sin_info` |
+| Otro estudio | «Estudio» en otro sentido | No cuenta |
+
+## 7. Evaluación
+
+| Conjunto | Notas | Uso |
+|---|---|---|
+| Oficial etiquetado | 30 | Cumplir CA1–CA7 y R8 |
+| Oficial sin etiqueta | 30 | Citas, datos personales y largo del aviso |
+| Ajuste | 12 | Mejorar reglas y elegir modelos |
+| **Prueba EST-01** | **28** | **Evaluación principal** |
+| Prueba EST-02 | 10 | Generalización |
+
+**Sistemas:** S1 palabras clave (la regla simple de R8: términos del archivo y una negación delante, sin leer números ni fechas; en una exclusión numérica, ver el término solo dice que se midió y se da por no cumplida salvo un `equivalente` de `cumple`), S2 reglas, S3 asistente (reglas y modelo) y el modelo solo.
+
+**Métricas, en orden:** candidatos perdidos (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Gemini, el costo por nota calculado con los tokens medidos.
+
+**Experimentos**, con la hipótesis en un commit antes de ejecutar:
+
+| Experimento | Pregunta |
+|---|---|
+| exp-01 Modelo local | ¿Cuál de los cinco se usa? (regla de la sección 5). Gemini Decision 2 entra en la tabla como referencia |
+| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02 |
+| exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
+
+Cada corrida queda en `experimentos/<exp>/corridas/<nombre>/` con `config.json` (modelo, hash del estudio, umbrales, commit), `respuestas.jsonl`, `metricas.json` y `errores.csv`. Se guardan los fracasos, no se sobrescriben corridas y las métricas se recalculan sin volver a ejecutar el modelo.
+
+## 8. Interfaces
+
+Todo en Python con `uv`: scripts en `scripts/` para probar y un CLI con Typer para la entrega. Comandos y API llaman al mismo núcleo, `evaluar_nota(estudio, nota) -> Ficha`, y no contienen lógica.
+
+```bash
+uv run tamizaje procesar --estudio EST-01 --nota NOTA-003
+uv run tamizaje procesar --estudio EST-01 --todas [--solo-reglas]
+uv run tamizaje evaluar --estudio EST-01 --conjunto oficial|dificil [--curva-umbrales]
+uv run tamizaje evaluar --estudio EST-02 --conjunto prueba
+uv run tamizaje experimento exp-01 --modelo d1-2b
+uv run tamizaje experimento exp-01 --modelo gemini-decision-2   # necesita la clave en .env
+uv run tamizaje estudio estructurar|validar|aprobar ...
+uv run tamizaje registrar PAC-303 visto
+uv run tamizaje servir                      # API local
+uv run pytest
+```
+
+**API local** (FastAPI): `GET /estudios`, `POST /estudios/{id}/evaluar` y `POST /avisos/{paciente_id}/eventos`. Recibe la nota original, así que escucha solo en `127.0.0.1`, no registra el cuerpo de las solicitudes y pasa la respuesta por la última barrera.
+
+**Estructura:** `src/tamizaje/` (`modelos`, `estudio`, `estructurar`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_gemini`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `cli`, `api`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
+
+**Dependencias:** `pydantic`, `pyyaml`, `typer`, `fastapi`, `uvicorn`, `google-genai` y `pytest` (desarrollo), con `uv add`; nunca `pip`. La clave de Gemini la crea el autor y queda en `.env`. Además, el modelo de decisión, el de nombres y el generativo del borrador.
+
+## 9. Fases
+
+| Fase | Contenido | Lista cuando |
+|---|---|---|
+| 0 | Identidad de git del proyecto, repositorio | Primer commit sin datos del autor |
+| 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas |
+| 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos |
+| 3 | Enmascarador de nombres | Cero nombres filtrados |
+| 4 | Modelos de decisión locales y Gemini (exp-01) | Un modelo cumple la regla, o solo reglas |
+| 5 | Congelar, exp-02, errores y README | CA7 |
+| 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API |
+
+## 10. Criterios de aceptación
+
+- [ ] **CA1:** ningún candidato oficial queda como `no_candidato`.
+- [ ] **CA2:** todas las citas aparecen literalmente en su nota enmascarada; si no traen marcas, también en la original.
+- [ ] **CA3:** ningún dato personal de las 10 notas aparece en la salida; se prueba también con RUT propios.
+- [ ] **CA4:** NOTA-025 da `hba1c = sin_info` y `revisar`.
+- [ ] **CA5:** NOTA-028 da `insulina = cumple`, con cita, y `no_candidato`.
+- [ ] **CA6:** avisos de 60 palabras o menos, solo con el código del paciente.
+- [ ] **CA7:** el README muestra S1, S2 y S3 y 3 errores explicados, tomados de la prueba.
+- [ ] CA1–CA6 pasan con el modelo y con `--solo-reglas`, y este último funciona sin GPU.
+- [ ] El código no nombra criterios de EST-01; con su archivo, las reglas aciertan las 210 etiquetas. Si una no se logra sin código específico, se informa como límite.
+- [ ] `EST-01.yaml` pasa la validación, y el motor rechaza archivos en borrador, con pendientes o modificados.
+- [ ] Cada ficha muestra origen y probabilidad por criterio, CIE-10, sexo y tipo de identificador con su valor N°231, y el hash del estudio.
+- [ ] Los códigos N°231 se leen de las listas oficiales; un código desconocido se informa y los de sexo 3, 93 y 99 dejan en `sin_info` los criterios que dependen del sexo.
+- [ ] Notas de prueba revisadas por el autor antes de ejecutar.
+- [ ] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
+- [ ] EST-02 evaluado sin cambios de código después de ver sus notas.
+- [ ] La API devuelve la misma ficha que el CLI y no registra el cuerpo de las solicitudes.
+- [ ] El asistente funciona sin internet una vez descargados los modelos; el README informa costo y segundos por nota, también para Gemini.
+- [ ] A Gemini solo llega texto enmascarado: la última barrera revisa cada solicitud.
+
+## 11. Límites y trabajo futuro
+
+- Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital. EST-02 muestra que el motor funciona con otro estudio, no cuánto acierta en cualquiera.
+- La decisión final no es del asistente: solo ve lo escrito y puede equivocarse con confianza.
+- **BERT propio:** un modelo afinado con pares de pregunta y oración, más liviano y capaz de correr en CPU, cuando haya notas variadas con etiquetas revisadas por personas.
+- **Experimentación continua** tipo *autoresearch*, cuando haya cientos de notas etiquetadas: con las actuales no se distingue una mejora del azar.
