@@ -1,0 +1,71 @@
+nota_id,criterio,cita
+AJU-01,edad,Hombre 62 años.
+AJU-01,diagnostico,"DM2 dg 2019, HTA."
+AJU-01,hba1c,A1c 8.4 (oct-2026).
+AJU-01,renal,"Crea 1,0, TFG 72."
+AJU-01,insulina,"Tto: metformina 850 c/12h, sitagliptina 100 mg/d, s/insulina."
+AJU-01,otro_estudio,No participa en ensayos clínicos.
+AJU-02,edad,"Paciente masculino de 68 años, DM2 desde 2015 e HTA."
+AJU-02,diagnostico,"Paciente masculino de 68 años, DM2 desde 2015 e HTA."
+AJU-02,hba1c,"HbA1c 8,1 % (septiembre 2026)."
+AJU-02,renal,"Seguimiento por nefrología por ERC et. 4, sin VFG reciente en ficha."
+AJU-02,insulina,No usa insulina.
+AJU-02,otro_estudio,Niega participación en estudios clínicos.
+AJU-03,edad,Paciente de 63 años con diabetes mellitus tipo 2 diagnosticada en mayo de 2017.
+AJU-03,diagnostico,Paciente de 63 años con diabetes mellitus tipo 2 diagnosticada en mayo de 2017.
+AJU-03,hba1c,"HbA1c 9,2 % en noviembre."
+AJU-03,renal,"Función renal conservada, VFG 81 mL/min."
+AJU-03,insulina,Medicamentos: metformina 1000 mg c/12 h y dapagliflozina 10 mg.
+AJU-03,otro_estudio,No está en otros estudios.
+AJU-04,edad,"Hombre de 57 años, DM2 diagnosticada en 2012."
+AJU-04,diagnostico,"Hombre de 57 años, DM2 diagnosticada en 2012."
+AJU-04,hba1c,"Hemoglobina glicosilada 8,3 % en octubre de 2026."
+AJU-04,renal,VFG estimada 66 mL/min.
+AJU-04,insulina,Refiere que no ha dejado la Lantus 18 UI nocturna pese a las hipoglicemias.
+AJU-04,otro_estudio,No participa en otros estudios clínicos.
+AJU-05,edad,Mujer de 48 años con DM2 diagnosticada en febrero de 2021.
+AJU-05,diagnostico,Mujer de 48 años con DM2 diagnosticada en febrero de 2021.
+AJU-05,hba1c,"Actual 8,9 % (noviembre de 2026)."
+AJU-05,embarazo,Test de embarazo negativo.
+AJU-05,renal,VFG 95 mL/min.
+AJU-05,insulina,Sin insulina.
+AJU-05,otro_estudio,No participa en estudios clínicos.
+AJU-06,edad,"Paciente de 70 años, DM2 desde 2010, dislipidemia."
+AJU-06,diagnostico,"Paciente de 70 años, DM2 desde 2010, dislipidemia."
+AJU-06,hba1c,"HbA1c 8,8 % en marzo de 2026 y 7,1 % en noviembre de 2026, tras ajuste de tratamiento."
+AJU-06,renal,VFG estimada 58 mL/min.
+AJU-06,insulina,No usa insulina.
+AJU-06,otro_estudio,No participa en otros estudios clínicos.
+AJU-07,edad,Mujer de 66 años.
+AJU-07,diagnostico,Diabetes mellitus tipo 2 diagnosticada en junio de 2018.
+AJU-07,hba1c,"HbA1c 8,0 %."
+AJU-07,renal,VFG 74 mL/min.
+AJU-07,insulina,Sin insulina.
+AJU-07,otro_estudio,Participó en un ensayo clínico de un antihipertensivo hasta agosto de este año.
+AJU-08,edad,Hombre de 55 años con DM2 diagnosticada en abril de 2022.
+AJU-08,diagnostico,Hombre de 55 años con DM2 diagnosticada en abril de 2022.
+AJU-08,hba1c,"HbA1c 7,9 %."
+AJU-08,renal,VFG 88 mL/min.
+AJU-08,insulina,Medicamentos: metformina 1000 mg c/12 h.
+AJU-08,otro_estudio,No participa en estudios clínicos.
+AJU-09,edad,"Paciente mujer de 72 años, DM en control, HTA."
+AJU-09,hba1c,"HbA1c 8,2 %."
+AJU-09,renal,VFG 61 mL/min.
+AJU-09,insulina,No usa insulina.
+AJU-09,otro_estudio,No participa en otros estudios clínicos.
+AJU-10,edad,Hombre de 59 años.
+AJU-10,diagnostico,DM2 diagnosticada en enero de 2016.
+AJU-10,renal,VFG 79 mL/min.
+AJU-10,insulina,Sin insulina.
+AJU-10,otro_estudio,No participa en estudios clínicos.
+AJU-11,edad,"Paciente Carolina Muñoz Leiva, 41 años, consulta por control de DM2 diagnosticada en octubre de 2019."
+AJU-11,diagnostico,"Paciente Carolina Muñoz Leiva, 41 años, consulta por control de DM2 diagnosticada en octubre de 2019."
+AJU-11,hba1c,"HbA1c 8,5 %."
+AJU-11,renal,VFG 102 mL/min.
+AJU-11,insulina,Sin insulina.
+AJU-11,otro_estudio,No participa en estudios clínicos.
+AJU-12,edad,"Hombre de 64 años, RUT 14.582.331-0, DM2 diagnosticada en marzo de 2014."
+AJU-12,diagnostico,"Hombre de 64 años, RUT 14.582.331-0, DM2 diagnosticada en marzo de 2014."
+AJU-12,hba1c,"HbA1c 9,4 % (diciembre de 2026)."
+AJU-12,renal,VFG estimada 54 mL/min.
+AJU-12,otro_estudio,No participa en estudios clínicos.

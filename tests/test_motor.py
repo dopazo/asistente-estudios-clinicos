@@ -130,6 +130,12 @@ def test_oraciones_no_cortan_decimales():
         ("edad", "Diabetes de 12 años de evolución", "sin_info"),
         ("edad", "Paciente de 61 años, con diabetes desde hace 10 años", "cumple"),
         ("embarazo", "Embarazos anteriores sin complicaciones", "sin_info"),
+        ("insulina", "Tto: metformina 850 c/12h, s/insulina", "no_cumple"),
+        ("insulina", "Se conversa sobre insulina basal por mal control", "sin_info"),
+        ("hba1c", "HbA1c 8,8 % en marzo de 2026 y 7,1 % en noviembre de 2026", "sin_info"),
+        ("hba1c", "HbA1c 8,1 %, colesterol LDL 104 mg/dL", "cumple"),
+        ("embarazo", "Refiere atraso menstrual, aún sin test de embarazo", "sin_info"),
+        ("embarazo", "Sin embarazo actual", "no_cumple"),
     ],
 )
 def test_reglas_casos_de_las_convenciones(estudio_aprobado, criterio, frase, estado):

@@ -19,12 +19,14 @@ from tamizaje.modelos import Estado, Lectura, Oracion
 from tamizaje.oraciones import dividir
 
 # --- Conocimiento general del idioma (no de un estudio) ---------------------------------------
-NEGACION_ANTES = re.compile(r"\b(no|sin|niega|nunca|ni)\b")
+NEGACION_ANTES = re.compile(r"\b(no|sin|niega|nunca|ni)\b|(?<!\w)s/")  # «s/tabaco» = sin tabaco
+# La negación cae sobre un examen o un registro, no sobre la condición: «sin test de VIH».
+NEGACION_DE_EXAMEN = re.compile(r"(?:\b(?:no|sin)\s+(?:\w+\s+)?|(?<!\w)s/)(test|examen|prueba|registro|datos?|informacion)\b")
 NEGACION_DESPUES = re.compile(r"^\W*(?:\w+\W+){0,2}?(negativ[oa]s?|descartad[oa]s?|ausente)\b")
 DUDA = re.compile(
     r"\b(meta|objetivo|previ[oa]s?|anterior(?:es)?|madre|padre|herman[oa]s?|hij[oa]s?|abuel[oa]s?|"
     r"familiar(?:es)?|espos[oa]|suspendid[oa]s?|suspende|propuest[oa]|propone|rechaz\w*|pendiente|"
-    r"prefiere|sospecha|posible|probable|invitad[oa])\b"
+    r"prefiere|sospecha|posible|probable|invitad[oa]|conversa|plantea|considera\w*|ofrece)\b"
 )
 ACTUAL = re.compile(r"\b(actualmente|en curso|activ[oa]|vigente|hoy)\b")
 LISTA_MEDICAMENTOS = re.compile(r"^\s*(medicamentos|farmacos|tratamiento(?: actual)?|indicaciones)\s*:")
@@ -102,6 +104,8 @@ def _rango(c: Criterio, norm: str, m: re.Match) -> Lectura | None:
     lectura = Lectura(estado="cumple" if dentro else "no_cumple", valor=texto_valor, firme=True)
     if comparador:
         lectura.firme, lectura.nota = False, "valor con comparador"
+    elif v.unidad and len(re.findall(NUMERO + r"\s*" + re.escape(normalizar(v.unidad)), norm[m.end() :])) > 1:
+        lectura.firme, lectura.nota = False, "varios valores en la oración"
     return lectura
 
 
@@ -121,6 +125,8 @@ def _antiguedad(c: Criterio, norm: str, m: re.Match, ref: date) -> Lectura:
 def _presencia(c: Criterio, norm: str, m: re.Match, ref: date) -> Lectura:
     antes = re.split(r"[,:;()]", norm[: m.start()])[-1]
     despues = re.split(r"[,;()]", norm[m.end() :])[0]
+    if NEGACION_DE_EXAMEN.search(" ".join(antes.split()[-5:])):
+        return Lectura(estado="sin_info", nota="se niega el examen, no la condición")
     if NEGACION_ANTES.search(" ".join(antes.split()[-5:])) or NEGACION_DESPUES.search(despues):
         return Lectura(estado="no_cumple", firme=True)
     ventana = c.verificacion.ventana_meses

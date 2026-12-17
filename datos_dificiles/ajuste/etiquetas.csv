@@ -1,0 +1,13 @@
+nota_id,resultado,edad,diagnostico,hba1c,embarazo,renal,insulina,otro_estudio,categoria
+AJU-01,candidato,cumple,cumple,cumple,no_aplica,no_cumple,no_cumple,no_cumple,abreviadas
+AJU-02,no_candidato,cumple,cumple,cumple,no_aplica,cumple,no_cumple,no_cumple,abreviadas
+AJU-03,candidato,cumple,cumple,cumple,no_aplica,no_cumple,no_cumple,no_cumple,negaciones
+AJU-04,no_candidato,cumple,cumple,cumple,no_aplica,no_cumple,cumple,no_cumple,negaciones
+AJU-05,candidato,cumple,cumple,cumple,no_cumple,no_cumple,no_cumple,no_cumple,numeros_enganosos
+AJU-06,no_candidato,cumple,cumple,no_cumple,no_aplica,no_cumple,no_cumple,no_cumple,numeros_enganosos
+AJU-07,no_candidato,cumple,cumple,cumple,no_aplica,no_cumple,no_cumple,cumple,fechas
+AJU-08,candidato,cumple,cumple,cumple,no_aplica,no_cumple,no_cumple,no_cumple,otra_persona
+AJU-09,revisar,cumple,sin_info,cumple,no_aplica,no_cumple,no_cumple,no_cumple,dato_faltante
+AJU-10,revisar,cumple,cumple,sin_info,no_aplica,no_cumple,no_cumple,no_cumple,numeros_enganosos
+AJU-11,revisar,cumple,cumple,cumple,sin_info,no_cumple,no_cumple,no_cumple,datos_personales
+AJU-12,revisar,cumple,cumple,cumple,no_aplica,no_cumple,sin_info,no_cumple,datos_personales
