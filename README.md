@@ -4,7 +4,7 @@ Lee una nota clínica, la compara con los criterios de un estudio definido en un
 
 Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
 
-> **Estado (19-12-2026):** fases 0 a 5 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` con respaldo a solo reglas, y evaluación principal con 28 notas de prueba ciegas. Falta la fase 6: EST-02 y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
+> **Estado (19-12-2026):** fases 0 a 6 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` con respaldo a solo reglas, evaluación principal con 28 notas de prueba ciegas, un segundo estudio ficticio (EST-02) y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
 
 ## Uso
 
@@ -21,6 +21,9 @@ uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
 uv run --env-file .env tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos necesitan dependencias extra: ver la spec, sección 8
 uv run --env-file .env tamizaje experimento exp-02 --conjunto prueba    # evaluación principal; se niega a correr con cambios sin commit
+uv run --env-file .env tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba   # otro estudio
+uv run --env-file .env tamizaje estudio estructurar EST-02 --texto estudios_ficticios/EST-02/criterios_EST-02.md --modelo openai/gpt-6-luna   # borrador; necesita OPENAI_API_KEY
+uv run --env-file .env tamizaje experimento exp-03 --modelo openai/gpt-6-luna --prompt v2   # o sin --modelo: MedGemma 2 en Ollama
 uv run pytest
 ```
 
@@ -80,6 +83,38 @@ Los errores no se corrigieron con parches a las reglas: probé corregirlos y la 
 | Prueba (28), post hoc | 23/28, 1 candidato perdido | **24/28, 0 candidatos perdidos** |
 
 En oficiales y ajuste da lo mismo, y en la prueba desaparece el error 1. Los errores 2 y 3 siguen, porque el código todavía lee el número y la edad en la oración que elige el modelo. Quedan como límites conocidos. La cifra de la prueba es post hoc: el cambio se decidió después de verla.
+
+## Otro estudio: EST-02 (10 notas de prueba ciegas)
+
+EST-02 es un estudio ficticio de enfermedad renal crónica, escrito por el autor para comprobar que el motor no depende de EST-01. Tiene dos novedades: la VFG con el papel opuesto (aquí es requisito) y un criterio `abierto`, la expectativa de vida, que solo decide el modelo. El texto, las convenciones y la hipótesis se fijaron antes de que existieran las notas. Las 10 notas las escribió una sesión aparte que solo vio los criterios, y las revisó otra. La corrida es única, con el sistema congelado en `c965c4b` ([resultado](experimentos/exp-02/resultado-EST-02.md)).
+
+| Métrica | Asistente | S1 palabras clave | S2 reglas |
+|---|---|---|---|
+| Candidatos perdidos | **0** | 3 | 0 |
+| «Revisar» → candidato | **1** | 0 | 0 |
+| Resultados correctos | **6/10** | 2/10 | 3/10 |
+| Criterios correctos | **58/70** | 37/70 | 37/70 |
+
+El motor corrió sin cambios de código y supera con amplitud a las reglas, pero **no cumple la regla fijada antes**: pedía al menos 7 de 10 y ningún error peligroso.
+
+- **El error peligroso es de diseño.** En E2P-10, «junio de 2026» puede ser antes o después del límite. El código lo marcó como indecidible, pero el modelo lo resolvió con 0,88 y la nota salió candidata. Una lectura indecidible del código no debería poder resolverla el modelo. Queda como corrección siguiente; medirla sobre estas notas sería post hoc.
+- **Tres notas van a revisión.** El archivo del estudio no dice que una lista de medicamentos sin AINE cuenta como «no». Esa convención quedó en la spec y no llegó a las `aclaraciones`, que son lo único que lee el modelo.
+- **Una nota quedó sin modelo.** El enmascarador tomó «AINE» por un nombre de persona. La última barrera bloqueó el envío y la nota se evaluó con reglas, con el resultado correcto.
+
+## Del texto al archivo: exp-03
+
+Un modelo generativo propone el archivo del estudio desde el texto de criterios (`tamizaje estudio estructurar`). El borrador queda en `estudios/borradores/`, con pendientes, y solo una persona lo aprueba ([resultado](experimentos/exp-03/resultado.md)).
+
+| Modelo y prompt | Campos correctos (EST-01 + EST-02) | 30 oficiales con el borrador sin revisar | Candidatos perdidos |
+|---|---|---|---|
+| MedGemma 2 4B (local), v1 | 144/154 | 14/30 | 0 |
+| GPT-6 Luna (OpenAI), v1 | 145/154 | 13/30 | **3** |
+| GPT-6 Luna, v2 (post hoc) | 152/154 | 25/30 | 0 |
+
+Que acierte casi todos los campos no basta.
+
+- **Con el prompt v1, GPT-6 Luna pierde 3 candidatos.** Agregó «usa insulina» como frase que decide, y el motor la encuentra dentro de «No usa insulina». La comparación por campos no lo ve, pero la validación sí: los ejemplos del propio texto fallan, el borrador queda con pendientes y el motor se niega a usarlo.
+- **El prompt v2 explica cómo usa el motor cada campo** y corrige esos errores. Lo que aún falta (por ejemplo, que las notas digan «estudio» sin «clínico») no está en el texto: lo aporta la revisión humana.
 
 ## Resultados preliminares (fase 1, solo reglas)
 
@@ -156,11 +191,15 @@ Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). 
 - **Las notas de prueba ya no son ciegas:** el cambio a «decide Jev» se decidió después de verlas. Para medirlo sin sesgo harían falta notas nuevas.
 - **El modelo puede equivocarse con confianza:** con alta probabilidad, el umbral no lo frena.
 - **El lector de números confunde fechas con valores** («HbA1c del 18 de noviembre»). La edad escrita como «41a» o como año de nacimiento no llega al criterio de embarazo, y la nota va a revisión.
+- **El modelo puede resolver una fecha que el código marcó como indecidible** (EST-02, E2P-10): un «revisar» sale como candidato.
+- **El enmascarador puede tomar un término del estudio por un nombre** («AINE»): la nota pierde el modelo y queda con solo reglas.
+- **El borrador del archivo no reemplaza la revisión:** aun con el mejor modelo y prompt, falta lo que el texto no dice.
 - 28 notas de prueba dan un intervalo amplio: el acierto real podría estar entre el 64 % y el 92 %.
 - La decisión final es de las personas: el asistente solo ve lo escrito y puede equivocarse con confianza.
 
 ## Qué falta medir
 
-- **Si el motor sirve para otro estudio:** EST-02, en la fase 6.
+- **La corrección de las lecturas indecidibles y de las aclaraciones de EST-02,** con notas nuevas: las 10 de EST-02 ya no son ciegas.
+- **El prompt v2 de `estructurar` con un tercer estudio:** se escribió conociendo los errores en EST-01 y EST-02.
 - **El diseño «decide Jev» y las correcciones pendientes (fechas y edad)**, con notas nuevas escritas aparte. Las 28 de prueba ya no son ciegas.
 - **El rendimiento con notas reales:** las notas propias son inventadas.

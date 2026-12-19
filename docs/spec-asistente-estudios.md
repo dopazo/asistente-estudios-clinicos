@@ -324,8 +324,8 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 | Experimento | Pregunta |
 |---|---|
 | exp-01 Modelo de decisión | ¿Qué modelo se usa? (regla de la sección 5). Resultado: Jev; los modelos locales quedan como alternativas; MedGemma 2 4B se probó como otro enfoque y se descartó; Gemini Decision 2 es opcional |
-| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02. Resultado en EST-01: sí vale la pena; mismos errores peligrosos que S2 (1), 3 revisiones evitables frente a 13 y 10 resultados correctos más. Post hoc: Jev con umbral y sin reglas da 24/28 sin candidatos perdidos, y pasa a ser el modo del asistente |
-| exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
+| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02. Resultado en EST-02: el asistente (Jev con umbral) 6/10, 0 perdidos y 1 «revisar» → candidato; no cumple la regla previa. Resultado en EST-01: sí vale la pena; mismos errores peligrosos que S2 (1), 3 revisiones evitables frente a 13 y 10 resultados correctos más. Post hoc: Jev con umbral y sin reglas da 24/28 sin candidatos perdidos, y pasa a ser el modo del asistente |
+| exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? Resultado: el porcentaje de campos engaña (con el prompt v1, GPT-6 Luna acierta el 94 % y pierde 3 candidatos por un equivalente con verbo); la validación con los ejemplos del texto lo detecta. Con el prompt v2 (post hoc), 152/154 campos. El borrador se hace con GPT-6 Luna (OpenAI; solo recibe el texto de criterios) |
 
 Cada corrida queda en `experimentos/<exp>/corridas/<nombre>/` con `config.json` (modelo, hash del estudio, umbrales, commit), `respuestas.jsonl`, `metricas.json` y `errores.csv`. Se guardan los fracasos, no se sobrescriben corridas y las métricas se recalculan sin volver a ejecutar el modelo.
 
@@ -369,9 +369,9 @@ uv run --env-file .env tamizaje experimento exp-01 --modelo jev
 ```
 
 MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no necesita dependencias de Python adicionales.
-**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos` y `cli`; pendiente `estructurar`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
+**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `experimento02`, `experimento03`, `estructurar` y `cli`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
 
-**Dependencias** (con `uv add`; nunca `pip`). Hoy el `pyproject.toml` declara `detars-pii` (el modelo de nombres), `pydantic`, `pyyaml` y `typer`, más `pytest` en desarrollo. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Los modelos de decisión se instalan con `--with`, como se muestra arriba; el generativo del borrador queda pendiente.
+**Dependencias** (con `uv add`; nunca `pip`). Hoy el `pyproject.toml` declara `detars-pii` (el modelo de nombres), `pydantic`, `pyyaml` y `typer`, más `pytest` en desarrollo. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Los modelos de decisión se instalan con `--with`, como se muestra arriba. El borrador usa la API de OpenAI por HTTP (`OPENAI_API_KEY` en `.env`) o MedGemma 2 en Ollama.
 
 ## 9. Fases
 
@@ -383,7 +383,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
 | 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)). Después, el asistente pasa a decidir con Jev sin reglas: 30/30, 10/12 y 24/28 con 0 candidatos perdidos (la prueba ya es post hoc) |
-| 6 | EST-02 y borrador desde el texto (exp-03) | Tablas de EST-02 | ⏳ Pendiente |
+| 6 | EST-02 y borrador desde el texto (exp-03) | Tablas de EST-02 | ✅ Lista. EST-02: corrida única congelada en `c965c4b`; el asistente acierta 6/10 (S2 3/10), 0 candidatos perdidos y 1 «revisar» → candidato, así que no cumple la regla previa ([resultado](../experimentos/exp-02/resultado-EST-02.md)). exp-03: MedGemma 2 y GPT-6 Luna; con el prompt v2 (post hoc), Luna acierta 152/154 campos y 25/30 notas oficiales sin revisar, sin perder candidatos ([resultado](../experimentos/exp-03/resultado.md)) |
 
 ## 10. Criterios de aceptación
 
@@ -401,7 +401,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 - [ ] Los códigos N°231 se leen de las listas oficiales; un código desconocido se informa y los de sexo 3, 93 y 99 dejan en `sin_info` los criterios que dependen del sexo.
 - [ ] Notas de prueba revisadas por el autor antes de ejecutar.
 - [ ] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
-- [ ] EST-02 evaluado sin cambios de código después de ver sus notas.
+- [x] EST-02 evaluado sin cambios de código después de ver sus notas.
 - [ ] Con `--solo-reglas` el asistente funciona sin internet y sin GPU; el README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
 - [ ] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 

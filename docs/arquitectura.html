@@ -539,7 +539,7 @@ const FASES=[['0','Repositorio','min','git init con identidad neutra y repositor
  ['3','Enmascarador','min','Listo: DeTars-PII filtró cero nombres en 72 notas.'],
  ['4','Modelo de decisión','min','exp-01: Jev (nube, solo texto enmascarado) elegido porque funciona mejor; integrado en procesar, con respaldo a solo reglas. GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 descartado: toma lo no mencionado como «no».'],
  ['5','Evaluación final','min','exp-02 en las 28 notas de prueba, una corrida con el sistema congelado: S3 23/28 resultados frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (igual que S2) por una regla firme: la insulina era de la esposa. Después, Jev decide sin reglas: 24/28 y 0 candidatos perdidos (post hoc).'],
- ['6','Otros estudios','gen','EST-02 y borrador del archivo desde el texto (exp-03).']];
+ ['6','Otros estudios','gen','EST-02 en 10 notas ciegas, una corrida: el asistente acierta 6/10 frente a 3/10 de las reglas, sin perder candidatos, pero un «revisar» sale como candidato (una fecha parcial que el modelo resolvió). exp-03: GPT-6 Luna propone el archivo desde el texto; con el prompt v1 perdía 3 candidatos, que la validación detectó; con el v2 (post hoc), 25/30 sin perder candidatos. Siempre lo aprueba una persona.']];
 FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});
 </script>
 </body>
