@@ -49,7 +49,7 @@ Por eso el borrador lo aprueba una persona. La validación ya lo avisaba: el eje
 ## Qué no se hizo
 
 - No se ajustó el prompt después de ver los borradores. Agregar al ejemplo un criterio de edad probablemente corregiría el error principal, pero sería post hoc.
-- No se probó otro modelo generativo. Un modelo más grande o un servicio externo podría acertar más; el texto de criterios no trae datos de pacientes, así que enviarlo afuera no tiene problema de privacidad.
+- Después se probó un modelo externo, GPT-6 Luna (sección siguiente). El texto de criterios no trae datos de pacientes, así que enviarlo afuera no tiene problema de privacidad.
 - Ningún borrador se aprobó.
 
 ## Segunda corrida: GPT-6 Luna (OpenAI)
@@ -78,7 +78,7 @@ El costo sale de los tokens que informa la API (1830 de entrada y 1557 de salida
 - **Pierde 3 candidatos (NOTA-006, NOTA-035 y NOTA-051).** Agregó «usa insulina» como frase equivalente a usar insulina. El motor confía en los equivalentes tal como están escritos y no mira la negación, así que encuentra «usa insulina» dentro de «No usa insulina» y descarta al paciente.
   - Ninguno de los 11 campos comparados lo registra, porque los equivalentes no están entre ellos.
   - La validación sí lo detecta: el ejemplo «No usa insulina» da `cumple` y queda en `pendientes`, así que el borrador no se puede usar sin revisión.
-  - En EST-02 pasó lo mismo con la diálisis: el ejemplo «no está en diálisis» da `cumple`.
+  - En EST-02 pasó lo mismo con la diálisis: el equivalente «está en diálisis» aparece dentro de «no está en diálisis», así que el ejemplo da `cumple`.
 - **La edad también se pierde,** pero por otra causa. Esta vez el modelo sí puso «años» entre los términos, pero marcó `numero_antes: false`. Así, la regla busca el número después de «años» y no lo encuentra.
 - **«En los últimos 6 meses»:** quedó bien como ventana (`ventana_meses: 6`), pero el modelo agregó además `minimo_meses: 6`. La comparación lo cuenta como falla; en la clase `presencia` ese campo no se usa.
 - **Expectativa de vida:** repitió el error de MedGemma y la clasificó como `rango_numerico` con máximo de 1 año, no como `abierto`.
