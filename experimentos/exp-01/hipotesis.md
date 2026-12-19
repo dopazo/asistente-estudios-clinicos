@@ -33,3 +33,12 @@ Escrita el 18-12-2026, antes de la primera corrida completa. Solo se habían pro
 
 - Si no cumple la regla, se pasa al siguiente modelo del orden. No se ajustan las preguntas para que este modelo pase.
 - Cambiar la redacción de las preguntas sería un experimento aparte, que la spec dejó fuera.
+
+## Cambio después de la primera corrida (18-12-2026)
+
+La primera corrida completa de d1-2B (`corridas/d1-2b-20261218-232129`) perdió un candidato en ajuste (AJU-03). La causa estaba en el motor, no en el modelo:
+
+1. La fusión aceptaba el acuerdo entre una regla dudosa y el modelo sin mirar la probabilidad. En AJU-03 el modelo dijo «usa insulina» con solo 0,58 y descartó a un candidato. Ahora el acuerdo también exige el umbral.
+2. En los criterios numéricos, el estado del modelo lo leía el mismo lector de reglas en la oración elegida, aunque esa lectura fuera dudosa. Así, el acuerdo no era independiente (AJU-06). Ahora una lectura dudosa no se confirma.
+
+Los dos cambios valen para todos los modelos y no tocan las preguntas. Las predicciones de arriba no cambian. La corrida anterior queda guardada.

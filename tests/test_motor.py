@@ -196,3 +196,15 @@ def test_barrera_no_toca_numeros_ni_hash():
     assert activada
     assert limpio["estudio_hash"] == "ab12345678cd" and limpio["probabilidad"] == 0.912345678
     assert limpio["cita"] == "Llamar al [TELEFONO]."
+
+
+def test_acuerdo_flexible_exige_umbral(estudio_aprobado):
+    """Reglas dudosas y modelo de acuerdo, pero con baja probabilidad: no descarta (R5)."""
+    from tamizaje.fusion import LecturaModelo, fusionar
+    from tamizaje.modelos import Lectura
+
+    est, _ = estudio_aprobado
+    c = next(c for c in est.criterios if c.tipo == "exclusion" and c.verificacion.clase == "presencia")
+    reglas = Lectura(estado="cumple", oracion="O03", firme=False)
+    assert fusionar(c, reglas, LecturaModelo("cumple", "O03", 0.58, "estado"), est.umbrales).estado == "sin_info"
+    assert fusionar(c, reglas, LecturaModelo("cumple", "O03", 0.95, "estado"), est.umbrales).estado == "cumple"

@@ -35,8 +35,9 @@ def fusionar(c: Criterio, reglas: Lectura, modelo: LecturaModelo | None, umbrale
     concluye = reglas.estado != "sin_info"
     if concluye and reglas.firme:
         return Fusionado(reglas.estado, reglas.oracion, "regla_firme", valor=reglas.valor)
-    if concluye:  # flexible: el modelo debe coincidir
-        if modelo and modelo.estado == reglas.estado:
+    if concluye:  # flexible: el modelo debe coincidir, y con la probabilidad que exige el umbral
+        umbral = umbrales["descarta"] if descarta(c, reglas.estado) else umbrales["general"]
+        if modelo and modelo.estado == reglas.estado and modelo.probabilidad >= umbral:
             return Fusionado(
                 reglas.estado, reglas.oracion, "acuerdo",
                 probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de, valor=reglas.valor,

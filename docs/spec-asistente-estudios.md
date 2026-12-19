@@ -171,8 +171,8 @@ criterios:
    | Reglas | Modelo | Estado |
    |---|---|---|
    | X, firme | Cualquiera | X; se anota si no coincide |
-   | X, flexible | X | X |
-   | X, flexible | Distinto o sin dato | `sin_info` con duda |
+   | X, flexible | X con probabilidad ≥ umbral | X |
+   | X, flexible | Distinto, sin dato o bajo el umbral | `sin_info` con duda |
    | Nada | X con probabilidad ≥ umbral | X |
    | Nada | X bajo el umbral | `sin_info` con duda |
    | Nada | Sin dato | `sin_info` |
