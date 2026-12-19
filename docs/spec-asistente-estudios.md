@@ -196,7 +196,9 @@ criterios:
 | 5 | [Jev-Style 0.8B v3](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3) | 1,5 GB | 12,5 | 0,084 | Apache 2.0 |
 | Comparación | [Gemini Decision 2](https://aistudio.google.com/docs/decisions-api), vía Google AI Studio | En la nube | — | — | Servicio pagado por uso |
 
-Se usa el primero que: corra en 30 s o menos por nota, pase CA1–CA6, no pierda candidatos en ajuste y acierte solo el 80 % de los criterios de ajuste. Con 12 notas, elegir «el mejor» sería en parte azar. Si ninguno cumple, se entrega solo con reglas.
+Se usa el primero que: corra en 30 s o menos por nota, pase CA1–CA6, no pierda candidatos en ajuste y acierte solo el 80 % de los criterios de ajuste. Con 12 notas, elegir «el mejor» sería en parte azar. Si ninguno cumple, se prueba el plan B; si tampoco cumple, se entrega solo con reglas.
+
+**Plan B: [MedGemma 2 4B](https://ollama.com/library/medgemma2)**, solo si ninguno de los cinco cumple la regla. Es otro enfoque: un modelo generativo médico (Gemma 4, 3-12-2026, 6,6 GB en Q4 vía Ollama) cuyo vocabulario clínico podría resolver abreviaturas y sinónimos donde fallan las reglas. No es un modelo de decisión, así que las probabilidades se arman con salida estructurada (`format` con un `enum` de opciones) y los `top_logprobs` del token donde empieza la respuesta, renormalizados entre las opciones válidas. Antes de usarlo: comprobar con un script si esos logprobs vienen antes o después de la gramática, medir su ECE (un generativo suele ser demasiado confiado, y eso afecta los umbrales), leer sus términos de uso (Health AI Developer Foundations) y usar etiquetas de opción de un solo token (letras), porque `O01`…`O12` comparten el primer token.
 
 **Gemini Decision 2** recibe las mismas preguntas, solo con texto enmascarado, y sus resultados van en la misma tabla. No se elige como modelo del asistente: sirve para saber cuánto se pierde o se gana por usar un modelo local. Su nivel gratuito permite a Google usar los datos para mejorar sus productos; aquí son ficticios y enmascarados, pero con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
 
@@ -276,13 +278,13 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 
 **Sistemas:** S1 palabras clave (la regla simple de R8: términos del archivo y una negación delante, sin leer números ni fechas; en una exclusión numérica, ver el término solo dice que se midió y se da por no cumplida salvo un `equivalente` de `cumple`), S2 reglas, S3 asistente (reglas y modelo) y el modelo solo.
 
-**Métricas, en orden:** candidatos perdidos (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Gemini, el costo por nota calculado con los tokens medidos.
+**Métricas, en orden:** candidatos perdidos (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Gemini, el costo por nota calculado con los tokens medidos.
 
 **Experimentos**, con la hipótesis en un commit antes de ejecutar:
 
 | Experimento | Pregunta |
 |---|---|
-| exp-01 Modelo local | ¿Cuál de los cinco se usa? (regla de la sección 5). Gemini Decision 2 entra en la tabla como referencia |
+| exp-01 Modelo local | ¿Cuál de los cinco se usa? (regla de la sección 5). Gemini Decision 2 entra en la tabla como referencia; MedGemma 2 4B solo si ninguno cumple |
 | exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02 |
 | exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
 

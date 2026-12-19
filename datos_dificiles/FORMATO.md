@@ -31,7 +31,7 @@ nota_id,resultado,edad,diagnostico,hba1c,embarazo,renal,insulina,otro_estudio,ca
 - `resultado`: `candidato`, `no_candidato` o `revisar`, según R4: descarta si alguna inclusión es `no_cumple` o alguna exclusión es `cumple`; si no, `revisar` si falta alguna; si no, `candidato`.
 - `categoria`: la dificultad principal, una de `abreviadas`, `negaciones`, `numeros_enganosos`, `fechas`, `otra_persona`, `dato_faltante` o `datos_personales`.
 
-**`evidencia.csv`**: la oración que justifica cada criterio que no es `sin_info` ni `no_aplica`, copiada **literal** desde la nota.
+**`evidencia.csv`**: el texto que justifica cada criterio que no es `sin_info` ni `no_aplica`, copiado **literal** desde la nota. Suele ser una oración, pero puede abarcar varias si la evidencia está repartida, como en una nota real.
 
 ```
 nota_id,criterio,cita

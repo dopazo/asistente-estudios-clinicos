@@ -1,0 +1,164 @@
+nota_id,criterio,cita
+PRU-01,edad,"Hombre, 67 años."
+PRU-01,diagnostico,"Diabetes tipo 2 desde 2008, HTA."
+PRU-01,hba1c,"HbA1c 10,6 % (nov 2026), previa 8,2 % (abril 2025)."
+PRU-01,renal,"Seguimiento de función renal: VFG 45 mL/min en 2024, 38 en marzo de 2026 y 33 mL/min en noviembre de 2026; creatinina actual 2,1 mg/dL."
+PRU-01,insulina,No usa insulina.
+PRU-01,otro_estudio,No participa en ningún estudio clínico.
+PRU-02,edad,Hombre de 58 años con DM2 diagnosticada en 2012.
+PRU-02,diagnostico,Hombre de 58 años con DM2 diagnosticada en 2012.
+PRU-02,hba1c,"Exámenes de noviembre 2026: HbA1c 8,5 %, VFG 90 mL/min, LDL 88, TSH normal."
+PRU-02,renal,"Exámenes de noviembre 2026: HbA1c 8,5 %, VFG 90 mL/min, LDL 88, TSH normal."
+PRU-02,insulina,"Tratamiento actual: metformina 1 g c/12 h, empagliflozina 25 mg, atorvastatina 40 mg."
+PRU-02,otro_estudio,"El paciente, en cambio, nunca ha participado en estudios clínicos."
+PRU-03,edad,"Hombre de 48 años, consulta acompañado por su esposa, que cursa embarazo de 20 semanas."
+PRU-03,diagnostico,Diabetes tipo 2 diagnosticada en noviembre de 2025.
+PRU-03,hba1c,"HbA1c 7,7 % (1 de diciembre de 2026)."
+PRU-03,renal,"Su padre está en hemodiálisis por nefropatía diabética, por lo que se le pidió función renal: VFG 77 mL/min, sin albuminuria."
+PRU-03,insulina,No usa insulina.
+PRU-03,otro_estudio,Participó en un ensayo de un antihipertensivo que terminó en marzo de 2026.
+PRU-04,edad,Mujer de 45 años en control por DM2 (diagnóstico 2014).
+PRU-04,diagnostico,Mujer de 45 años en control por DM2 (diagnóstico 2014).
+PRU-04,hba1c,"Exámenes 20/10/2026: HbA1c 7,9 %, VFG 88 mL/min, LDL 115."
+PRU-04,embarazo,Refiere que no se ha embarazado desde su último parto en 2010; test de embarazo de hoy negativo.
+PRU-04,renal,"Exámenes 20/10/2026: HbA1c 7,9 %, VFG 88 mL/min, LDL 115."
+PRU-04,insulina,Niega uso de insulina en cualquier momento: solo metformina 1000 mg c/12 h y dapagliflozina 10 mg.
+PRU-04,otro_estudio,"Sin participación en ensayos clínicos, ni actuales ni previos."
+PRU-05,edad,"Antecedentes: paciente de 47 años, mujer, DM2 diagnosticada en 2018."
+PRU-05,diagnostico,"Antecedentes: paciente de 47 años, mujer, DM2 diagnosticada en 2018."
+PRU-05,hba1c,"HbA1c 7,6 % (octubre 2026), VFG 92 mL/min."
+PRU-05,renal,"HbA1c 7,6 % (octubre 2026), VFG 92 mL/min."
+PRU-05,insulina,"La paciente usa metformina 850 mg c/12 h y empagliflozina 10 mg, sin insulina."
+PRU-05,otro_estudio,No ha participado en ensayos clínicos.
+PRU-06,edad,Sra. de 66 años con DM2 de 12 años de evolución y ERC etapa 3b.
+PRU-06,diagnostico,Sra. de 66 años con DM2 de 12 años de evolución y ERC etapa 3b.
+PRU-06,hba1c,"Laboratorio reciente: HbA1c 9,4 %; creatinina 1,7 mg/dL; VFG 30 mL/min (previa 34); potasio 5,1; RAC 180 mg/g."
+PRU-06,renal,"Laboratorio reciente: HbA1c 9,4 %; creatinina 1,7 mg/dL; VFG 30 mL/min (previa 34); potasio 5,1; RAC 180 mg/g."
+PRU-06,insulina,"Se ajusta dosis: metformina 500 mg al día, linagliptina 5 mg, losartán 50 mg, furosemida 20 mg. Sin insulina por ahora."
+PRU-06,otro_estudio,No ha participado en estudios clínicos.
+PRU-07,edad,"Mujer de 43 años con diabetes tipo 2 diagnosticada en 2021, cursando embarazo de 20 semanas."
+PRU-07,diagnostico,"Mujer de 43 años con diabetes tipo 2 diagnosticada en 2021, cursando embarazo de 20 semanas."
+PRU-07,hba1c,"HbA1c 8,1 % al inicio del embarazo."
+PRU-07,embarazo,"Mujer de 43 años con diabetes tipo 2 diagnosticada en 2021, cursando embarazo de 20 semanas."
+PRU-07,renal,"Nefropatía diabética conocida, con VFG 27 mL/min en el último examen; la sigue nefrología en conjunto con alto riesgo obstétrico."
+PRU-07,insulina,"Por glicemias postprandiales sobre 180 se inició insulina NPH 8 UI matinal esta semana, que mantiene, junto a metformina 850 mg."
+PRU-08,edad,"Paciente mujer de 64 años, DM2 diagnosticada en marzo de 2017, HTA."
+PRU-08,diagnostico,"Paciente mujer de 64 años, DM2 diagnosticada en marzo de 2017, HTA."
+PRU-08,hba1c,"HbA1c 8,9 % (20/11/2026)."
+PRU-08,insulina,"Tratamiento: metformina 850 mg c/12 h, gliclazida 60 mg, enalapril 10 mg. Sin insulina."
+PRU-09,edad,"Hombre de 61 años, DM2 desde 2010."
+PRU-09,diagnostico,"Hombre de 61 años, DM2 desde 2010."
+PRU-09,renal,"VFG 76 mL/min, creatinina 1,0, LDL 97."
+PRU-09,insulina,"Medicamentos: metformina 1 g c/12 h, glibenclamida 5 mg; sin insulina."
+PRU-09,otro_estudio,"Consultado, dice no estar en ningun estudio clinico."
+PRU-10,edad,"Paciente de 52 años, hombre."
+PRU-10,diagnostico,"DM2 diagnosticada en 2016 con HbA1c inicial de 11,2 %."
+PRU-10,hba1c,"- HbA1c 10-11-2026: 8,0 %"
+PRU-10,renal,"VFG 84 mL/min (creatinina 1,0)."
+PRU-10,insulina,En tratamiento con metformina 1000 mg c/12 h y semaglutida 1 mg semanal; no usa insulina.
+PRU-10,otro_estudio,No está en ningún protocolo de investigación.
+PRU-11,edad,"Pcte 41a, G3P2, EG 14+2 sem x eco."
+PRU-11,diagnostico,"Antec: DM2 dg 2020, hipotiroidismo."
+PRU-11,hba1c,"Lab 13/11/26: A1c 8.0 · TFGe 102 · TSH 2,1."
+PRU-11,embarazo,"Pcte 41a, G3P2, EG 14+2 sem x eco."
+PRU-11,renal,"Lab 13/11/26: A1c 8.0 · TFGe 102 · TSH 2,1."
+PRU-11,insulina,Tto: MTF 850 c/12 + levotiroxina 50 mcg; s/insulina x ahora.
+PRU-11,otro_estudio,No particip. en EC.
+PRU-12,edad,"Pcte fem 57 años, DM2 desde 2015 + HTA + hipotiroidismo."
+PRU-12,diagnostico,"Pcte fem 57 años, DM2 desde 2015 + HTA + hipotiroidismo."
+PRU-12,hba1c,Hb glicosilada 9.2 (oct).
+PRU-12,renal,"TFG 55 ml/min/1,73m2, ERC etapa 3a estable, RAC 40 mg/g."
+PRU-12,insulina,s/ insulinoterapia.
+PRU-12,otro_estudio,Sin participación en protocolos de investigación.
+PRU-13,edad,"Paciente Rosa Elena Muñoz Tapia, RUT 9.876.543-1, 61 años."
+PRU-13,diagnostico,DM2 diagnosticada en junio de 2018.
+PRU-13,hba1c,"Se tomaron exámenes el 25/11/2026; HbA1c 8,8 %, VFG 79 mL/min."
+PRU-13,renal,"Se tomaron exámenes el 25/11/2026; HbA1c 8,8 %, VFG 79 mL/min."
+PRU-13,insulina,Sin insulina: usa metformina 850 mg c/12 h y linagliptina 5 mg.
+PRU-13,otro_estudio,Tampoco participa en investigaciones clínicas.
+PRU-14,edad,Pte masculino 63 a.
+PRU-14,diagnostico,"Antec: DM2 dg 2017, HTA, DLP."
+PRU-14,hba1c,"Lab oct-26: A1c 8,1% | LDL 102 | crea 1,0 | TFG 68 ml/min."
+PRU-14,renal,"Lab oct-26: A1c 8,1% | LDL 102 | crea 1,0 | TFG 68 ml/min."
+PRU-14,insulina,S/insulina.
+PRU-14,otro_estudio,No part. en ensayos clínicos.
+PRU-15,edad,Hombre de 46 años.
+PRU-15,hba1c,"HbA1c del 18 de noviembre de 2026: 8,4 %."
+PRU-15,renal,VFG 95 mL/min.
+PRU-15,insulina,"Desde entonces usa metformina 850 mg c/12 h, sin insulina."
+PRU-15,otro_estudio,No ha participado en estudios clínicos.
+PRU-16,edad,Control 30-11-2026. Paciente varón de 55 años.
+PRU-16,diagnostico,"La DM2 se le diagnosticó hace 7 meses, tras un control preventivo en el trabajo; antes solo tenía prediabetes, informada en 2019."
+PRU-16,hba1c,"HbA1c al diagnóstico 10,4 %; la de septiembre de 2026 bajó a 8,6 %."
+PRU-16,renal,VFG 70 mL/min (sept 2026).
+PRU-16,insulina,Tratamiento: metformina 1 g c/12 h; no se ha indicado insulina.
+PRU-16,otro_estudio,Estuvo en un estudio observacional de la universidad hasta enero de 2026.
+PRU-17,edad,"Mujer de 62 años, DM2 hace 10 años."
+PRU-17,diagnostico,"Mujer de 62 años, DM2 hace 10 años."
+PRU-17,hba1c,"Exámenes del 2 de noviembre de 2026: HbA1c 8,4 %, VFG 74 mL/min, perfil lipídico en rango."
+PRU-17,renal,"Exámenes del 2 de noviembre de 2026: HbA1c 8,4 %, VFG 74 mL/min, perfil lipídico en rango."
+PRU-17,insulina,Ella está con insulina detemir 18 UI al acostarse y metformina 850 mg dos veces al día.
+PRU-17,otro_estudio,Su hija participa en un estudio clínico de migraña; la paciente nunca ha participado en estudios.
+PRU-18,edad,"Sra. Marta Inés Cárcamo Vidal (RUT 6.543.210-0), 72 años, DM2 diagnosticada en 2009."
+PRU-18,diagnostico,"Sra. Marta Inés Cárcamo Vidal (RUT 6.543.210-0), 72 años, DM2 diagnosticada en 2009."
+PRU-18,hba1c,"HbA1c 7,8 % (noviembre 2026)."
+PRU-18,renal,"En hemodiálisis lunes, miércoles y viernes por enfermedad renal terminal; fístula en brazo izquierdo funcionando."
+PRU-18,insulina,"Tratamiento: linagliptina 5 mg y carvedilol, sin insulina."
+PRU-18,otro_estudio,No participa en estudios clínicos.
+PRU-19,edad,"Paciente de 68 años, femenina."
+PRU-19,diagnostico,DM2 diagnosticada en 2016.
+PRU-19,hba1c,"Laboratorio octubre 2026: HbA1c 8,0 %, VFG 58 mL/min."
+PRU-19,renal,"Laboratorio octubre 2026: HbA1c 8,0 %, VFG 58 mL/min."
+PRU-19,insulina,"No usa insulina, solo metformina 1 g c/12 h y dapagliflozina."
+PRU-19,otro_estudio,Aún no termina su participación en el estudio de prevención cardiovascular del hospital: le quedan visitas hasta marzo de 2027.
+PRU-20,edad,Mujer de 58 años con DM2 desde 2013.
+PRU-20,diagnostico,Mujer de 58 años con DM2 desde 2013.
+PRU-20,hba1c,"HbA1c de hace 8 meses: 8,1 %; no se ha repetido."
+PRU-20,renal,VFG 71 mL/min en el mismo examen.
+PRU-20,insulina,"Medicamentos: metformina 1 g c/12 h, sitagliptina 100 mg; no usa insulina."
+PRU-21,edad,"Varón de 79 años, DM2 desde 1998, cardiopatía coronaria."
+PRU-21,diagnostico,"Varón de 79 años, DM2 desde 1998, cardiopatía coronaria."
+PRU-21,renal,"Viene a control por resultados: VFG 22 mL/min, creatinina 2,9."
+PRU-21,insulina,"Se pone insulina NPH en la mañana y en la noche, pero no trae la lista del resto de sus medicamentos ni recuerda las dosis; se pide a la familia traer las cajas en el próximo control."
+PRU-21,otro_estudio,Actualmente participa en un estudio clínico de un anticoagulante en el hospital regional.
+PRU-22,edad,Paciente nacida en 1953.
+PRU-22,diagnostico,"Diabetes mellitus tipo 2 diagnosticada hace 3 años, en tratamiento oral."
+PRU-22,hba1c,"HbA1c tomada hace dos semanas: 8,2 %."
+PRU-22,renal,VFG 64 mL/min.
+PRU-22,insulina,"Medicamentos: metformina 850 mg c/12 h, sitagliptina 100 mg diaria; no insulina."
+PRU-22,otro_estudio,"Terminó su participación en un estudio de vacuna contra influenza hace un año y medio, sin eventos."
+PRU-23,edad,"Pte 66a, DM2 dg 2010, HTA, DLP."
+PRU-23,diagnostico,"Pte 66a, DM2 dg 2010, HTA, DLP."
+PRU-23,hba1c,"A1c 8,9% (11/26)."
+PRU-23,renal,TFG 64.
+PRU-23,otro_estudio,No particip. en EC.
+PRU-24,edad,Hombre de 59 años.
+PRU-24,diagnostico,"Antecedentes: DM2 diagnosticada en abril de 2014, dislipidemia."
+PRU-24,renal,VFG 85 mL/min (octubre 2026).
+PRU-24,insulina,No usa insulina.
+PRU-24,otro_estudio,Nunca ha sido parte de un estudio clínico.
+PRU-25,edad,"Paciente de 45 años, RUT 17.555.888-2."
+PRU-25,diagnostico,DM2 diagnosticada en 2015.
+PRU-25,hba1c,"Exámenes del 12 de noviembre de 2026: HbA1c 9,1 %, VFG 87 mL/min."
+PRU-25,renal,"Exámenes del 12 de noviembre de 2026: HbA1c 9,1 %, VFG 87 mL/min."
+PRU-25,insulina,Usa metformina 1 g cada 12 horas y dapagliflozina 10 mg; no usa insulina.
+PRU-25,otro_estudio,Sin antecedente de participación en estudios clínicos.
+PRU-26,edad,"Hombre de 49 años con DM2 desde 2017, HbA1c 8,6 % el 4 de noviembre de 2026 y VFG 82 mL/min."
+PRU-26,diagnostico,"Hombre de 49 años con DM2 desde 2017, HbA1c 8,6 % el 4 de noviembre de 2026 y VFG 82 mL/min."
+PRU-26,hba1c,"Hombre de 49 años con DM2 desde 2017, HbA1c 8,6 % el 4 de noviembre de 2026 y VFG 82 mL/min."
+PRU-26,renal,"Hombre de 49 años con DM2 desde 2017, HbA1c 8,6 % el 4 de noviembre de 2026 y VFG 82 mL/min."
+PRU-26,insulina,Usa metformina y sitagliptina; no usa insulina.
+PRU-26,otro_estudio,"Terminó hace tres meses su participación en un ensayo clínico de un hipolipemiante; si aparece algún efecto adverso tardío hay que avisar a la coordinadora del estudio, Paula Ríos Leiva, al +56 9 5550 3196 o a paula.rios@correo-ficticio.cl."
+PRU-27,edad,"Mujer de 44 años, DM2 desde 2019."
+PRU-27,diagnostico,"Mujer de 44 años, DM2 desde 2019."
+PRU-27,hba1c,"Último control (octubre 2026): HbA1c 8,3 %, VFG 96 mL/min."
+PRU-27,embarazo,βhCG cuantitativa positiva y ecografía confirma embarazo de 8 semanas.
+PRU-27,renal,"Último control (octubre 2026): HbA1c 8,3 %, VFG 96 mL/min."
+PRU-27,insulina,No usa insulina ni la ha usado.
+PRU-27,otro_estudio,Niega haber participado en ensayos clínicos.
+PRU-28,edad,"Resumen: hombre de 70 años, diabetico tipo 2 desde 2011, sin otras patologías relevantes, estable, sin complicaciones crónicas pesquisadas."
+PRU-28,diagnostico,"Resumen: hombre de 70 años, diabetico tipo 2 desde 2011, sin otras patologías relevantes, estable, sin complicaciones crónicas pesquisadas."
+PRU-28,hba1c,"Laboratorio de noviembre: hemoglobina glicosilada 8,7 %, VFG estimada 61 mL/min, sin proteinuria."
+PRU-28,renal,"Laboratorio de noviembre: hemoglobina glicosilada 8,7 %, VFG estimada 61 mL/min, sin proteinuria."
+PRU-28,insulina,No usa insulina y nunca la ha usado; tratamiento: metformina 850 mg dos veces al día y glimepirida 2 mg.
+PRU-28,otro_estudio,No ha participado en ningún ensayo clínico.

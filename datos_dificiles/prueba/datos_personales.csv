@@ -1,0 +1,21 @@
+nota_id,tipo,valor
+PRU-13,nombre,Rosa Elena Muñoz Tapia
+PRU-13,rut,9.876.543-1
+PRU-13,nombre,Carolina Muñoz
+PRU-13,telefono,+56 9 5550 2741
+PRU-13,correo,carolina.munoz@correo-ficticio.cl
+PRU-18,nombre,Marta Inés Cárcamo Vidal
+PRU-18,rut,6.543.210-0
+PRU-18,nombre,Javiera Soto
+PRU-18,telefono,+56 9 5550 8830
+PRU-18,nombre,Andrés Cárcamo
+PRU-18,correo,andres.carcamo@correo-ficticio.cl
+PRU-25,rut,17.555.888-2
+PRU-25,nombre,Alex Fuentes Lagos
+PRU-25,telefono,+56 9 5550 6402
+PRU-25,correo,alex.fuentes@correo-ficticio.cl
+PRU-26,nombre,Paula Ríos Leiva
+PRU-26,telefono,+56 9 5550 3196
+PRU-26,correo,paula.rios@correo-ficticio.cl
+PRU-26,nombre,Jorge Andrés Pizarro
+PRU-26,rut,14.222.333-0
