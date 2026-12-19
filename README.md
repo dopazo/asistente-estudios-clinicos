@@ -98,7 +98,10 @@ EST-02 es un estudio ficticio de enfermedad renal crónica, escrito por el autor
 El motor corrió sin cambios de código y supera con amplitud a las reglas, pero **no cumple la regla fijada antes**: pedía al menos 7 de 10 y ningún error peligroso.
 
 - **El error peligroso es de diseño.** En E2P-10, «junio de 2026» puede ser antes o después del límite. El código lo marcó como indecidible, pero el modelo lo resolvió con 0,88 y la nota salió candidata. Una lectura indecidible del código no debería poder resolverla el modelo. Queda como corrección siguiente; medirla sobre estas notas sería post hoc.
-- **Tres notas van a revisión.** El archivo del estudio no dice que una lista de medicamentos sin AINE cuenta como «no». Esa convención quedó en la spec y no llegó a las `aclaraciones`, que son lo único que lee el modelo.
+- **Dos candidatos van a revisión** (E2P-03 y E2P-04), cada uno con dos criterios bajo el umbral:
+  - Una lista de medicamentos sin AINE. La convención de que cuenta como «no» quedó en la spec y no llegó a las `aclaraciones`, que es lo que lee el modelo.
+  - Una histerectomía, que el modelo no tomó como «no embarazada».
+  - Un «pronóstico favorable» que leyó con 0,77, bajo el umbral.
 - **Una nota quedó sin modelo.** El enmascarador tomó «AINE» por un nombre de persona. La última barrera bloqueó el envío y la nota se evaluó con reglas, con el resultado correcto.
 
 ## Del texto al archivo: exp-03

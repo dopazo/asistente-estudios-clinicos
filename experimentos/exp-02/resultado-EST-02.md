@@ -16,7 +16,9 @@ Pero falla dos de las tres condiciones:
 - un «revisar» termina como «posible candidato» (E2P-10);
 - acierta 6 de 10 resultados, y el mínimo era 7.
 
-Los otros 3 errores de resultado van hacia «revisar», el lado seguro.
+Los otros 3 errores de resultado (E2P-03, E2P-04 y E2P-06) van hacia «revisar», el lado seguro.
+
+**Aviso de proceso:** antes de congelar, quien corre el experimento vio el resumen de dificultades por nota del subagente que las escribió (una línea por nota), no los textos. Entre ese momento y el congelamiento solo cambió el código de `estructurar` y del CLI, no el del asistente.
 
 | Condición | Resultado |
 |---|---|
@@ -55,9 +57,16 @@ El criterio pide un diagnóstico del 16-06-2026 o antes. «Junio de 2026» puede
 - **El modelo lo pisó:** en el modo actual, si el código no puede decidir un criterio numérico o de fecha, pregunta al modelo. Jev respondió «sí» con 0,88, sobre el umbral de 0,80, y el criterio quedó `cumple`.
 - **Qué falla:** es un error de diseño del motor, no de las notas. El código no distingue «no encontré el dato» de «encontré el dato y no alcanza para decidir». En el segundo caso, el modelo no debería poder resolver.
 
-### 2. Listas de medicamentos sin AINE (E2P-03, E2P-04 y E2P-08)
+### 2. Dos candidatos van a «revisar» (E2P-03 y E2P-04)
 
-La convención dice que una lista de medicamentos sin AINE cuenta como `no_cumple`. Jev respondió «sin dato» o «no» bajo el umbral (0,53 en E2P-03), y las tres notas fueron a «revisar».
+Cada uno tiene más de un criterio bajo el umbral, así que ninguna corrección aislada los recupera.
+
+- **E2P-03:** una lista de medicamentos sin AINE (Jev, «no» con 0,53) y una histerectomía para el embarazo. Jev eligió bien la oración, pero respondió «sin dato» con 0,68. El archivo trae «histerectomía» en `equivalentes.no_cumple`, pero en el modo actual decide el modelo y el equivalente solo llega como término de la pregunta.
+- **E2P-04:** una lista sin AINE (Jev, «sin dato» con 0,80) y «pronóstico favorable» para la expectativa de vida (Jev, «no» con 0,77, bajo el umbral de 0,80).
+
+En E2P-08 también falló el AINE, pero esa nota era «revisar» de todos modos.
+
+**Listas de medicamentos sin AINE.** La convención dice que una lista sin AINE cuenta como `no_cumple`.
 
 - **Qué falta:** el archivo del estudio no le dice al modelo que la lista cuenta. En EST-01 pasa algo parecido con la insulina, pero la frase «No usa insulina» suele estar escrita.
 - **Por qué no se corrigió:** la convención estaba en la spec, pero no llegó a las `aclaraciones` del YAML. Corregirlo cambiaría el archivo aprobado.
@@ -72,9 +81,8 @@ DeTars-PII marcó «AINE» como nombre de persona. La última barrera revisa que
 
 ### Otros errores de criterio, sin efecto en el resultado o hacia «revisar»
 
-- **E2P-06, VFG:** hay tres valores con fecha y el más reciente, 63, deja la VFG fuera del rango. El código vio varios valores y preguntó a Jev, que respondió «no» con 0,63, bajo el umbral. La nota fue a «revisar» en vez de «no candidato».
+- **E2P-06, VFG:** hay tres valores con fecha y el más reciente, 63, deja la VFG fuera del rango. Jev eligió con 0,58 la oración de los valores antiguos (41 y 37) y respondió «no» con 0,63, bajo el umbral. La nota fue a «revisar» en vez de «no candidato».
 - **E2P-05, embarazo:** la edad viene escrita como «63a», que el código no lee (es un límite conocido de EST-01). Sin edad, no se sabe si el embarazo aplica. El resultado no cambia, porque el trasplante ya descarta.
-- **E2P-04, expectativa de vida:** dice «pronóstico favorable». Jev respondió «no» con 0,77, bajo el umbral de 0,80.
 
 ## Predicciones
 

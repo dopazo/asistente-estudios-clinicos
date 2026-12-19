@@ -6,7 +6,7 @@
 
 Un asistente que lee una nota clínica, revisa los criterios de **un estudio definido en un archivo** y clasifica a la persona como «posible candidato», «no candidato» o «revisar». Cada criterio lleva la cita literal que lo respalda y, si decidió el modelo, su probabilidad. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico.
 
-- **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, comprueba que sirve para otros.
+- **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, prueba el motor con otro estudio: corre sin cambios de código, pero no cumplió la regla fijada (6/10 y un «revisar» → candidato).
 - **Notas en el equipo; al modelo solo texto enmascarado:** las notas originales no salen del equipo. El modelo de decisión es Jev, de Typesafe, en la nube: recibe únicamente texto enmascarado y tiene un costo por nota muy bajo. Con `--solo-reglas` no se envía nada afuera y funciona sin internet. Los modelos locales (GLiDE-0.8B, d1-2B) quedan como alternativas probadas, sin costo y con peor resultado.
 - **La persona decide:** el equipo científico aprueba el archivo del estudio y el médico decide sobre cada paciente.
 
@@ -351,7 +351,7 @@ Pendiente, prometido en esta spec y aún sin implementar:
 
 ```bash
 uv run tamizaje evaluar --estudio EST-01 --conjunto dificil [--curva-umbrales]   # hoy evaluar solo acepta «oficial»
-uv run tamizaje evaluar --estudio EST-02 --conjunto prueba
+uv run --env-file .env tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba
 uv run tamizaje estudio estructurar ...
 ```
 
@@ -407,7 +407,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 
 ## 11. Límites y trabajo futuro
 
-- Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital. EST-02 muestra que el motor funciona con otro estudio, no cuánto acierta en cualquiera.
+- Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital. EST-02 muestra que el motor corre con otro estudio y dónde falla, no cuánto acierta en cualquiera.
 - La decisión final no es del asistente: solo ve lo escrito y puede equivocarse con confianza.
 - **Dependencia de un servicio externo y pagado:** el modelo de decisión es Jev, en la nube. Hay un costo por nota (muy bajo), y sin conexión o clave el asistente baja a solo reglas. La alternativa sin costo es GLiDE-0.8B local, con peor resultado (5 de 12 en ajuste).
 - **Cifras de ajuste infladas:** las correcciones de prompt y fusión se hallaron mirando las 12 notas de ajuste. La medición honesta es la de las 28 notas de prueba, aún no ejecutada.

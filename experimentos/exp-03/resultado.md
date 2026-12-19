@@ -123,15 +123,16 @@ Corridas: [`openai_gpt-6-luna-v2-20261219-153018`](corridas/openai_gpt-6-luna-v2
 
 La única falla de campo es la unidad «años» de la edad, que no cambia nada. Con el borrador sin revisar, S2 acierta 25 de 30 notas oficiales y no pierde candidatos. Los 5 criterios que aún fallan son cosas que el archivo a mano aprendió de las notas y que el texto no dice:
 
-- **otro estudio (4):** las notas dicen «participó en un estudio», sin «clínico»;
-- **diagnóstico (1):** la diabetes tipo 1 cuenta como `no_cumple`.
+- **otro estudio (4):** NOTA-012, NOTA-026, NOTA-035 y NOTA-052 dicen «participa en el estudio ABC-82» o «participó en un estudio», sin «clínico»;
+- **diagnóstico (1):** en NOTA-014, «Diabetes mellitus tipo 1» debería contar como `no_cumple`, pero el borrador no la trae como equivalente.
 
-**MedGemma casi no mejora.** Ahora pone «años» en la edad, pero:
+**MedGemma casi no mejora,** aunque por otra causa. Ahora pone «años» en la edad y la edad se lee bien. Los errores que quedan en las 30 oficiales son estos:
 
-- usa `edad_maxima` para describir el rango de la edad, y el código lo convierte en un `aplica_si` de la edad sobre sí misma;
-- en la antigüedad de la diabetes escribe `minimo: 12` en vez de `minimo_meses: 12`.
+- **Diagnóstico (29 de 30 notas):** el único término es «diabetes tipo 2». Las notas dicen «diabetes mellitus tipo 2», que no calza.
+- **Otro estudio (4 notas):** las notas dicen «estudio» sin «clínico».
+- **Edad (1 nota):** sigue usando `edad_maxima` para describir el rango de la edad. El código lo convierte en un `aplica_si` de la edad sobre sí misma, así que una persona de más de 75 queda `no_aplica` en vez de `no_cumple`.
 
-Sin la edad y sin la antigüedad, casi todo va a «revisar».
+Además deja un `minimo: 12` sobrante. No tiene efecto, porque `minimo_meses` está bien.
 
 **Pendientes que quedan con Luna v2.** Los dos son falsos avisos de la validación, no errores del borrador:
 
