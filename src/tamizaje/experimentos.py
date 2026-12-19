@@ -16,7 +16,7 @@ from datetime import datetime
 
 from tamizaje import RAIZ
 from tamizaje.aviso import contar_palabras, generar_aviso
-from tamizaje.datos import leer_etiquetas, leer_notas
+from tamizaje.datos import DATOS_OFICIALES, leer_etiquetas, leer_notas
 from tamizaje.enmascarar import detectar, enmascarar, tramos
 from tamizaje.estudio import Estudio
 from tamizaje.evaluar import metricas
@@ -107,8 +107,14 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
             informe[conjunto] = {s: metricas(estudio, f) for s, f in filas.items()} | {"ca": ca}
 
     of, aj = informe["oficial"]["S3_asistente"], informe["ajuste"]
-    ca4 = any(e for e in errores if e["sistema"] == "S3_asistente" and e["nota_id"] == "NOTA-025" and e["campo"] in ("hba1c", "resultado"))
-    ca5 = any(e for e in errores if e["sistema"] == "S3_asistente" and e["nota_id"] == "NOTA-028" and e["campo"] in ("insulina", "resultado"))
+    # CA4 y CA5: lo que espera ejemplos_aceptacion.json, sin nombrar criterios en el código.
+    ejemplos = json.loads((DATOS_OFICIALES / "ejemplos_aceptacion.json").read_text(encoding="utf-8"))
+
+    def falla(ca: str) -> bool:
+        caso = ejemplos[ca]
+        return any(e["sistema"] == "S3_asistente" and e["nota_id"] == caso["nota_id"] and e["campo"] in caso["esperado"] for e in errores)
+
+    ca4, ca5 = falla("CA4"), falla("CA5")
     acierto_solo = aj["modelo_solo"]["aciertos_criterio"] / aj["modelo_solo"]["total_criterio"]
     regla = {
         "segundos_por_nota_max": round(max(segundos), 2),
