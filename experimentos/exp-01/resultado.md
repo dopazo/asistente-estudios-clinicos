@@ -35,3 +35,30 @@ El costo de Jev sale de 150 692 tokens de entrada en las 42 notas, a USD 0,042 p
 
 - Integrar GLiDE-0.8B en `tamizaje procesar`. Hoy el comando sigue con el respaldo de solo reglas.
 - MedGemma 2 4B (plan B, otro enfoque): aún sin corrida.
+
+## MedGemma 2 4B, otro enfoque (corrida `medgemma2-4b-20261218-235500`)
+
+| | MedGemma 2 4B |
+|---|---|
+| Segundos por nota (media / máximo) | 7,63 / 13,05 |
+| CA1–CA6 y candidatos perdidos en ajuste | ✅ y 0 |
+| Modelo solo: criterios oficiales / acierto en ajuste | 206/210 / 92,9 % |
+| ECE del modelo solo | 0,028 |
+| Criterios de ajuste: S2 → S3 | 65 → 75 de 84 |
+| Masa válida del primer token (media / mínimo) | 0,99 / 0,16 |
+| ¿Cumple la regla? | ✅, pero pesa 6,6 GB: no reemplaza a GLiDE |
+
+**Contra la hipótesis:**
+- La calibración fue buena (ECE 0,028), no mala.
+- Solo, el modelo acierta casi como Jev (92,9 % frente a 94,0 %).
+
+**El problema que la regla no mide: confunde «no se menciona» con «no».** En 3 notas oficiales el dato falta y la etiqueta es `sin_info`:
+- NOTA-015: no menciona otros estudios.
+- NOTA-017: no menciona embarazo.
+- NOTA-019: no trae lista de medicamentos.
+
+En las tres, MedGemma responde «no» con alta probabilidad. Como las reglas no encontraron nada, decide el modelo, y la nota pasa de «revisar» a «candidato». En ajuste pasa lo mismo en 3 de las 4 notas que deberían ir a revisión. No se pierde ningún candidato, pero el médico recibe un «posible candidato» con un dato que en realidad falta. Eso contradice R5.
+
+Las métricas de la regla no lo detectan:
+- «Avisos equivocados» cuenta solo los «no candidatos».
+- CA4 prueba un criterio numérico.
