@@ -171,19 +171,34 @@ def registrar_evento(
 
 @app.command()
 def experimento(
-    nombre: Annotated[str, typer.Argument(help="Por ahora: exp-01")],
-    modelo: Annotated[str, typer.Option(help="glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev (nube, comparación)")],
+    nombre: Annotated[str, typer.Argument(help="exp-01 o exp-02")],
+    modelo: Annotated[str, typer.Option(help="exp-01: glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev. exp-02 usa siempre jev")] = "jev",
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
     prompt: Annotated[str, typer.Option(help="Versión de las preguntas: v1, v2 o v3")] = "v1",
+    conjunto: Annotated[str, typer.Option(help="Solo exp-02: ajuste (probar el corredor) o prueba (una vez, congelado)")] = "prueba",
 ):
     """Corre un experimento y guarda la corrida en experimentos/<nombre>/corridas/."""
-    if nombre != "exp-01":
-        typer.secho("Por ahora solo existe exp-01.", fg="red", err=True)
+    if nombre not in ("exp-01", "exp-02"):
+        typer.secho("Existen exp-01 y exp-02.", fg="red", err=True)
         raise typer.Exit(1)
     from tamizaje.experimentos import correr_exp01, resumen
     from tamizaje.lector_decision import LectorDecision
     est, h = _cargar(estudio)
+    if nombre == "exp-02":  # el sistema congelado: Jev con el prompt v3, como en `procesar`
+        from tamizaje.experimento02 import correr_exp02, resumen as resumen02, revisar_privacidad
+
+        previa = revisar_privacidad(conjunto)
+        typer.echo(f"Privacidad previa: {previa['datos']} datos en {previa['notas']} notas; con fuga: {previa['notas_con_fuga'] or 'ninguna'}")
+        lector = _lector_jev()
+        if lector is None:
+            raise typer.Exit(1)
+        try:
+            typer.echo(resumen02(correr_exp02(est, h, lector, conjunto)))
+        except RuntimeError as e:
+            typer.secho(str(e), fg="red", err=True)
+            raise typer.Exit(1)
+        return
     if modelo == "jev":
         from tamizaje.modelo_nube import Jev
 

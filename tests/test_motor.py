@@ -246,3 +246,12 @@ def test_modelo_gana_desacuerdo_sobre_umbral(estudio_aprobado):
     assert fusionar(c, reglas, LecturaModelo("no_cumple", "O03", 0.98, "estado"), est.umbrales).estado == "no_cumple"
     assert fusionar(c, reglas, LecturaModelo("no_cumple", "O03", 0.60, "estado"), est.umbrales).estado == "sin_info"
     assert fusionar(c, reglas, LecturaModelo("sin_info", None, 0.99, "estado"), est.umbrales).estado == "sin_info"
+
+
+def test_exp02_detecta_fuga_del_enmascarador():
+    from tamizaje.experimento02 import fugas
+
+    texto = "Control de Rosa Pérez Lagos, fono +56 9 5550 1234. DM2 hace 3 años."
+    assert fugas(texto, ["+56 9 5550 1234"]) == 0  # el teléfono se enmascara
+    assert fugas(texto, ["Zapallar"]) == 0  # un dato que no está en la nota no cuenta
+    assert fugas(texto, ["DM2"]) == 1  # un dato conocido que el enmascarador no tapa cuenta como fuga
