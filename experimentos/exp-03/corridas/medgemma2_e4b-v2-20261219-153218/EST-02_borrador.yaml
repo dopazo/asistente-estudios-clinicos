@@ -1,0 +1,156 @@
+# Borrador de EST-02 generado por un modelo desde estudios_ficticios/EST-02/criterios_EST-02.md.
+# No se usa hasta que una persona lo revise, resuelva `pendientes` y lo apruebe.
+id: EST-02
+fuente:
+  archivo: estudios_ficticios/EST-02/criterios_EST-02.md
+  sha256: 17e3815c6cf3e07c1f11b6b98934ab92f344fd607acd711aeb95ec355dbe4326
+fecha_referencia: 2026-12-16
+cie10:
+  N18:
+  - enfermedad renal crónica
+umbrales:
+  general: 0.8
+  descarta: 0.9
+estado: borrador
+pendientes:
+- 'edad: aplica según edad, pero ningún criterio entrega la edad'
+- 'embarazo: aplica según edad, pero ningún criterio entrega la edad'
+- 'edad: el ejemplo «paciente de 63 años» da sin_info, se esperaba cumple'
+- 'embarazo: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple'
+- 'expectativa_vida: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba
+  no_cumple'
+criterios:
+- id: edad
+  tipo: inclusion
+  nombre: Edad de 45 a 80 años
+  corto: Edad
+  texto_original: Edad de 45 a 80 años.
+  verificacion:
+    clase: rango_numerico
+    terminos:
+    - Edad
+    unidad: años
+    minimo: 45
+    maximo: 80
+    incluye_limites: true
+    numero_antes: true
+  pregunta: ¿La edad del paciente está entre 45 y 80 años?
+  ejemplos:
+  - frase: paciente de 63 años
+    estado: cumple
+  aplica_si:
+    sexo_biologico:
+    - '1'
+    - '2'
+    edad_maxima: 80
+- id: antiguedad_erc
+  tipo: inclusion
+  nombre: Enfermedad renal crónica diagnosticada hace 6 meses o más
+  corto: Antigüedad ERC
+  texto_original: Enfermedad renal crónica diagnosticada hace 6 meses o más.
+  verificacion:
+    clase: antiguedad
+    terminos:
+    - enfermedad renal crónica
+    minimo_meses: 6
+  pregunta: ¿La enfermedad renal crónica fue diagnosticada hace 6 meses o más?
+  aclaraciones:
+  - Si hay varias mediciones con fecha, vale la más reciente.
+  ejemplos:
+  - frase: enfermedad renal crónica diagnosticada en 2021
+    estado: cumple
+- id: vfg
+  tipo: inclusion
+  nombre: VFG entre 30 y 59 mL/min
+  corto: VFG
+  texto_original: VFG entre 30 y 59 mL/min.
+  verificacion:
+    clase: rango_numerico
+    terminos:
+    - VFG
+    unidad: mL/min
+    minimo: 30
+    maximo: 59
+    incluye_limites: true
+  pregunta: ¿El VFG está entre 30 y 59 mL/min?
+  aclaraciones:
+  - Los límites 30 y 59 cuentan. Si hay varias mediciones con fecha, vale la más reciente.
+  ejemplos:
+  - frase: VFG 42 mL/min
+    estado: cumple
+- id: di_trasplante
+  tipo: exclusion
+  nombre: Diálisis o trasplante renal (excluye)
+  corto: Diálisis o trasplante
+  texto_original: Diálisis o trasplante renal.
+  verificacion:
+    clase: presencia
+    terminos:
+    - diálisis
+    - trasplante renal
+  pregunta: ¿El paciente está en diálisis o tiene un trasplante renal?
+  aclaraciones:
+  - Cuenta si la persona está en diálisis (hemodiálisis o peritoneodiálisis) o recibió un trasplante de riñón. No cuenta si
+    solo se conversa, se evalúa o se prepara para el futuro.
+  ejemplos:
+  - frase: no está en diálisis
+    estado: no_cumple
+- id: embarazo
+  tipo: exclusion
+  nombre: Embarazo (excluye)
+  corto: Embarazo
+  texto_original: Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica.
+  verificacion:
+    clase: presencia
+    terminos:
+    - embarazo
+  pregunta: ¿La persona está embarazada?
+  aclaraciones:
+  - Si la persona es hombre o tiene más de 50 años, este criterio no aplica.
+  ejemplos:
+  - frase: sin enfermedades que limiten su expectativa de vida a corto plazo
+    estado: no_cumple
+  aplica_si:
+    sexo_biologico:
+    - '2'
+    edad_maxima: 50
+- id: aine
+  tipo: exclusion
+  nombre: Uso crónico de antiinflamatorios no esteroidales (AINE) (excluye)
+  corto: Uso AINE
+  texto_original: Uso crónico de antiinflamatorios no esteroidales (AINE).
+  verificacion:
+    clase: presencia
+    terminos:
+    - antiinflamatorios no esteroidales
+    - AINE
+    lista_de_medicamentos: true
+  sinonimos:
+  - ibuprofeno
+  - naproxeno
+  - diclofenaco
+  pregunta: ¿El paciente usa AINE de forma crónica?
+  aclaraciones:
+  - Cuenta el uso habitual, diario o casi diario. No cuentan el uso ocasional por unos días ni los AINE ya suspendidos.
+  ejemplos:
+  - frase: no usa AINE
+    estado: no_cumple
+- id: expectativa_vida
+  tipo: exclusion
+  nombre: Expectativa de vida menor a 1 año (excluye)
+  corto: Expectativa vida
+  texto_original: Expectativa de vida menor a 1 año.
+  verificacion:
+    clase: rango_numerico
+    terminos:
+    - expectativa de vida
+    unidad: año
+    maximo: 1
+    incluye_limites: true
+  pregunta: ¿La expectativa de vida es menor a 1 año?
+  aclaraciones:
+  - La estima el médico tratante y debe estar escrita en la nota (por ejemplo, una enfermedad terminal o cuidados paliativos).
+    Si la nota no dice nada al respecto, queda «sin información».
+  ejemplos:
+  - frase: sin enfermedades que limiten su expectativa de vida a corto plazo
+    estado: no_cumple

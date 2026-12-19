@@ -93,3 +93,58 @@ El costo sale de los tokens que informa la API (1830 de entrada y 1557 de salida
 | Menos de USD 0,01 por estudio | ✅ unos USD 0,001 |
 
 **Conclusión:** un modelo más capaz no evita la revisión humana. Lo que protege a los pacientes es que la validación pruebe el borrador con los ejemplos del propio texto y que el archivo no se pueda usar con pendientes. El porcentaje de campos correctos no basta como medida: los errores peligrosos estaban en campos que esa medida no compara.
+
+## Tercera corrida: prompt v2 (post hoc)
+
+Lo pidió el autor: los errores podían venir del prompt. El v2 explica cómo usa el motor cada campo, sin nombrar ningún criterio de los dos estudios salvo la edad:
+
+- en un rango, el término es la palabra pegada al número;
+- los equivalentes no llevan verbos, porque el motor los busca sin mirar la negación;
+- cada campo se llena solo en su clase;
+- lo que depende del juicio del médico es `abierto`.
+
+La hipótesis previa está en [hipotesis-prompt-v2.md](hipotesis-prompt-v2.md), commit `5523bd8`. **Es post hoc:** el v2 se escribió conociendo los errores del v1, así que su resultado está inflado.
+
+| Modelo y prompt | Campos EST-01 | Campos EST-02 | Pendientes EST-01 / EST-02 | 30 oficiales con el borrador sin revisar | Candidatos perdidos |
+|---|---|---|---|---|---|
+| MedGemma, v1 | 73/77 | 71/77 | 3 / 5 | 14/30 | 0 |
+| MedGemma, v2 | 74/77 | 71/77 | 2 / 5 | 14/30 | 0 |
+| GPT-6 Luna, v1 | 74/77 | 71/77 | 3 / 2 | 13/30 | 3 |
+| **GPT-6 Luna, v2** | **76/77** | **76/77** | 1 / 1 | **25/30** | **0** |
+
+Corridas: [`openai_gpt-6-luna-v2-20261219-153018`](corridas/openai_gpt-6-luna-v2-20261219-153018) y [`medgemma2_e4b-v2-20261219-153218`](corridas/medgemma2_e4b-v2-20261219-153218).
+
+**GPT-6 Luna con el v2 corrige todos los errores del v1:**
+
+- la edad lleva «años» y `numero_antes`;
+- los equivalentes ya no tienen verbos;
+- la ventana de 6 meses va en `ventana_meses`;
+- la expectativa de vida sale `abierto`.
+
+La única falla de campo es la unidad «años» de la edad, que no cambia nada. Con el borrador sin revisar, S2 acierta 25 de 30 notas oficiales y no pierde candidatos. Los 5 criterios que aún fallan son cosas que el archivo a mano aprendió de las notas y que el texto no dice:
+
+- **otro estudio (4):** las notas dicen «participó en un estudio», sin «clínico»;
+- **diagnóstico (1):** la diabetes tipo 1 cuenta como `no_cumple`.
+
+**MedGemma casi no mejora.** Ahora pone «años» en la edad, pero:
+
+- usa `edad_maxima` para describir el rango de la edad, y el código lo convierte en un `aplica_si` de la edad sobre sí misma;
+- en la antigüedad de la diabetes escribe `minimo: 12` en vez de `minimo_meses: 12`.
+
+Sin la edad y sin la antigüedad, casi todo va a «revisar».
+
+**Pendientes que quedan con Luna v2.** Los dos son falsos avisos de la validación, no errores del borrador:
+
+- **EST-02:** el ejemplo de la expectativa de vida no se puede comprobar con reglas, porque el criterio es `abierto`.
+- **EST-01:** el borrador copia como ejemplo «una lista de medicamentos con o sin insulina», que en el texto es una descripción y no una frase de nota.
+
+La validación debería saltarse los ejemplos de criterios abiertos.
+
+| Predicción (v2) | Resultado |
+|---|---|
+| Luna: 0 candidatos perdidos y 27 o más de 30 | 0 perdidos ✅; 25 de 30 ❌ |
+| Luna: expectativa de vida `abierto` | ✅ |
+| MedGemma mejora menos que Luna | ✅ (no mejora en las notas oficiales) |
+| Menos pendientes que con el v1 | Luna ✅ (3 → 1 y 2 → 1); MedGemma solo en EST-01 (3 → 2) |
+
+**Conclusión:** el prompt sí explicaba buena parte de los errores de Luna. Con el v2 su borrador ya sirve como punto de partida: acierta 152 de 154 campos y no pierde candidatos. Aun así, no reemplaza la revisión humana, porque lo que el archivo a mano aprendió de las notas no está en el texto. Para el borrador se recomienda GPT-6 Luna con el v2 (unos USD 0,001 por estudio); MedGemma no alcanza.

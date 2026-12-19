@@ -1,0 +1,229 @@
+{
+  "modelo": "medgemma2:e4b",
+  "prompt": "v2",
+  "estudios": {
+    "EST-01": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 5,
+      "campos_correctos": 74,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": false,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "antiguedad_diabetes: el ejemplo «diabetes mellitus tipo 2 diagnosticada en marzo de 2020» da sin_info, se esperaba cumple",
+        "embarazo: el ejemplo «No está embarazada» da sin_info, se esperaba no_cumple"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad",
+            "aplica_si"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            },
+            "aplica_si": {
+              "manual": null,
+              "borrador": {
+                "sexo_biologico": [
+                  "1",
+                  "2"
+                ],
+                "edad_maxima": 75
+              }
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "antiguedad_diabetes",
+          "emparejado": "texto_original",
+          "fallas": [
+            "minimo"
+          ],
+          "detalle": {
+            "minimo": {
+              "manual": null,
+              "borrador": 12.0
+            }
+          },
+          "cobertura_terminos": 0.25
+        },
+        {
+          "criterio": "hba1c",
+          "id_borrador": "hba1c",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.33
+        },
+        {
+          "criterio": "renal",
+          "id_borrador": "insuficiencia_renal",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        },
+        {
+          "criterio": "insulina",
+          "id_borrador": "uso_insulina",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.2
+        },
+        {
+          "criterio": "otro_estudio",
+          "id_borrador": "otro_estudio",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.0
+        }
+      ],
+      "segundos": 44.7,
+      "s2_oficial_con_borrador": {
+        "candidatos_perdidos": 0,
+        "revisar_a_candidato": 0,
+        "avisos_equivocados": 6,
+        "revisiones_evitables": 16,
+        "aciertos_criterio": 176,
+        "total_criterio": 210,
+        "resultados_ok": 14
+      }
+    },
+    "EST-02": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 5,
+      "campos_correctos": 71,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": true,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "edad: aplica según edad, pero ningún criterio entrega la edad",
+        "embarazo: aplica según edad, pero ningún criterio entrega la edad",
+        "edad: el ejemplo «paciente de 63 años» da sin_info, se esperaba cumple",
+        "embarazo: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple",
+        "expectativa_vida: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad",
+            "aplica_si"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            },
+            "aplica_si": {
+              "manual": null,
+              "borrador": {
+                "sexo_biologico": [
+                  "1",
+                  "2"
+                ],
+                "edad_maxima": 80
+              }
+            }
+          },
+          "cobertura_terminos": 0.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "antiguedad_erc",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "vfg",
+          "id_borrador": "vfg",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        },
+        {
+          "criterio": "dialisis_trasplante",
+          "id_borrador": "di_trasplante",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.4
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.33
+        },
+        {
+          "criterio": "aine",
+          "id_borrador": "aine",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.45
+        },
+        {
+          "criterio": "expectativa_vida",
+          "id_borrador": "expectativa_vida",
+          "emparejado": "texto_original",
+          "fallas": [
+            "clase",
+            "maximo",
+            "incluye_limites",
+            "unidad"
+          ],
+          "detalle": {
+            "clase": {
+              "manual": "abierto",
+              "borrador": "rango_numerico"
+            },
+            "maximo": {
+              "manual": null,
+              "borrador": 1.0
+            },
+            "incluye_limites": {
+              "manual": null,
+              "borrador": true
+            },
+            "unidad": {
+              "manual": null,
+              "borrador": "ano"
+            }
+          },
+          "cobertura_terminos": 0.25
+        }
+      ],
+      "segundos": 37.9
+    }
+  }
+}

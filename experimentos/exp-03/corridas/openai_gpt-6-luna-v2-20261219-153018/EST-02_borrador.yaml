@@ -1,0 +1,160 @@
+# Borrador de EST-02 generado por un modelo desde estudios_ficticios/EST-02/criterios_EST-02.md.
+# No se usa hasta que una persona lo revise, resuelva `pendientes` y lo apruebe.
+id: EST-02
+fuente:
+  archivo: estudios_ficticios/EST-02/criterios_EST-02.md
+  sha256: 17e3815c6cf3e07c1f11b6b98934ab92f344fd607acd711aeb95ec355dbe4326
+fecha_referencia: 2026-12-16
+cie10:
+  N18:
+  - enfermedad renal crónica
+  - ERC
+umbrales:
+  general: 0.8
+  descarta: 0.9
+estado: borrador
+pendientes:
+- 'expectativa_vida: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba
+  no_cumple'
+criterios:
+- id: edad
+  tipo: inclusion
+  nombre: Edad 45 a 80 años
+  corto: Edad
+  texto_original: Edad de 45 a 80 años.
+  verificacion:
+    clase: rango_numerico
+    terminos:
+    - años
+    unidad: años
+    minimo: 45
+    maximo: 80
+    incluye_limites: true
+    numero_antes: true
+  ejemplos:
+  - frase: paciente de 63 años
+    estado: cumple
+- id: erc_antiguedad
+  tipo: inclusion
+  nombre: Antigüedad de ERC
+  corto: Antigüedad ERC
+  texto_original: Enfermedad renal crónica diagnosticada hace 6 meses o más.
+  verificacion:
+    clase: antiguedad
+    terminos:
+    - enfermedad renal crónica
+    - ERC
+    minimo_meses: 6
+  sinonimos:
+  - N18
+  equivalentes:
+    cumple:
+    - ERC etapa 3b
+  ejemplos:
+  - frase: enfermedad renal crónica diagnosticada en 2021
+    estado: cumple
+  - frase: ERC etapa 3b desde 2021
+    estado: cumple
+- id: vfg
+  tipo: inclusion
+  nombre: VFG 30 a 59
+  corto: VFG
+  texto_original: VFG entre 30 y 59 mL/min.
+  verificacion:
+    clase: rango_numerico
+    terminos:
+    - VFG
+    unidad: mL/min
+    minimo: 30
+    maximo: 59
+    incluye_limites: true
+  sinonimos:
+  - filtrado glomerular
+  aclaraciones:
+  - los límites 30 y 59 cuentan.
+  - Si hay varias mediciones con fecha, vale la más reciente.
+  ejemplos:
+  - frase: VFG 42 mL/min
+    estado: cumple
+- id: dialisis_trasplante_renal
+  tipo: exclusion
+  nombre: Diálisis o trasplante (excluye)
+  corto: Diálisis o trasplante
+  texto_original: Diálisis o trasplante renal.
+  verificacion:
+    clase: presencia
+    terminos:
+    - diálisis
+    - trasplante renal
+  sinonimos:
+  - hemodiálisis
+  - peritoneodiálisis
+  - trasplante de riñón
+  equivalentes:
+    cumple:
+    - hemodiálisis
+    - peritoneodiálisis
+    - trasplante de riñón
+  pregunta: ¿La persona está en diálisis o recibió un trasplante de riñón?
+  aclaraciones:
+  - cuenta si la persona está en diálisis (hemodiálisis o peritoneodiálisis) o recibió un trasplante de riñón. No cuenta si
+    solo se conversa, se evalúa o se prepara para el futuro.
+  ejemplos:
+  - frase: no está en diálisis
+    estado: no_cumple
+  - frase: sin trasplante renal
+    estado: no_cumple
+- id: embarazo
+  tipo: exclusion
+  nombre: Embarazo (excluye)
+  corto: Embarazo
+  texto_original: Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica.
+  verificacion:
+    clase: presencia
+    terminos:
+    - embarazo
+  pregunta: ¿La persona está embarazada?
+  aclaraciones:
+  - Si la persona es hombre o tiene más de 50 años, este criterio no aplica.
+  aplica_si:
+    sexo_biologico:
+    - '2'
+    edad_maxima: 50
+    edad_segun: edad
+- id: uso_cronico_aine
+  tipo: exclusion
+  nombre: Uso crónico de AINE (excluye)
+  corto: Uso crónico AINE
+  texto_original: Uso crónico de antiinflamatorios no esteroidales (AINE).
+  verificacion:
+    clase: presencia
+    terminos:
+    - AINE
+    - antiinflamatorios no esteroidales
+    lista_de_medicamentos: true
+  sinonimos:
+  - ibuprofeno
+  - naproxeno
+  - diclofenaco
+  pregunta: ¿La persona usa AINE de forma habitual, diaria o casi diaria?
+  aclaraciones:
+  - cuenta el uso habitual, diario o casi diario. No cuentan el uso ocasional por unos días ni los AINE ya suspendidos.
+  ejemplos:
+  - frase: no usa AINE
+    estado: no_cumple
+- id: expectativa_vida
+  tipo: exclusion
+  nombre: Expectativa de vida (excluye)
+  corto: Expectativa de vida
+  texto_original: Expectativa de vida menor a 1 año.
+  verificacion:
+    clase: abierto
+    terminos:
+    - expectativa de vida
+  pregunta: ¿El médico tratante estima que la expectativa de vida de la persona es menor a 1 año?
+  aclaraciones:
+  - la estima el médico tratante y debe estar escrita en la nota (por ejemplo, una enfermedad terminal o cuidados paliativos).
+    Si la nota no dice nada al respecto, queda «sin información».
+  ejemplos:
+  - frase: sin enfermedades que limiten su expectativa de vida a corto plazo
+    estado: no_cumple
