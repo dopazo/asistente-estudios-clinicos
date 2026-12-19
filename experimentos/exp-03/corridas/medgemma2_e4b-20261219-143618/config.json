@@ -1,0 +1,10 @@
+{
+  "experimento": "exp-03",
+  "modelo": "ollama/medgemma2:e4b",
+  "estudios": {
+    "EST-01": "03_estudios_clinicos/criterios_EST-01.md",
+    "EST-02": "estudios_ficticios/EST-02/criterios_EST-02.md"
+  },
+  "commit": "fa28826",
+  "inicio": "2026-12-19T14:36:18"
+}
