@@ -1,8 +1,12 @@
 """exp-02: ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? (sección 7 de la spec)
 
-Compara S1 (palabras clave), S2 (reglas), S3 (asistente: reglas, modelo y fusión) y el modelo solo sobre un
-conjunto de notas difíciles. La evaluación principal usa `prueba/`, una sola vez y con el sistema congelado:
-la corrida se niega a usar `prueba/` si hay cambios sin commit. `ajuste/` sirve para probar el corredor.
+Compara el asistente (Jev con los umbrales del estudio, sin reglas: el modo de `procesar` desde el 19-12) con
+S1 (palabras clave), S2 (reglas), S3 (reglas, modelo y fusión, el diseño anterior) y el modelo solo (sin umbral),
+sobre un conjunto de notas difíciles. La evaluación usa `prueba/`, una sola vez y con el sistema congelado: la
+corrida se niega a usar `prueba/` si hay cambios sin commit. `ajuste/` sirve para probar el corredor.
+
+En la corrida de EST-01 del 19-12 (`prueba-20261219-005231`) el asistente aún era la fusión y se llamaba
+`S3_asistente`; el modo actual se midió después, con las respuestas guardadas.
 
 Privacidad: antes de enviar una nota al modelo se comprueba, con `datos_personales.csv` del conjunto, que
 ningún dato personal sobreviva al enmascarado. Si sobrevive, esa nota no sale del equipo: S3 usa solo reglas
@@ -27,9 +31,16 @@ from tamizaje.nucleo import evaluar_nota
 from tamizaje.palabras_clave import evaluar_palabras_clave
 
 CARPETA = RAIZ / "experimentos" / "exp-02" / "corridas"
-CONJUNTOS = {"ajuste": RAIZ / "datos_dificiles" / "ajuste", "prueba": RAIZ / "datos_dificiles" / "prueba"}
 REINTENTOS = 3  # fallas de red o del servicio en una nota; después, esa nota queda con solo reglas
-SISTEMAS = ("S1_palabras_clave", "S2_reglas", "S3_asistente", "modelo_solo")
+SISTEMAS = ("asistente", "S1_palabras_clave", "S2_reglas", "S3_fusion", "modelo_solo")
+
+
+def carpeta_conjunto(estudio_id: str, conjunto: str):
+    """EST-01 usa `datos_dificiles/`; los demás estudios, `estudios_ficticios/<id>/`."""
+    if conjunto not in ("ajuste", "prueba"):
+        raise ValueError(f"conjunto desconocido: {conjunto}")
+    base = RAIZ / "datos_dificiles" if estudio_id == "EST-01" else RAIZ / "estudios_ficticios" / estudio_id
+    return base / conjunto
 PALABRA = re.compile(r"\w+")
 
 
@@ -56,9 +67,9 @@ def fugas(texto: str, valores: list[str]) -> int:
     return sum(1 for v in set(valores) if re.search(rf"(?<!\w){re.escape(v)}(?!\w)", enm))
 
 
-def revisar_privacidad(conjunto: str) -> dict:
+def revisar_privacidad(conjunto: str, estudio_id: str = "EST-01") -> dict:
     """Comprobación previa, sin mostrar texto: solo conteos y los ids de notas con fugas."""
-    carpeta = CONJUNTOS[conjunto]
+    carpeta = carpeta_conjunto(estudio_id, conjunto)
     datos = datos_personales(carpeta)
     con_fuga = [n.nota_id for n in leer_notas(carpeta / "notas.csv") if fugas(n.texto, datos.get(n.nota_id, []))]
     return {"notas": len(leer_notas(carpeta / "notas.csv")), "datos": sum(len(v) for v in datos.values()), "notas_con_fuga": con_fuga}
@@ -73,12 +84,12 @@ def _evidencia(carpeta) -> dict[tuple[str, str], str]:
         return {(r["nota_id"], r["criterio"]): r["cita"] for r in csv.DictReader(f)}
 
 
-def _s3_con_respaldo(estudio, estudio_hash, nota, lector) -> tuple:
-    """S3 con reintentos; si el modelo sigue fallando, la nota queda con solo reglas (como en `procesar`)."""
+def _asistente_con_respaldo(estudio, estudio_hash, nota, lector) -> tuple:
+    """El asistente con reintentos; si el modelo sigue fallando, la nota queda con solo reglas (como en `procesar`)."""
     ultimo = None
     for intento in range(REINTENTOS):
         try:
-            return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector), None
+            return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector, usar_reglas=False), None
         except Exception as e:  # noqa: BLE001: se registra el tipo y se reintenta
             ultimo = type(e).__name__
             time.sleep(2 * (intento + 1))
@@ -91,17 +102,18 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
     limpio = _arbol_limpio()
     if conjunto == "prueba" and not limpio:
         raise RuntimeError("hay cambios sin commit: la prueba se corre solo con el sistema congelado")
-    carpeta_datos = CONJUNTOS[conjunto]
+    carpeta_datos = carpeta_conjunto(estudio.id, conjunto)
     notas = leer_notas(carpeta_datos / "notas.csv")
     etiquetas = leer_etiquetas(carpeta_datos / "etiquetas.csv")
     datos = datos_personales(carpeta_datos)
     evidencia = _evidencia(carpeta_datos)
     sin_umbral = estudio.model_copy(update={"umbrales": {"general": 0.0, "descarta": 0.0}})
 
-    carpeta = CARPETA / f"{conjunto}-{datetime.now():%Y%m%d-%H%M%S}"
+    carpeta = CARPETA / f"{estudio.id}-{conjunto}-{datetime.now():%Y%m%d-%H%M%S}"
     carpeta.mkdir(parents=True)
     (carpeta / "config.json").write_text(json.dumps({
-        "experimento": "exp-02", "conjunto": conjunto, "modelo": getattr(lector, "nombre", None),
+        "experimento": "exp-02", "conjunto": conjunto, "datos": str(carpeta_datos.relative_to(RAIZ)),
+        "sistema_principal": "asistente: Jev con los umbrales del estudio, sin reglas", "modelo": getattr(lector, "nombre", None),
         "prompt": getattr(lector, "version", None), "estudio": estudio.id, "estudio_hash": estudio_hash,
         "umbrales": estudio.umbrales, "commit": _commit(), "arbol_limpio": limpio,
         "inicio": datetime.now().isoformat(timespec="seconds"), "reintentos": REINTENTOS,
@@ -120,13 +132,15 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
             t0 = time.perf_counter()
             if fuga:  # el texto enmascarado aún trae un dato personal: la nota no sale del equipo
                 ca["notas_con_fuga"].append(n.nota_id)
-                s3 = evaluar_nota(estudio, estudio_hash, n)
-                s3.lector = "reglas_respaldo"
-                solo, falla = None, "fuga_enmascarador"
+                asis = evaluar_nota(estudio, estudio_hash, n)
+                asis.lector = "reglas_respaldo"
+                s3 = solo = None
+                falla = "fuga_enmascarador"
             else:
-                s3, falla = _s3_con_respaldo(estudio, estudio_hash, n, lector)
-                solo = None
+                asis, falla = _asistente_con_respaldo(estudio, estudio_hash, n, lector)
+                s3 = solo = None
                 if falla is None:  # mismas oraciones: el lector reutiliza las respuestas, sin otra llamada
+                    s3 = evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector)
                     solo = evaluar_nota(sin_umbral, estudio_hash, n, lector_modelo=lector, usar_reglas=False)
             segundos.append(time.perf_counter() - t0)
             if falla:
@@ -135,10 +149,12 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
             estados_s1, res_s1 = evaluar_palabras_clave(estudio, n)
 
             preds = {
+                "asistente": {c.criterio: c.estado for c in asis.criterios} | {"resultado": asis.resultado},
                 "S1_palabras_clave": estados_s1 | {"resultado": res_s1},
                 "S2_reglas": {c.criterio: c.estado for c in s2.criterios} | {"resultado": s2.resultado},
-                "S3_asistente": {c.criterio: c.estado for c in s3.criterios} | {"resultado": s3.resultado},
             }
+            if s3 is not None:
+                preds["S3_fusion"] = {c.criterio: c.estado for c in s3.criterios} | {"resultado": s3.resultado}
             if solo is not None:
                 preds["modelo_solo"] = {c.criterio: c.estado for c in solo.criterios} | {"resultado": solo.resultado}
                 for c in solo.criterios:
@@ -154,13 +170,13 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
 
             # CA2, CA3 y CA6 sobre la salida del asistente; CA3 con los datos conocidos del conjunto.
             nota_enm = enmascarar(n.texto, tramos(n.texto))
-            ca["citas_no_literales"] += sum(1 for c in s3.criterios if c.cita and c.cita not in nota_enm)
-            aviso = generar_aviso(estudio, s3) or ""
-            salida = s3.model_dump_json() + aviso
+            ca["citas_no_literales"] += sum(1 for c in asis.criterios if c.cita and c.cita not in nota_enm)
+            aviso = generar_aviso(estudio, asis) or ""
+            salida = asis.model_dump_json() + aviso
             ca["datos_filtrados"] += sum(1 for v in set(valores) if re.search(rf"(?<!\w){re.escape(v)}(?!\w)", salida))
             ca["avisos_largos"] += int(contar_palabras(aviso) > 60 or len(re.findall(r"PAC-\d{3}", aviso)) > 1)
-            # Citas: ¿la oración citada por S3 cubre al menos la mitad de las palabras de la evidencia etiquetada?
-            for c in s3.criterios:
+            # Citas: ¿la oración citada por el asistente cubre al menos la mitad de las palabras de la evidencia etiquetada?
+            for c in asis.criterios:
                 gold = evidencia.get((n.nota_id, c.criterio))
                 if gold and c.cita and c.estado == real[c.criterio]:
                     citas["con_evidencia"] += 1
@@ -169,12 +185,12 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
 
             resp.write(json.dumps({
                 "nota_id": n.nota_id, "categoria": cat, "real": real, "pred": preds,
-                "lector_s3": s3.lector, "falla": falla, "segundos": round(segundos[-1], 2),
+                "lector_asistente": asis.lector, "falla": falla, "segundos": round(segundos[-1], 2),
                 "respuestas": None if falla else lector.ultimas_respuestas,
             }, ensure_ascii=False) + "\n")
             resp.flush()
 
-    informe: dict = {"conjunto": conjunto, "sistemas": {s: metricas(estudio, f) for s, f in filas.items() if f}}
+    informe: dict = {"estudio": estudio.id, "conjunto": conjunto, "sistemas": {s: metricas(estudio, f) for s, f in filas.items() if f}}
     informe["por_categoria"] = {
         cat: {s: {"notas": len(f), "resultados_ok": sum(x["real"]["resultado"] == x["pred"]["resultado"] for x in f)} for s, f in fs.items() if f}
         for cat, fs in sorted(por_categoria.items())
@@ -208,7 +224,7 @@ def resumen(informe: dict) -> str:
         ("Revisiones evitables", "revisiones_evitables"),
         ("Macro-F1 del resultado", "macro_f1_resultado"),
     ]
-    lineas = [f"# exp-02 · {informe['conjunto']}", "", "| Métrica | " + " | ".join(nombres) + " |", "|---|" + "---|" * len(nombres)]
+    lineas = [f"# exp-02 · {informe.get('estudio', 'EST-01')} · {informe['conjunto']}", "", "| Métrica | " + " | ".join(nombres) + " |", "|---|" + "---|" * len(nombres)]
     for etiqueta, clave in filas:
         lineas.append(f"| {etiqueta} | " + " | ".join(str(s[n][clave]) for n in nombres) + " |")
     lineas.append("| Resultados correctos | " + " | ".join(

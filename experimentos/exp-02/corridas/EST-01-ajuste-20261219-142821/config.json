@@ -1,0 +1,18 @@
+{
+  "experimento": "exp-02",
+  "conjunto": "ajuste",
+  "datos": "datos_dificiles\\ajuste",
+  "sistema_principal": "asistente: Jev con los umbrales del estudio, sin reglas",
+  "modelo": "typesafe/jev-1.16.0",
+  "prompt": "v3",
+  "estudio": "EST-01",
+  "estudio_hash": "b2ae5132ff88424a70d49998cb8d4842fd868ee94de4d91252a93b021f71758a",
+  "umbrales": {
+    "general": 0.8,
+    "descarta": 0.9
+  },
+  "commit": "d9d1171",
+  "arbol_limpio": false,
+  "inicio": "2026-12-19T14:28:21",
+  "reintentos": 3
+}

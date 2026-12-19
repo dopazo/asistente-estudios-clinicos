@@ -279,6 +279,32 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 | Otro estudio | Sin mención | `sin_info` |
 | Otro estudio | «Estudio» en otro sentido | No cuenta |
 
+**Convenciones de EST-02**, fijadas el 19-12-2026, antes de escribir sus notas. Siguen las mismas ideas: ante la duda, `sin_info`.
+
+| Criterio | Situación | Etiqueta |
+|---|---|---|
+| Edad | Solo año de nacimiento; 50 años exactos | Como en EST-01 |
+| Diagnóstico | Fecha parcial que cruza el 16-06-2026 | `sin_info` |
+| Diagnóstico | «De larga data», sin fecha, o solo falla renal aguda | `sin_info` |
+| VFG | Varios valores con fecha | El más reciente |
+| VFG | Varios sin fecha y con distinto estado | `sin_info` |
+| VFG | Solo creatinina | `sin_info`; no se calcula la VFG |
+| VFG | 30 o 59 exactos | `cumple` |
+| VFG | ERC etapa 3, 3a o 3b sin valor | `cumple` |
+| VFG | ERC etapa 1, 2, 4 o 5 sin valor | `no_cumple` |
+| Diálisis o trasplante | En diálisis o con trasplante renal | `cumple` |
+| Diálisis o trasplante | La nota descarta ambos, o dice «sin terapia de reemplazo renal» | `no_cumple` |
+| Diálisis o trasplante | Solo se conversa, evalúa o prepara (por ejemplo, una fístula), y la nota descarta ambos por ahora | `no_cumple` |
+| Diálisis o trasplante | Descarta uno y no menciona el otro, o no menciona ninguno | `sin_info` |
+| AINE | Uso habitual, diario o casi diario | `cumple` |
+| AINE | Uso ocasional por unos días, o suspendido | `no_cumple` |
+| AINE | Lista de medicamentos sin AINE | `no_cumple` |
+| AINE | Sin lista ni mención | `sin_info` |
+| Embarazo | Todas las situaciones | Como en EST-01 |
+| Expectativa de vida | Enfermedad terminal, cuidados paliativos o pronóstico menor a 1 año, escrito por el médico | `cumple` |
+| Expectativa de vida | La nota dice que no hay enfermedades que limiten la expectativa de vida, o da un pronóstico favorable | `no_cumple` |
+| Expectativa de vida | Sin mención | `sin_info` |
+
 ## 7. Evaluación
 
 | Conjunto | Notas | Uso |

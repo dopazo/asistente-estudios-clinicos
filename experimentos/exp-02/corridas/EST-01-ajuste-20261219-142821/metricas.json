@@ -1,0 +1,505 @@
+{
+  "estudio": "EST-01",
+  "conjunto": "ajuste",
+  "sistemas": {
+    "asistente": {
+      "notas": 12,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 1,
+      "macro_f1_resultado": 0.838,
+      "revisiones_evitables": 2,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.886,
+      "aciertos_criterio": 82,
+      "total_criterio": 84,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 3,
+          "no_candidato": 0,
+          "revisar": 1
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 3,
+          "revisar": 1
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "hba1c": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "embarazo": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "renal": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.333
+        },
+        "insulina": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.871
+        },
+        "otro_estudio": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        }
+      }
+    },
+    "S1_palabras_clave": {
+      "notas": 12,
+      "candidatos_perdidos": 4,
+      "avisos_equivocados": 2,
+      "macro_f1_resultado": 0.4,
+      "revisiones_evitables": 2,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.478,
+      "aciertos_criterio": 60,
+      "total_criterio": 84,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 0,
+          "no_candidato": 4,
+          "revisar": 0
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 2,
+          "revisar": 2
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 3,
+          "total": 12,
+          "macro_f1": 0.245
+        },
+        "hba1c": {
+          "aciertos": 9,
+          "total": 12,
+          "macro_f1": 0.286
+        },
+        "embarazo": {
+          "aciertos": 7,
+          "total": 12,
+          "macro_f1": 0.206
+        },
+        "renal": {
+          "aciertos": 10,
+          "total": 12,
+          "macro_f1": 0.303
+        },
+        "insulina": {
+          "aciertos": 8,
+          "total": 12,
+          "macro_f1": 0.497
+        },
+        "otro_estudio": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.81
+        }
+      }
+    },
+    "S2_reglas": {
+      "notas": 12,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 4,
+      "macro_f1_resultado": 0.167,
+      "revisiones_evitables": 8,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.534,
+      "aciertos_criterio": 65,
+      "total_criterio": 84,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 3,
+          "total": 12,
+          "macro_f1": 0.245
+        },
+        "hba1c": {
+          "aciertos": 9,
+          "total": 12,
+          "macro_f1": 0.43
+        },
+        "embarazo": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "renal": {
+          "aciertos": 10,
+          "total": 12,
+          "macro_f1": 0.317
+        },
+        "insulina": {
+          "aciertos": 9,
+          "total": 12,
+          "macro_f1": 0.43
+        },
+        "otro_estudio": {
+          "aciertos": 10,
+          "total": 12,
+          "macro_f1": 0.317
+        }
+      }
+    },
+    "S3_fusion": {
+      "notas": 12,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 1,
+      "macro_f1_resultado": 0.838,
+      "revisiones_evitables": 2,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.886,
+      "aciertos_criterio": 82,
+      "total_criterio": 84,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 3,
+          "no_candidato": 0,
+          "revisar": 1
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 3,
+          "revisar": 1
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "hba1c": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "embarazo": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "renal": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.333
+        },
+        "insulina": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.871
+        },
+        "otro_estudio": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        }
+      }
+    },
+    "modelo_solo": {
+      "notas": 12,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 1,
+      "macro_f1_resultado": 0.758,
+      "revisiones_evitables": 2,
+      "revisar_a_candidato": 1,
+      "macro_f1_criterio": 0.836,
+      "aciertos_criterio": 81,
+      "total_criterio": 84,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 3,
+          "no_candidato": 0,
+          "revisar": 1
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 3,
+          "revisar": 1
+        },
+        "revisar": {
+          "candidato": 1,
+          "no_candidato": 0,
+          "revisar": 3
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "hba1c": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.651
+        },
+        "embarazo": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        },
+        "renal": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.333
+        },
+        "insulina": {
+          "aciertos": 11,
+          "total": 12,
+          "macro_f1": 0.871
+        },
+        "otro_estudio": {
+          "aciertos": 12,
+          "total": 12,
+          "macro_f1": 1.0
+        }
+      }
+    }
+  },
+  "por_categoria": {
+    "abreviadas": {
+      "asistente": {
+        "notas": 2,
+        "resultados_ok": 1
+      },
+      "S1_palabras_clave": {
+        "notas": 2,
+        "resultados_ok": 1
+      },
+      "S2_reglas": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 2,
+        "resultados_ok": 1
+      },
+      "modelo_solo": {
+        "notas": 2,
+        "resultados_ok": 1
+      }
+    },
+    "dato_faltante": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 1
+      }
+    },
+    "datos_personales": {
+      "asistente": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "S1_palabras_clave": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "S2_reglas": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "S3_fusion": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "modelo_solo": {
+        "notas": 2,
+        "resultados_ok": 2
+      }
+    },
+    "fechas": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 1
+      }
+    },
+    "negaciones": {
+      "asistente": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "S1_palabras_clave": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "modelo_solo": {
+        "notas": 2,
+        "resultados_ok": 2
+      }
+    },
+    "numeros_enganosos": {
+      "asistente": {
+        "notas": 3,
+        "resultados_ok": 3
+      },
+      "S1_palabras_clave": {
+        "notas": 3,
+        "resultados_ok": 1
+      },
+      "S2_reglas": {
+        "notas": 3,
+        "resultados_ok": 1
+      },
+      "S3_fusion": {
+        "notas": 3,
+        "resultados_ok": 3
+      },
+      "modelo_solo": {
+        "notas": 3,
+        "resultados_ok": 2
+      }
+    },
+    "otra_persona": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 0
+      }
+    }
+  },
+  "operacion": {
+    "segundos_por_nota_media": 0.28,
+    "segundos_por_nota_max": 0.41,
+    "tokens_entrada": 53842,
+    "usd_por_nota": 0.000188,
+    "ece_modelo_solo": 0.011
+  },
+  "ca": {
+    "citas_no_literales": 0,
+    "datos_filtrados": 0,
+    "avisos_largos": 0,
+    "notas_con_fuga": [],
+    "respaldo_reglas": []
+  },
+  "citas": {
+    "con_evidencia": 68,
+    "apuntan_a_evidencia": 67
+  }
+}

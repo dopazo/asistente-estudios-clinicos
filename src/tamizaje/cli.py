@@ -152,6 +152,28 @@ def estudio_aprobar(
     typer.secho(f"{estudio} aprobado. sha256 {h}", fg="green")
 
 
+@estudio_app.command("estructurar")
+def estudio_estructurar(
+    estudio: str,
+    texto: Annotated[str, typer.Option(help="Ruta, desde la raíz, del texto de criterios")],
+    modelo: Annotated[str, typer.Option(help="Modelo generativo de Ollama")] = "medgemma2:e4b",
+):
+    """Propone un borrador del archivo del estudio desde el texto. No lo aprueba: lo revisa una persona."""
+    from tamizaje.estructurar import estructurar
+
+    ruta, _ = estructurar(estudio, RAIZ / texto, modelo)
+    pendientes = (yaml_cargar(ruta).get("pendientes") or [])
+    typer.echo(f"Borrador en {ruta.relative_to(RAIZ)} con {len(pendientes)} pendientes:")
+    for p in pendientes:
+        typer.secho(f"- {p}", fg="yellow")
+
+
+def yaml_cargar(ruta):
+    from tamizaje.estudio import leer_datos
+
+    return leer_datos(ruta)
+
+
 @app.command("registrar")
 def registrar_evento(
     paciente: str,
@@ -173,24 +195,32 @@ def registrar_evento(
 
 @app.command()
 def experimento(
-    nombre: Annotated[str, typer.Argument(help="exp-01 o exp-02")],
+    nombre: Annotated[str, typer.Argument(help="exp-01, exp-02 o exp-03")],
     modelo: Annotated[str, typer.Option(help="exp-01: glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev. exp-02 usa siempre jev")] = "jev",
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
     prompt: Annotated[str, typer.Option(help="Versión de las preguntas: v1, v2 o v3")] = "v1",
-    conjunto: Annotated[str, typer.Option(help="Solo exp-02: ajuste (probar el corredor) o prueba (una vez, congelado)")] = "prueba",
+    conjunto: Annotated[str, typer.Option(help="Solo exp-02: ajuste (probar el corredor) o prueba (una vez, congelado). EST-01 lee datos_dificiles/; otros estudios, estudios_ficticios/<id>/")] = "prueba",
 ):
     """Corre un experimento y guarda la corrida en experimentos/<nombre>/corridas/."""
-    if nombre not in ("exp-01", "exp-02"):
-        typer.secho("Existen exp-01 y exp-02.", fg="red", err=True)
+    if nombre not in ("exp-01", "exp-02", "exp-03"):
+        typer.secho("Existen exp-01, exp-02 y exp-03.", fg="red", err=True)
         raise typer.Exit(1)
+    if nombre == "exp-03":  # borrador desde el texto de EST-01 y EST-02, con MedGemma 2 en Ollama
+        from tamizaje.experimento03 import correr_exp03, resumen as resumen03
+
+        typer.echo(resumen03(correr_exp03({
+            "EST-01": "03_estudios_clinicos/criterios_EST-01.md",
+            "EST-02": "estudios_ficticios/EST-02/criterios_EST-02.md",
+        })))
+        return
     from tamizaje.experimentos import correr_exp01, resumen
     from tamizaje.lector_decision import LectorDecision
     est, h = _cargar(estudio)
     if nombre == "exp-02":  # el sistema congelado: Jev con el prompt v3, como en `procesar`
         from tamizaje.experimento02 import correr_exp02, resumen as resumen02, revisar_privacidad
 
-        previa = revisar_privacidad(conjunto)
+        previa = revisar_privacidad(conjunto, est.id)
         typer.echo(f"Privacidad previa: {previa['datos']} datos en {previa['notas']} notas; con fuga: {previa['notas_con_fuga'] or 'ninguna'}")
         lector = _lector_jev()
         if lector is None:

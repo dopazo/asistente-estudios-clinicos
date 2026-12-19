@@ -255,3 +255,11 @@ def test_exp02_detecta_fuga_del_enmascarador():
     assert fugas(texto, ["+56 9 5550 1234"]) == 0  # el teléfono se enmascara
     assert fugas(texto, ["Zapallar"]) == 0  # un dato que no está en la nota no cuenta
     assert fugas(texto, ["DM2"]) == 1  # un dato conocido que el enmascarador no tapa cuenta como fuga
+
+
+def test_exp02_carpeta_por_estudio():
+    from tamizaje import RAIZ
+    from tamizaje.experimento02 import carpeta_conjunto
+
+    assert carpeta_conjunto("EST-01", "prueba") == RAIZ / "datos_dificiles" / "prueba"
+    assert carpeta_conjunto("EST-02", "prueba") == RAIZ / "estudios_ficticios" / "EST-02" / "prueba"
