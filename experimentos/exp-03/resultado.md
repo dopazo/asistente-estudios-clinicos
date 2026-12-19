@@ -110,9 +110,11 @@ La hipótesis previa está en [hipotesis-prompt-v2.md](hipotesis-prompt-v2.md), 
 | MedGemma, v1 | 73/77 | 71/77 | 3 / 5 | 14/30 | 0 |
 | MedGemma, v2 | 74/77 | 71/77 | 2 / 5 | 14/30 | 0 |
 | GPT-6 Luna, v1 | 74/77 | 71/77 | 3 / 2 | 13/30 | 3 |
-| **GPT-6 Luna, v2** | **76/77** | **76/77** | 1 / 1 | **25/30** | **0** |
+| **GPT-6 Luna, v2** | **76/77** | **76/77** | 1 / 4 | **25/30** | **0** |
 
-Corridas: [`openai_gpt-6-luna-v2-20261219-153018`](corridas/openai_gpt-6-luna-v2-20261219-153018) y [`medgemma2_e4b-v2-20261219-153218`](corridas/medgemma2_e4b-v2-20261219-153218).
+Corridas: [`openai_gpt-6-luna-v2-20261219-154053`](corridas/openai_gpt-6-luna-v2-20261219-154053) y [`medgemma2_e4b-v2-20261219-153218`](corridas/medgemma2_e4b-v2-20261219-153218).
+
+**Corrida de Luna repetida.** La primera versión del v2 ponía «HbA1c 8,4 %» como ejemplo de examen, y ese término es de EST-01. Lo detectó la prueba que impide que el código nombre criterios de un estudio. Se cambió por «LDL 130 mg/dL» y se repitió la corrida de Luna. Las cifras son las mismas, salvo los pendientes de EST-02 (1 → 4). La corrida con la filtración queda guardada en [`openai_gpt-6-luna-v2-20261219-153018`](corridas/openai_gpt-6-luna-v2-20261219-153018). La de MedGemma v2 se hizo con la versión filtrada y no se repitió: el criterio de HbA1c ya salía bien con el v1.
 
 **GPT-6 Luna con el v2 corrige todos los errores del v1:**
 
@@ -134,10 +136,11 @@ La única falla de campo es la unidad «años» de la edad, que no cambia nada. 
 
 Además deja un `minimo: 12` sobrante. No tiene efecto, porque `minimo_meses` está bien.
 
-**Pendientes que quedan con Luna v2.** Los dos son falsos avisos de la validación, no errores del borrador:
+**Pendientes que quedan con Luna v2.** Ninguno es un error que cambie decisiones:
 
-- **EST-02:** el ejemplo de la expectativa de vida no se puede comprobar con reglas, porque el criterio es `abierto`.
-- **EST-01:** el borrador copia como ejemplo «una lista de medicamentos con o sin insulina», que en el texto es una descripción y no una frase de nota.
+- **EST-02, expectativa de vida:** el ejemplo no se puede comprobar con reglas, porque el criterio es `abierto`. Es un falso aviso de la validación.
+- **EST-02, AINE:** el borrador toma «ibuprofeno», «naproxeno» y «diclofenaco» como ejemplos sueltos con estado `sin_info`. El texto los nombra como medicamentos, no como frases de nota. El ejemplo está mal escrito; el criterio no.
+- **EST-01, insulina:** el borrador copia como ejemplo «una lista de medicamentos con o sin insulina», que en el texto es una descripción y no una frase de nota.
 
 La validación debería saltarse los ejemplos de criterios abiertos.
 
@@ -146,6 +149,6 @@ La validación debería saltarse los ejemplos de criterios abiertos.
 | Luna: 0 candidatos perdidos y 27 o más de 30 | 0 perdidos ✅; 25 de 30 ❌ |
 | Luna: expectativa de vida `abierto` | ✅ |
 | MedGemma mejora menos que Luna | ✅ (no mejora en las notas oficiales) |
-| Menos pendientes que con el v1 | Luna ✅ (3 → 1 y 2 → 1); MedGemma solo en EST-01 (3 → 2) |
+| Menos pendientes que con el v1 | Luna en EST-01 ✅ (3 → 1), en EST-02 ❌ (2 → 4); MedGemma solo en EST-01 (3 → 2) |
 
 **Conclusión:** el prompt sí explicaba buena parte de los errores de Luna. Con el v2 su borrador ya sirve como punto de partida: acierta 152 de 154 campos y no pierde candidatos. Aun así, no reemplaza la revisión humana, porque lo que el archivo a mano aprendió de las notas no está en el texto. Para el borrador se recomienda GPT-6 Luna con el v2 (unos USD 0,001 por estudio); MedGemma no alcanza.
