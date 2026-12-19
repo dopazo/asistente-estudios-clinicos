@@ -47,6 +47,7 @@ def evaluar_nota(
     estudio_hash: str,
     nota: Nota,
     lector_modelo=None,
+    usar_reglas: bool = True,
 ) -> Ficha:
     """Evalúa una nota. Sin `lector_modelo` usa solo reglas (`--solo-reglas`)."""
     ts = tramos(nota.texto)  # una sola pasada del detector por nota
@@ -56,6 +57,8 @@ def evaluar_nota(
     por_id = {o.id: o for o in oraciones}
 
     reglas = leer_nota(estudio.criterios, oraciones, estudio.fecha_referencia)
+    if not usar_reglas:  # «el modelo solo», para medirlo sin la ayuda de las reglas
+        reglas = {k: Lectura(estado="sin_info", valor=v.valor) for k, v in reglas.items()}
     modelo = lector_modelo(estudio, oraciones) if lector_modelo else {}
 
     fusionados: dict[str, Fusionado] = {}

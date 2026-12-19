@@ -144,3 +144,23 @@ def registrar_evento(
         typer.secho(str(e), fg="red", err=True)
         raise typer.Exit(1)
     typer.echo(json.dumps(fila, ensure_ascii=False))
+
+
+@app.command()
+def experimento(
+    nombre: Annotated[str, typer.Argument(help="Por ahora: exp-01")],
+    modelo: Annotated[str, typer.Option(help="d1-2b")],
+    estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
+    dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
+):
+    """Corre un experimento y guarda la corrida en experimentos/<nombre>/corridas/."""
+    if nombre != "exp-01":
+        typer.secho("Por ahora solo existe exp-01.", fg="red", err=True)
+        raise typer.Exit(1)
+    from tamizaje.experimentos import correr_exp01, resumen
+    from tamizaje.lector_decision import LectorDecision
+    from tamizaje.modelo_local import cargar
+
+    est, h = _cargar(estudio)
+    lector = LectorDecision(cargar(modelo, dispositivo))
+    typer.echo(resumen(correr_exp01(est, h, lector, modelo)))
