@@ -1,0 +1,94 @@
+{
+  "modelo": "gliner2",
+  "notas": 72,
+  "nombres": 12,
+  "nombres_filtrados": 1,
+  "detecciones_de_mas": 19,
+  "caracteres_de_mas": 258,
+  "segundos_carga": 61.7,
+  "segundos_por_nota": 0.202,
+  "filtrados": [
+    {
+      "nota_id": "NOTA-055",
+      "nombre": "Antonia Núñez Núñez"
+    }
+  ],
+  "de_mas": [
+    {
+      "nota_id": "NOTA-002",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-013",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-020",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-021",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-025",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-028",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-029",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-032",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-033",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-038",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-039",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-040",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-043",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-048",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "NOTA-054",
+      "texto": "Paciente mujer"
+    },
+    {
+      "nota_id": "AJU-02",
+      "texto": "Paciente masculino"
+    },
+    {
+      "nota_id": "AJU-03",
+      "texto": "Paciente"
+    },
+    {
+      "nota_id": "AJU-08",
+      "texto": "madre"
+    },
+    {
+      "nota_id": "AJU-08",
+      "texto": "Hombre de 55 años"
+    }
+  ]
+}

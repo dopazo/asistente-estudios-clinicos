@@ -165,3 +165,23 @@ def test_evaluacion_oficial(estudio_aprobado, tmp_path):
     assert s2["candidatos_perdidos"] == 0
     assert s2["aciertos_criterio"] == 210
     assert (tmp_path / "EST-01_oficial.md").exists()
+
+
+# --- Enmascarador de nombres (fase 3) -----------------------------------------------------------
+
+
+def test_nombre_al_inicio_de_oracion():
+    """La heurística no ve un nombre que abre la oración; el modelo sí."""
+    from tamizaje.enmascarar import modelo_nombres, tramos
+
+    if modelo_nombres() != "DeTars-PII":
+        pytest.skip("DeTars-PII no está disponible")
+    texto = "Control de diabetes. Carolina Muñoz Leiva llamó para pedir resultados."
+    assert "Carolina Muñoz Leiva" in [texto[a:b] for a, b, _ in tramos(texto)]
+
+
+def test_no_tapa_texto_clinico():
+    from tamizaje.enmascarar import tramos
+
+    texto = "Antecedente familiar: madre usuaria de insulina. Medicamentos: metformina, Lantus 18 UI. HbA1c 8,4 %."
+    assert tramos(texto) == []

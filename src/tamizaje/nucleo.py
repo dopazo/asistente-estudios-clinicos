@@ -3,7 +3,7 @@
 import re
 
 from tamizaje.datos import LISTA_IDENTIFICADOR, LISTA_SEXO, SEXO_INDETERMINADO, codigo_n231, lista_n231
-from tamizaje.enmascarar import barrera, detectar, enmascarar
+from tamizaje.enmascarar import barrera, detectar, enmascarar, tramos
 from tamizaje.estudio import Criterio, Estudio
 from tamizaje.fusion import Fusionado, LecturaModelo, fusionar, resultado
 from tamizaje.lector_reglas import leer_nota, normalizar, patron
@@ -49,9 +49,10 @@ def evaluar_nota(
     lector_modelo=None,
 ) -> Ficha:
     """Evalúa una nota. Sin `lector_modelo` usa solo reglas (`--solo-reglas`)."""
-    datos_personales = detectar(nota.texto)
-    oraciones = dividir(nota.texto, enmascarar)
-    nota_enmascarada = enmascarar(nota.texto)  # R6: lo que el asistente procesa y muestra
+    ts = tramos(nota.texto)  # una sola pasada del detector por nota
+    datos_personales = detectar(nota.texto, ts)
+    oraciones = dividir(nota.texto, ts)
+    nota_enmascarada = enmascarar(nota.texto, ts)  # R6: lo que el asistente procesa y muestra
     por_id = {o.id: o for o in oraciones}
 
     reglas = leer_nota(estudio.criterios, oraciones, estudio.fecha_referencia)

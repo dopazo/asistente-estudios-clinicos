@@ -8,7 +8,10 @@ from tamizaje.modelos import Oracion
 _CORTE = re.compile(r"(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿¡«\"])|(?<=;)\s+|\n+")
 
 
-def dividir(texto: str, enmascarar=None) -> list[Oracion]:
+def dividir(texto: str, tramos=None) -> list[Oracion]:
+    """`tramos`: posiciones de datos personales en `texto` (ver `enmascarar.tramos`)."""
+    from tamizaje.enmascarar import aplicar
+
     oraciones: list[Oracion] = []
     inicio = 0
     cortes = [(m.start(), m.end()) for m in _CORTE.finditer(texto)] + [(len(texto), len(texto))]
@@ -22,7 +25,7 @@ def dividir(texto: str, enmascarar=None) -> list[Oracion]:
                 Oracion(
                     id=f"O{len(oraciones) + 1:02d}",
                     original=original,
-                    enmascarada=enmascarar(original) if enmascarar else original,
+                    enmascarada=aplicar(original, tramos, inicio + izq) if tramos else original,
                     inicio=inicio + izq,
                     fin=inicio + der,
                 )

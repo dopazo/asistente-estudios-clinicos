@@ -1,0 +1,12 @@
+{
+  "modelo": "detars",
+  "notas": 72,
+  "nombres": 12,
+  "nombres_filtrados": 0,
+  "detecciones_de_mas": 0,
+  "caracteres_de_mas": 0,
+  "segundos_carga": 4.0,
+  "segundos_por_nota": 1.438,
+  "filtrados": [],
+  "de_mas": []
+}

@@ -202,7 +202,7 @@ Se usa el primero que: corra en 30 s o menos por nota, pase CA1–CA6, no pierda
 
 **Gemini Decision 2** recibe las mismas preguntas, solo con texto enmascarado, y sus resultados van en la misma tabla. No se elige como modelo del asistente: sirve para saber cuánto se pierde o se gana por usar un modelo local. Su nivel gratuito permite a Google usar los datos para mejorar sus productos; aquí son ficticios y enmascarados, pero con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
 
-**Enmascarador de nombres.** Se comparan [DeTars-PII](https://huggingface.co/DeTars/DeTars-PII-v1), [GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) y [BSC MEDDOCAN](https://huggingface.co/BSC-NLP4BIA/bsc-bio-ehr-es-meddocan): gana el que filtre cero nombres y, con empate, el que oculte menos texto de más.
+**Enmascarador de nombres.** Se comparan [DeTars-PII](https://huggingface.co/DeTars/DeTars-PII-v1), [GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) y [BSC MEDDOCAN](https://huggingface.co/BSC-NLP4BIA/bsc-bio-ehr-es-meddocan): gana el que filtre cero nombres y, con empate, el que oculte menos texto de más. **Elegido: DeTars-PII** (fase 3), con la heurística de mayúsculas como segunda red.
 
 Toda descarga se hace con aprobación del autor.
 
@@ -320,7 +320,7 @@ uv run pytest
 | 0 | Identidad de git del proyecto, repositorio | Primer commit sin datos del autor | ✅ Lista. Falta crear el repositorio en GitHub, cuando el autor lo pida |
 | 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas | ✅ Lista. Los nombres se ocultan con una heurística hasta la fase 3 |
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
-| 3 | Enmascarador de nombres | Cero nombres filtrados | ⏳ Pendiente: requiere descargar los modelos |
+| 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión locales y Gemini (exp-01); MedGemma 2 solo si ninguno cumple | Un modelo cumple la regla, o solo reglas | ⏳ Pendiente: requiere descargas y la clave de Gemini en `.env` |
 | 5 | Congelar, exp-02, errores y README | CA7 | ⏳ Pendiente |
 | 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |

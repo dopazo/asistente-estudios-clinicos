@@ -1,0 +1,41 @@
+{
+  "modelo": "bsc",
+  "notas": 72,
+  "nombres": 12,
+  "nombres_filtrados": 0,
+  "detecciones_de_mas": 7,
+  "caracteres_de_mas": 31,
+  "segundos_carga": 28.5,
+  "segundos_por_nota": 0.061,
+  "filtrados": [],
+  "de_mas": [
+    {
+      "nota_id": "NOTA-009",
+      "texto": ":"
+    },
+    {
+      "nota_id": "NOTA-016",
+      "texto": ":"
+    },
+    {
+      "nota_id": "NOTA-019",
+      "texto": ":"
+    },
+    {
+      "nota_id": "NOTA-046",
+      "texto": ":"
+    },
+    {
+      "nota_id": "NOTA-047",
+      "texto": ":"
+    },
+    {
+      "nota_id": "AJU-08",
+      "texto": "madre"
+    },
+    {
+      "nota_id": "AJU-12",
+      "texto": "hija Paula Reyes Soto"
+    }
+  ]
+}
