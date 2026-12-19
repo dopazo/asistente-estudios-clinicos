@@ -1,7 +1,7 @@
 """Del texto de criterios al archivo del estudio: un modelo generativo propone un borrador (sección 3 de la spec).
 
-El modelo es MedGemma 2 4B servido por Ollama en el equipo: el texto de criterios no trae datos de pacientes,
-pero así no se depende de una cuenta externa. El modelo llena un esquema plano (más fácil para un modelo
+El modelo por defecto es MedGemma 2 4B servido por Ollama en el equipo. Con `openai/<modelo>` se usa la API de
+OpenAI (clave `OPENAI_API_KEY`): el texto de criterios no trae datos de pacientes, así que puede salir del equipo. El modelo llena un esquema plano (más fácil para un modelo
 pequeño) y el código lo pasa al esquema del estudio. Los datos que el código conoce (id, fuente y su hash,
 fecha de referencia, umbrales) no se le piden al modelo.
 
@@ -125,16 +125,58 @@ EJEMPLO_SALIDA = {
 }
 
 
+def _mensajes(texto: str) -> list[dict]:
+    return [
+        {"role": "system", "content": SISTEMA},
+        {"role": "user", "content": EJEMPLO_TEXTO},
+        {"role": "assistant", "content": json.dumps(EJEMPLO_SALIDA, ensure_ascii=False)},
+        {"role": "user", "content": texto},
+    ]
+
+
+def _estricto(esquema):
+    """Structured Outputs estricto de OpenAI: todo objeto lista todas sus propiedades como requeridas y no admite
+    otras. Los campos opcionales ya admiten null, así que el significado no cambia."""
+    if isinstance(esquema, dict):
+        nuevo = {k: _estricto(v) for k, v in esquema.items()}
+        if nuevo.get("type") == "object":
+            nuevo["required"] = list(nuevo["properties"])
+            nuevo["additionalProperties"] = False
+        return nuevo
+    if isinstance(esquema, list):
+        return [_estricto(x) for x in esquema]
+    return esquema
+
+
+def pedir_a_openai(texto: str, modelo: str) -> dict:
+    """Chat Completions con el mismo prompt y esquema. Sin razonamiento y con temperatura 0, como MedGemma."""
+    import os
+
+    clave = os.environ.get("OPENAI_API_KEY")
+    if not clave:
+        raise RuntimeError("falta OPENAI_API_KEY (cárguela con `uv run --env-file .env`)")
+    cuerpo = {
+        "model": modelo, "messages": _mensajes(texto), "temperature": 0, "reasoning_effort": "none",
+        "response_format": {"type": "json_schema", "json_schema": {"name": "estudio", "strict": True, "schema": _estricto(ESQUEMA)}},
+    }
+    req = urllib.request.Request(
+        "https://api.openai.com/v1/chat/completions", data=json.dumps(cuerpo).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {clave}"},
+    )
+    with urllib.request.urlopen(req, timeout=300) as r:
+        salida = json.loads(r.read().decode("utf-8"))
+    crudo = json.loads(salida["choices"][0]["message"]["content"])
+    crudo["_uso"] = salida.get("usage", {})
+    return crudo
+
+
 def pedir_al_modelo(texto: str, modelo: str = MODELO) -> dict:
+    if modelo.startswith("openai/"):
+        return pedir_a_openai(texto, modelo.removeprefix("openai/"))
     cuerpo = {
         "model": modelo, "stream": False, "think": False, "format": ESQUEMA,
         "options": {"temperature": 0, "num_predict": 6000, "num_ctx": 12000},
-        "messages": [
-            {"role": "system", "content": SISTEMA},
-            {"role": "user", "content": EJEMPLO_TEXTO},
-            {"role": "assistant", "content": json.dumps(EJEMPLO_SALIDA, ensure_ascii=False)},
-            {"role": "user", "content": texto},
-        ],
+        "messages": _mensajes(texto),
     }
     req = urllib.request.Request(URL, data=json.dumps(cuerpo).encode("utf-8"), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:
@@ -213,13 +255,13 @@ def escribir(datos: dict, ruta: Path) -> None:
     ruta.write_text(cabecera + yaml.safe_dump(datos, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
 
 
-def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None) -> tuple[Path, dict]:
-    """Genera el borrador y lo deja en `estudios/borradores/<id>.yaml` con sus pendientes.
+def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None, ruta: Path | None = None) -> tuple[Path, dict]:
+    """Genera el borrador y lo deja en `ruta` (por defecto `estudios/borradores/<id>.yaml`) con sus pendientes.
 
     `crudo` permite reconstruir el borrador desde una salida guardada del modelo, sin volver a llamarlo."""
     crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo)
     datos, pendientes = a_estudio(estudio_id, fuente, crudo)
-    ruta = CARPETA_BORRADORES / f"{estudio_id}.yaml"
+    ruta = ruta or CARPETA_BORRADORES / f"{estudio_id}.yaml"
     try:
         Estudio.model_validate(datos)
     except Exception as e:  # noqa: BLE001: se guarda igual, para que una persona lo corrija

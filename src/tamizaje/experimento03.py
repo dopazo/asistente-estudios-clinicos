@@ -118,16 +118,15 @@ def correr_exp03(estudios: dict[str, str], modelo: str = MODELO) -> dict:
     carpeta = CARPETA / f"{modelo.replace(':', '_').replace('/', '_')}-{datetime.now():%Y%m%d-%H%M%S}"
     carpeta.mkdir(parents=True)
     (carpeta / "config.json").write_text(json.dumps({
-        "experimento": "exp-03", "modelo": f"ollama/{modelo}", "estudios": estudios, "commit": _commit(),
+        "experimento": "exp-03", "modelo": modelo if modelo.startswith("openai/") else f"ollama/{modelo}", "estudios": estudios, "commit": _commit(),
         "inicio": datetime.now().isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     informe = {"modelo": modelo, "estudios": {}}
     for eid, fuente in estudios.items():
         inicio = datetime.now()
-        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo)
+        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml")
         segundos = (datetime.now() - inicio).total_seconds()
         (carpeta / f"{eid}_crudo.json").write_text(json.dumps(crudo, ensure_ascii=False, indent=2), encoding="utf-8")
-        (carpeta / f"{eid}_borrador.yaml").write_text(ruta.read_text(encoding="utf-8"), encoding="utf-8")
         borrador = leer_datos(ruta)
         r = comparar(leer_datos(ruta_estudio(eid)), borrador)
         r["segundos"] = round(segundos, 1)

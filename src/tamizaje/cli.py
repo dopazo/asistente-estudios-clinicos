@@ -196,7 +196,7 @@ def registrar_evento(
 @app.command()
 def experimento(
     nombre: Annotated[str, typer.Argument(help="exp-01, exp-02 o exp-03")],
-    modelo: Annotated[str, typer.Option(help="exp-01: glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev. exp-02 usa siempre jev")] = "jev",
+    modelo: Annotated[str, typer.Option(help="exp-01: glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev. exp-02 usa siempre jev. exp-03: MedGemma 2 por defecto, u openai/<modelo>")] = "jev",
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
     prompt: Annotated[str, typer.Option(help="Versión de las preguntas: v1, v2 o v3")] = "v1",
@@ -206,13 +206,11 @@ def experimento(
     if nombre not in ("exp-01", "exp-02", "exp-03"):
         typer.secho("Existen exp-01, exp-02 y exp-03.", fg="red", err=True)
         raise typer.Exit(1)
-    if nombre == "exp-03":  # borrador desde el texto de EST-01 y EST-02, con MedGemma 2 en Ollama
+    if nombre == "exp-03":  # borrador desde el texto de EST-01 y EST-02: MedGemma 2 en Ollama u openai/<modelo>
         from tamizaje.experimento03 import correr_exp03, resumen as resumen03
 
-        typer.echo(resumen03(correr_exp03({
-            "EST-01": "03_estudios_clinicos/criterios_EST-01.md",
-            "EST-02": "estudios_ficticios/EST-02/criterios_EST-02.md",
-        })))
+        textos = {"EST-01": "03_estudios_clinicos/criterios_EST-01.md", "EST-02": "estudios_ficticios/EST-02/criterios_EST-02.md"}
+        typer.echo(resumen03(correr_exp03(textos) if modelo == "jev" else correr_exp03(textos, modelo)))
         return
     from tamizaje.experimentos import correr_exp01, resumen
     from tamizaje.lector_decision import LectorDecision
