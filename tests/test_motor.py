@@ -233,3 +233,16 @@ def test_solicitud_a_la_nube_sin_datos_personales():
         revisar_solicitud({"state": "O01: Llamar al +56 9 5550 7781."})
     with pytest.raises(DatosPersonalesEnSolicitud):
         revisar_solicitud({"state": "O01: Paciente Carolina Muñoz, 41 años."}, ["Carolina Muñoz"])
+
+
+def test_modelo_gana_desacuerdo_sobre_umbral(estudio_aprobado):
+    """Regla dudosa y modelo en desacuerdo: si el modelo supera el umbral de su estado, gana."""
+    from tamizaje.fusion import LecturaModelo, fusionar
+    from tamizaje.modelos import Lectura
+
+    est, _ = estudio_aprobado
+    c = next(c for c in est.criterios if c.tipo == "exclusion" and c.verificacion.clase == "presencia")
+    reglas = Lectura(estado="cumple", oracion="O03", firme=False, duda=True)
+    assert fusionar(c, reglas, LecturaModelo("no_cumple", "O03", 0.98, "estado"), est.umbrales).estado == "no_cumple"
+    assert fusionar(c, reglas, LecturaModelo("no_cumple", "O03", 0.60, "estado"), est.umbrales).estado == "sin_info"
+    assert fusionar(c, reglas, LecturaModelo("sin_info", None, 0.99, "estado"), est.umbrales).estado == "sin_info"

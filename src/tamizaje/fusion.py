@@ -42,6 +42,14 @@ def fusionar(c: Criterio, reglas: Lectura, modelo: LecturaModelo | None, umbrale
                 reglas.estado, reglas.oracion, "acuerdo",
                 probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de, valor=reglas.valor,
             )
+        # Desacuerdo: gana el modelo solo si da otro estado concreto y supera el umbral de ese estado.
+        if modelo and modelo.estado not in ("sin_info", reglas.estado):
+            umbral_m = umbrales["descarta"] if descarta(c, modelo.estado) else umbrales["general"]
+            if modelo.probabilidad >= umbral_m:
+                return Fusionado(
+                    modelo.estado, modelo.oracion or reglas.oracion, "modelo",
+                    probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de,
+                )
         return Fusionado("sin_info", reglas.oracion, "desacuerdo", duda=True, valor=reglas.valor)
     # Las reglas no concluyen: decide el modelo si alcanza el umbral.
     hubo_mencion = reglas.oracion is not None

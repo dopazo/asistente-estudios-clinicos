@@ -73,3 +73,17 @@ Pedido por el autor tras ver que la ventaja de Jev casi no llega al resultado. R
   3. Sin candidatos perdidos y sin «revisar» convertidos en candidato.
   4. El asistente acierta como máximo un resultado de ajuste más (6 de 12).
 - **Riesgo:** con 12 notas de ajuste, una mejora de uno o dos criterios no se distingue del azar. Solo las notas de prueba dirán si generaliza.
+
+## Tres correcciones y prompt v3 con Jev (hipótesis previa, 19-12-2026)
+
+Aprobadas por el autor después de revisar los 6 errores de ajuste de Jev v2. Las tres se encontraron mirando las notas de ajuste, así que **el resultado en ajuste quedará inflado**. Solo las notas de prueba miden si generalizan.
+
+1. **Fusión:** si la regla es dudosa y el modelo da otro estado concreto sobre el umbral de ese estado, gana el modelo. Es un cambio del motor y vale para cualquier modelo.
+2. **Criterios numéricos (prompt v3):** también se pregunta «¿se cumple?», con los límites y la convención del valor más reciente en el texto. La respuesta se usa solo cuando el código no puede leer el valor. Los equivalentes del archivo se agregan a los términos de búsqueda.
+3. **«Sin dato» (prompt v3):** se quita «lo dice de otra persona», que hacía que Jev ignorara la lista de medicamentos del paciente.
+
+**Predicciones:**
+- Se recuperan AJU-03 y AJU-04 (corrección 1), AJU-08 (corrección 3) y al menos 2 de AJU-02, AJU-05 y AJU-06 (corrección 2). El resultado en ajuste sube a entre 10 y 12 de 12.
+- Siguen en 0 los candidatos perdidos y los «revisar» convertidos en candidato.
+- Las notas oficiales siguen en 210/210.
+- Riesgo: con la corrección 1, un modelo seguro y equivocado podría descartar a alguien. Con Jev, en estas notas, no se espera.

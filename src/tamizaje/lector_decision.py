@@ -63,6 +63,29 @@ def _contexto_v2(estudio: Estudio, c: Criterio) -> str:
     return " ".join(partes)
 
 
+ESTADOS_V3 = {
+    "si": "Sí: según la nota, el criterio se cumple para el paciente, dentro del plazo o rango indicado.",
+    "no": "No: según la nota, el criterio no se cumple para el paciente.",
+    "sin_dato": "Sin dato: la nota no trae información del paciente sobre esto o no permite decidir. "
+    "Si la nota no lo menciona, elige esta opción, aunque lo más probable sea que no.",
+}
+
+
+def _rango_texto(c: Criterio) -> str:
+    v = c.verificacion
+    u = f" {v.unidad}" if v.unidad else ""
+    if v.minimo is not None and v.maximo is not None:
+        limites = f"entre {v.minimo:g}{u} y {v.maximo:g}{u}" + ("" if v.incluye_limites else ", sin incluir los límites")
+    elif v.maximo is not None:
+        limites = f"{'hasta' if v.incluye_limites else 'menor que'} {v.maximo:g}{u}"
+    else:
+        limites = f"{'desde' if v.incluye_limites else 'mayor que'} {v.minimo:g}{u}"
+    return (
+        f"Se cumple si el valor está {limites}. Si hay varios valores con fecha, vale el más reciente; "
+        "si no tienen fecha y dan resultados distintos, no se puede decidir."
+    )
+
+
 def preguntas(estudio: Estudio, oraciones: list[Oracion], version: str = "v1") -> dict:
     """Dos preguntas por criterio: evidencia (siempre) y estado (presencia y abierto).
 
@@ -70,6 +93,8 @@ def preguntas(estudio: Estudio, oraciones: list[Oracion], version: str = "v1") -
     (pueden venir abreviados) y describe «sin dato» como la opción cuando la nota no lo menciona."""
     if version == "v2":
         return _preguntas_v2(estudio, oraciones)
+    if version == "v3":
+        return _preguntas_v3(estudio, oraciones)
     opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio."}
     q = {}
     for c in estudio.criterios:
@@ -106,6 +131,28 @@ def _preguntas_v2(estudio: Estudio, oraciones: list[Oracion]) -> dict:
     return q
 
 
+def _preguntas_v3(estudio: Estudio, oraciones: list[Oracion]) -> dict:
+    """v2, más: la pregunta de estado también en las clases numéricas (se usa cuando el código no puede
+    leer el valor), los equivalentes entre los términos y «sin dato» sin la mención a otra persona."""
+    opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio del paciente."}
+    q = {}
+    for c in estudio.criterios:
+        equivalentes = [f for frases in c.equivalentes.values() for f in frases]
+        terminos = ", ".join(c.verificacion.terminos + c.sinonimos + equivalentes)
+        contexto = _contexto_v2(estudio, c)
+        if c.verificacion.clase == "rango_numerico":
+            contexto += " " + _rango_texto(c)
+        q[f"{c.id}__oracion"] = {
+            "type": "choice",
+            "instructions": f"{contexto} ¿Qué oración trae la información del paciente para decidir este criterio? "
+            f"Puede aparecer como: {terminos}, o abreviado. Si ninguna oración lo trata, elige {OTRA}.",
+            "criteria": opciones,
+        }
+        pregunta = c.pregunta or f"Según la nota, ¿se cumple este criterio para el paciente: «{c.texto_original}»?"
+        q[f"{c.id}__estado"] = {"type": "choice", "instructions": f"{contexto} {pregunta}", "criteria": dict(ESTADOS_V3)}
+    return q
+
+
 def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) -> dict[str, LecturaModelo]:
     por_id = {o.id: o for o in oraciones}
     lecturas = {}
@@ -126,6 +173,13 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
             if oracion:
                 lectura = leer_criterio(c, [por_id[oracion]], estudio.fecha_referencia)
                 estado = "sin_info" if lectura.duda else lectura.estado
+            if estado == "sin_info" and f"{c.id}__estado" in respuestas:
+                # v3: el código no pudo leer el valor (otra oración, varios valores, abreviatura): responde el modelo.
+                p_es = respuestas[f"{c.id}__estado"]
+                clave = max(p_es, key=p_es.get)
+                modelo_estado = ESTADOS[clave][0]
+                lecturas[c.id] = LecturaModelo(modelo_estado, oracion if modelo_estado != "sin_info" else None, p_es[clave], "estado")
+                continue
             lecturas[c.id] = LecturaModelo(estado, oracion, p_or.get(oracion or OTRA, 0.0), "oracion")
     return lecturas
 

@@ -172,7 +172,8 @@ criterios:
    |---|---|---|
    | X, firme | Cualquiera | X; se anota si no coincide |
    | X, flexible | X con probabilidad ≥ umbral | X |
-   | X, flexible | Distinto, sin dato o bajo el umbral | `sin_info` con duda |
+   | X, flexible | Y (otro estado) con probabilidad ≥ umbral | Y |
+   | X, flexible | Distinto bajo el umbral, sin dato o X bajo el umbral | `sin_info` con duda |
    | Nada | X con probabilidad ≥ umbral | X |
    | Nada | X bajo el umbral | `sin_info` con duda |
    | Nada | Sin dato | `sin_info` |
