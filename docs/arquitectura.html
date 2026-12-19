@@ -315,10 +315,10 @@ const EJ={
 const PASOS=[
  '<b>0 · Archivo del estudio.</b> Obligatorio: dice qué buscar, qué preguntar y con qué umbrales. Para EST-01 se escribe primero a mano; generarlo desde el texto vendrá después.',
  '<b>1 · La nota llega</b> en texto libre, sin formato fijo. Nunca sale del equipo.',
- '<b>2 · Se ocultan los datos personales</b> con etiquetas como [NOMBRE]. Regex para teléfonos, correos y RUT; un modelo local, aún por elegir, para los nombres.',
+ '<b>2 · Se ocultan los datos personales</b> con etiquetas como [NOMBRE]. Regex para teléfonos, correos y RUT; los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas.',
  '<b>3 · Se numeran las oraciones</b> (O01, O02…). Sin modelo. Sirve para que después el modelo responda con un número y no pueda inventar una cita.',
  '<b>4 · Dos lectores en paralelo,</b> sin verse. <b>Reglas:</b> buscan los términos y sinónimos del archivo, entienden negaciones y comparan números; dicen si están seguras (firme) o no (flexible). <b>Modelo:</b> por criterio, elige la oración de evidencia y, si corresponde, qué dice, con su probabilidad.',
- '<b>5 · Fusión.</b> Regla firme: gana la regla. Regla flexible: el modelo debe coincidir. Reglas sin nada: decide el modelo solo si supera el umbral (0,90 si descarta, 0,80 si no). Si no: «sin información».',
+ '<b>5 · Fusión.</b> Regla firme: gana la regla. Regla flexible: el modelo debe coincidir y superar el umbral. Reglas sin nada: decide el modelo solo si supera el umbral (0,90 si descarta, 0,80 si no). Si no: «sin información».',
  '<b>6 · Resultado.</b> Algo descarta → no candidato (el descarte gana aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
  '<b>7 · Salidas.</b> Ficha: el detalle por criterio, con la cita literal y quién decidió. Aviso: el resumen para el médico, solo si podría calificar. Lo que falta va al equipo científico (datos_faltantes.csv).',
  '<b>8 · Decide el médico.</b> Se registra si vio el aviso, si aceptó evaluar o si lo descartó.',
@@ -452,10 +452,10 @@ function sim(){
   const x=S.regla.endsWith('_no')?'no_cumple':'cumple';
   let fila,estado,umbral=null,desc=false;
   if(S.regla.startsWith('firme')){fila=0;estado=x}
-  else if(S.regla.startsWith('flex')){ if(S.modelo===x){fila=1;estado=x}else{fila=2;estado='sin_info'} }
+  else if(S.regla.startsWith('flex')){ if(S.modelo===x&&S.p>=(efecto(S.tipo,x)==='descarta'?S.d:S.g)){fila=1;estado=x}else{fila=2;estado='sin_info'} }
   else if(S.modelo==='sin_dato'){fila=5;estado='sin_info'}
   else{ desc=efecto(S.tipo,S.modelo)==='descarta'; umbral=desc?S.d:S.g; if(S.p>=umbral){fila=3;estado=S.modelo}else{fila=4;estado='sin_info'} }
-  const F=[['regla firme','gana la regla'],['regla flexible + modelo coincide','vale ese estado'],['regla flexible + modelo distinto','sin información'],['reglas nada + modelo ≥ umbral','gana el modelo'],['reglas nada + modelo < umbral','sin información'],['reglas nada + modelo sin dato','sin información']];
+  const F=[['regla firme','gana la regla'],['regla flexible + modelo coincide y supera el umbral','vale ese estado'],['regla flexible + modelo distinto o bajo el umbral','sin información'],['reglas nada + modelo ≥ umbral','gana el modelo'],['reglas nada + modelo < umbral','sin información'],['reglas nada + modelo sin dato','sin información']];
   $('#tablaF').innerHTML=F.map((f,i)=>`<div class="${i===fila?'on':''}">${f[0]}</div><div class="${i===fila?'on':''}">→ ${f[1]}</div>`).join('');
   $('#barra').innerHTML= umbral===null?'':`<div class="small" style="margin-top:10px">se usa el umbral <b>${desc?'descarta':'general'}</b>${desc?' (el estado dejaría fuera a la persona)':''}</div><div class="barra"><div class="fill" style="width:${(S.p-.5)/.5*100}%"></div><div class="u" style="left:${(umbral-.5)/.5*100}%"><span>${umbral.toFixed(2)}</span></div></div>`;
   const ef=efecto(S.tipo,estado);
@@ -472,8 +472,8 @@ $('#conjuntos').innerHTML=CONJ.map(c=>!c?'<div class="congelar">se congela todo 
 const FASES=[['0','Repositorio','min','git init con identidad neutra y repositorio en GitHub.'],
  ['1','Mínimo con reglas','min','Archivo EST-01 a mano y motor con reglas. CA1–CA6 pasan sin modelo.'],
  ['2','Notas difíciles','min','12 de ajuste; 28 de prueba en sesión aparte.'],
- ['3','Enmascarador','min','Elegir el modelo de nombres: cero nombres filtrados.'],
- ['4','Modelo local','min','Probar los cinco modelos (exp-01).'],
+ ['3','Enmascarador','min','Listo: DeTars-PII filtró cero nombres en 72 notas.'],
+ ['4','Modelo local','min','exp-01: GLiDE-0.8B elegido (el más liviano que cumple); Jev como comparación. Falta integrarlo en procesar; MedGemma 2 en curso.'],
  ['5','Evaluación final','min','Congelar, exp-02, errores y README.'],
  ['6','Otros estudios','gen','EST-02, API local y borrador desde el texto (exp-03).']];
 FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});

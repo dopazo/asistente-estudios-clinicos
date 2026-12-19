@@ -137,6 +137,10 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
         notas_total = informe["oficial"]["S3_asistente"]["notas"] + informe["ajuste"]["S3_asistente"]["notas"]
         regla["tokens_entrada"] = tokens
         regla["usd_por_nota"] = round(tokens * PRECIO_USD_POR_MILLON / 1e6 / notas_total, 6)
+    masa = getattr(getattr(lector, "backend", None), "masa_valida", None)
+    if masa:  # modelos generativos: cuánta probabilidad del primer token cayó en opciones válidas
+        regla["masa_valida_media"] = round(sum(masa) / len(masa), 3)
+        regla["masa_valida_minima"] = min(masa)
     regla["cumple_regla"] = all(regla[k] for k in ("rapido", "CA1", "CA2", "CA3", "CA4", "CA5", "CA6", "sin_candidatos_perdidos_ajuste", "acierto_suficiente"))
     informe["regla"] = regla
 

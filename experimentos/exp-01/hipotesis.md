@@ -46,3 +46,15 @@ Los dos cambios valen para todos los modelos y no tocan las preguntas. Las predi
 ## Segundo cambio (18-12-2026, después de la corrida de GLiDE-0.8B)
 
 Con d1-2B y GLiDE-0.8B el asistente quedó idéntico a las reglas. La causa era el primer cambio: para confirmar una lectura numérica se exigía que fuera «firme», y una lectura hallada por sinónimo («DM2», «TFG») nunca lo es. El modelo no podía confirmar lo que le corresponde. Ahora la lectura guarda por separado si se encontró por sinónimo y si es dudosa. El modelo confirma sinónimos, pero no lecturas dudosas. Se repiten ambas corridas. Las corridas con el error quedan guardadas.
+
+## MedGemma 2 4B como otro enfoque (hipótesis previa, 18-12-2026)
+
+Pedido por el autor después de ver los resultados de GLiDE, d1-2B y Jev. Escrita antes de la corrida completa: solo se probaron NOTA-028 y NOTA-003 para ajustar el formato. Gemma 4 razona antes de responder y su primer token no era una letra; se desactivó el razonamiento con `think: false`.
+
+- **Método:** una llamada por pregunta, con las opciones etiquetadas con letras. Se pide un token con temperatura 0 y la probabilidad sale de los `top_logprobs` del primer token, renormalizados entre las letras válidas. En la prueba, más del 98 % de la probabilidad cayó en letras válidas.
+- **Predicciones:**
+  1. Velocidad: entre 7 y 11 s por nota. Cumple el límite de 30 s.
+  2. Calibración mala: ECE mayor que 0,10. Casi todas sus respuestas tienen probabilidad cercana a 1, así que los umbrales de 0,80 y 0,90 no filtran sus errores.
+  3. Con «DM2», «TFG» y «Lantus», el modelo solo acierta más criterios de ajuste que GLiDE (83 %), por su vocabulario clínico.
+  4. Por esa mala calibración, el riesgo de perder candidatos con S3 es mayor que con GLiDE.
+- **Aunque cumpla la regla, no reemplaza a GLiDE:** pesa 6,6 GB y se elige el más liviano.

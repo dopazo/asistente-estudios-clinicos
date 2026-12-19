@@ -149,7 +149,7 @@ def registrar_evento(
 @app.command()
 def experimento(
     nombre: Annotated[str, typer.Argument(help="Por ahora: exp-01")],
-    modelo: Annotated[str, typer.Option(help="d1-2b, glide-0.8b o jev (nube, comparación)")],
+    modelo: Annotated[str, typer.Option(help="glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev (nube, comparación)")],
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
 ):

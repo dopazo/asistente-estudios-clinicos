@@ -4,7 +4,7 @@ Lee una nota clínica, la compara con los criterios de un estudio definido en un
 
 Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
 
-> **Estado:** fases 0 a 3 de la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias y enmascarador de nombres con modelo. El modelo de decisión y la API llegan en las fases siguientes. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
+> **Estado (18-12-2026):** fases 0 a 3 listas y fase 4 en curso, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII y modelo de decisión elegido (GLiDE-0.8B). Falta integrar GLiDE en `tamizaje procesar`, que hoy usa solo reglas; el plan B con MedGemma 2 está en curso. La evaluación principal con las notas de prueba aún no se ejecuta, y la API llega en las fases siguientes. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
 
 ## Uso
 
@@ -18,6 +18,7 @@ uv run tamizaje procesar --estudio EST-01 --nota NOTA-003 --solo-reglas
 uv run tamizaje procesar --estudio EST-01 --todas --solo-reglas
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
+uv run tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos necesitan dependencias extra: ver la spec, sección 8
 uv run pytest
 ```
 
@@ -46,3 +47,37 @@ El motor rechaza un archivo de estudio en borrador, con pendientes o modificado 
 | Criterios acertados | 181/210 | 210/210 |
 
 S1 es la regla simple de palabras clave: busca los términos del archivo y una negación delante, sin leer números ni fechas. En una exclusión que se mide con un número, como la VFG, ver el término solo dice que se midió: S1 la da por no cumplida, salvo que aparezca una frase como «ERC etapa 4». Esta regla se agregó después de ver una primera versión de S1 que tomaba cualquier mención de la VFG como exclusión y perdía los 10 candidatos: así no servía de comparación. Por eso marca «cumple» en una HbA1c de 6,8 %, no entiende «Test de embarazo negativo» y no puede saber si una mujer tiene más de 50 años.
+
+## Resultados de exp-01: modelo de decisión (ajuste, 12 notas difíciles)
+
+Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). «Modelo solo» es el modelo sin reglas ni umbral; S3 es el asistente con reglas y modelo.
+
+| | GLiDE-0.8B (elegido) | d1-2B | Jev (nube, comparación) |
+|---|---|---|---|
+| Peso | 1,5 GB | 3,9 GB | — |
+| Segundos por nota (media) | 2,18 | 2,59 | 1,54 |
+| Candidatos perdidos con S3 | 0 | 0 | 0 |
+| Criterios acertados, S2 → S3 | 65 → 75 de 84 | 65 → 74 de 84 | 65 → 77 de 84 |
+| Modelo solo: acierto en criterios | 83,3 % | 85,7 % | 94,0 % |
+| ECE del modelo solo | 0,050 | 0,086 | 0,009 |
+| Costo por nota | USD 0 | USD 0 | USD 0,00015 |
+
+- **Elección:** los dos modelos locales cumplen la regla (rápidos, sin perder candidatos y con 80 % de acierto o más). Se elige GLiDE-0.8B por ser el más liviano: con 12 notas las diferencias de acierto son azar, y el peso decide dónde puede correr el asistente sin enviar notas afuera.
+- **Jev** acierta más, pero es un servicio externo y pagado, y solo recibe texto enmascarado. Se usa como referencia, no como modelo del asistente.
+- **El modelo suma en los criterios, no todavía en el resultado por nota:** S3 acierta 4 de 12 resultados con los modelos locales, igual que las reglas, porque basta un criterio sin confirmar para que la nota quede en revisión.
+- **Seguridad:** ningún candidato perdido con S3. El modelo solo sí los pierde (hasta 2 con d1-2B), por eso se usa junto con las reglas.
+- Aún no hay resultados de MedGemma 2 4B.
+
+## Resultado del enmascarador de nombres (72 notas, 12 nombres)
+
+| Modelo | Nombres filtrados | Caracteres de más |
+|---|---|---|
+| **DeTars-PII (elegido)** | **0** | **0** |
+| GLiNER2-PII | 1 | 258 |
+| BSC MEDDOCAN | 0 | 31 |
+
+Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). Con 12 nombres, cero filtraciones no garantiza cero en notas reales.
+
+## Qué falta medir
+
+Las 60 notas oficiales salen de una plantilla: sirven para comprobar los criterios de aceptación, no para medir calidad. La evaluación principal usa las 28 notas difíciles de prueba, escritas aparte y que aún no se ejecutan: se congelarán motor, archivo del estudio y modelo antes de correrlas.
