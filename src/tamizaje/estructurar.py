@@ -107,7 +107,7 @@ SISTEMA_V2 = SISTEMA + """
 Cómo usa el motor cada campo (síguelo, porque un error aquí descarta o deja sin revisar a pacientes reales):
 - Las reglas buscan los términos tal como aparecen en la nota. En un rango numérico, el término es la palabra que
   va pegada al número: para la edad es «años» (no «edad»), con numero_antes = true porque se escribe «58 años»;
-  para un examen es su sigla o nombre («HbA1c 8,4 %»), con numero_antes = false.
+  para un examen es su sigla o nombre («LDL 130 mg/dL»), con numero_antes = false.
 - Los equivalentes se buscan literales y SIN mirar si hay una negación delante. Solo pon nombres que deciden por sí
   solos y que nadie escribe negados, como una etapa o un diagnóstico («ERC etapa 4»). Nunca frases con verbo
   («usa X», «está en X», «con X»): aparecen dentro de «no usa X» y «no está en X». Ante la duda, deja la lista vacía.
