@@ -3,6 +3,7 @@
 # repo y revisión fija: el modelo trae su propio código (trust_remote_code) y así no cambia sin aviso.
 MODELOS = {
     "d1-2b": ("LiquidAI/d1-2B", "8d1a2371d74692795ed438fef5c425f2978c80f0"),
+    "glide-0.8b": ("fastino/GLiDE-0.8B", "34f575d63c5c8fdc608e59cd8bcc649064904835"),
 }
 
 
@@ -38,7 +39,32 @@ class D1:
         return {k: dict(v["probabilities"]) for k, v in salida["answers"].items()}
 
 
+class Glide:
+    """GLiDE de Fastino: trae su paquete `glide/` en el repositorio del modelo; una pasada por pregunta."""
+
+    def __init__(self, repo: str, revision: str, dispositivo: str | None = None):
+        import sys
+
+        import torch
+        from huggingface_hub import snapshot_download
+
+        carpeta = snapshot_download(repo, revision=revision)
+        sys.path.insert(0, carpeta)
+        from glide import Glide as _Glide
+
+        self.nombre = repo
+        self.dispositivo = dispositivo or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.modelo = _Glide.from_pretrained(carpeta)
+        self.uso: dict = {}
+
+    def decidir(self, estado: str, preguntas: dict) -> dict[str, dict[str, float]]:
+        salida = self.modelo.decide(state=estado, questions=preguntas)
+        self.uso = salida.get("usage", {})
+        return {k: dict(v["probabilities"]) for k, v in salida["answers"].items()}
+
+
 def cargar(nombre: str, dispositivo: str | None = None):
     if nombre not in MODELOS:
         raise ValueError(f"modelo desconocido: {nombre}; disponibles: {list(MODELOS)}")
-    return D1(*MODELOS[nombre], dispositivo)
+    clase = Glide if nombre.startswith("glide") else D1
+    return clase(*MODELOS[nombre], dispositivo)
