@@ -113,18 +113,19 @@ def _s2_oficial(datos: dict, a_manual: dict[str, str]) -> dict | None:
         "resultados_ok": sum(m["confusion_resultado"][k][k] for k in m["confusion_resultado"])}
 
 
-def correr_exp03(estudios: dict[str, str], modelo: str = MODELO) -> dict:
+def correr_exp03(estudios: dict[str, str], modelo: str = MODELO, version: str = "v1") -> dict:
     """`estudios`: id → ruta (relativa a la raíz) del texto de criterios."""
-    carpeta = CARPETA / f"{modelo.replace(':', '_').replace('/', '_')}-{datetime.now():%Y%m%d-%H%M%S}"
+    sufijo = "" if version == "v1" else f"-{version}"
+    carpeta = CARPETA / f"{modelo.replace(':', '_').replace('/', '_')}{sufijo}-{datetime.now():%Y%m%d-%H%M%S}"
     carpeta.mkdir(parents=True)
     (carpeta / "config.json").write_text(json.dumps({
-        "experimento": "exp-03", "modelo": modelo if modelo.startswith("openai/") else f"ollama/{modelo}", "estudios": estudios, "commit": _commit(),
+        "experimento": "exp-03", "modelo": modelo if modelo.startswith("openai/") else f"ollama/{modelo}", "prompt": version, "estudios": estudios, "commit": _commit(),
         "inicio": datetime.now().isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
-    informe = {"modelo": modelo, "estudios": {}}
+    informe = {"modelo": modelo, "prompt": version, "estudios": {}}
     for eid, fuente in estudios.items():
         inicio = datetime.now()
-        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml")
+        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml", version=version)
         segundos = (datetime.now() - inicio).total_seconds()
         (carpeta / f"{eid}_crudo.json").write_text(json.dumps(crudo, ensure_ascii=False, indent=2), encoding="utf-8")
         borrador = leer_datos(ruta)
@@ -140,7 +141,7 @@ def correr_exp03(estudios: dict[str, str], modelo: str = MODELO) -> dict:
 
 
 def resumen(informe: dict) -> str:
-    lineas = [f"# exp-03 · {informe['modelo']}", "", "| Estudio | Criterios sin fallas | Campos correctos | Sobrantes | CIE-10 | Fecha | Pendientes |", "|---|---|---|---|---|---|---|"]
+    lineas = [f"# exp-03 · {informe['modelo']} · prompt {informe.get('prompt', 'v1')}", "", "| Estudio | Criterios sin fallas | Campos correctos | Sobrantes | CIE-10 | Fecha | Pendientes |", "|---|---|---|---|---|---|---|"]
     for eid, r in informe["estudios"].items():
         lineas.append(f"| {eid} | {r['criterios_sin_fallas']}/{r['criterios_manual']} | {r['campos_correctos']}/{r['campos_total']} | "
                       f"{len(r['sobrantes'])} | {'sí' if r['cie10_igual'] else 'no'} | {'sí' if r['fecha_igual'] else 'no'} | {len(r['pendientes_borrador'])} |")

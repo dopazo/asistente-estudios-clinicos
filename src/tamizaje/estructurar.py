@@ -99,6 +99,25 @@ Un criterio por cada punto de las listas de inclusión y exclusión. Campos:
 - cie10: códigos CIE-10 que mencione el texto, con sus nombres.
 No inventes criterios, plazos ni límites que el texto no diga."""
 
+# v2 (post hoc, después de exp-03 v1): explica cómo usa el motor cada campo, sin nombrar los criterios de EST-01 ni
+# EST-02 salvo la edad, que está en casi todo estudio. Los errores de v1 venían de no saber eso: términos que no
+# son los de la nota, equivalentes con verbos que también aparecen negados y campos de otra clase.
+SISTEMA_V2 = SISTEMA + """
+
+Cómo usa el motor cada campo (síguelo, porque un error aquí descarta o deja sin revisar a pacientes reales):
+- Las reglas buscan los términos tal como aparecen en la nota. En un rango numérico, el término es la palabra que
+  va pegada al número: para la edad es «años» (no «edad»), con numero_antes = true porque se escribe «58 años»;
+  para un examen es su sigla o nombre («HbA1c 8,4 %»), con numero_antes = false.
+- Los equivalentes se buscan literales y SIN mirar si hay una negación delante. Solo pon nombres que deciden por sí
+  solos y que nadie escribe negados, como una etapa o un diagnóstico («ERC etapa 4»). Nunca frases con verbo
+  («usa X», «está en X», «con X»): aparecen dentro de «no usa X» y «no está en X». Ante la duda, deja la lista vacía.
+- Llena solo los campos de la clase del criterio y deja null los demás: minimo_meses es solo de antiguedad;
+  ventana_meses es solo de presencia («en los últimos 6 meses» es ventana_meses: 6, no minimo_meses).
+- Es abierto todo criterio que depende del juicio del médico (pronóstico, expectativa de vida, gravedad,
+  fragilidad), aunque nombre un plazo o un número: las reglas no pueden leerlo y lo decide el modelo de decisión.
+- Las precisiones del texto (qué cuenta y qué no) van en aclaraciones, con las palabras del texto.
+- ejemplos: solo frases que el texto da como ejemplo, copiadas tal cual; no inventes otras."""
+
 EJEMPLO_TEXTO = """## Criterios de inclusión
 1. IMC entre 25 y 35 kg/m2.
 ## Criterios de exclusión
@@ -125,9 +144,9 @@ EJEMPLO_SALIDA = {
 }
 
 
-def _mensajes(texto: str) -> list[dict]:
+def _mensajes(texto: str, version: str = "v1") -> list[dict]:
     return [
-        {"role": "system", "content": SISTEMA},
+        {"role": "system", "content": SISTEMA_V2 if version == "v2" else SISTEMA},
         {"role": "user", "content": EJEMPLO_TEXTO},
         {"role": "assistant", "content": json.dumps(EJEMPLO_SALIDA, ensure_ascii=False)},
         {"role": "user", "content": texto},
@@ -148,7 +167,7 @@ def _estricto(esquema):
     return esquema
 
 
-def pedir_a_openai(texto: str, modelo: str) -> dict:
+def pedir_a_openai(texto: str, modelo: str, version: str = "v1") -> dict:
     """Chat Completions con el mismo prompt y esquema. Sin razonamiento y con temperatura 0, como MedGemma."""
     import os
 
@@ -156,7 +175,7 @@ def pedir_a_openai(texto: str, modelo: str) -> dict:
     if not clave:
         raise RuntimeError("falta OPENAI_API_KEY (cárguela con `uv run --env-file .env`)")
     cuerpo = {
-        "model": modelo, "messages": _mensajes(texto), "temperature": 0, "reasoning_effort": "none",
+        "model": modelo, "messages": _mensajes(texto, version), "temperature": 0, "reasoning_effort": "none",
         "response_format": {"type": "json_schema", "json_schema": {"name": "estudio", "strict": True, "schema": _estricto(ESQUEMA)}},
     }
     req = urllib.request.Request(
@@ -170,13 +189,13 @@ def pedir_a_openai(texto: str, modelo: str) -> dict:
     return crudo
 
 
-def pedir_al_modelo(texto: str, modelo: str = MODELO) -> dict:
+def pedir_al_modelo(texto: str, modelo: str = MODELO, version: str = "v1") -> dict:
     if modelo.startswith("openai/"):
-        return pedir_a_openai(texto, modelo.removeprefix("openai/"))
+        return pedir_a_openai(texto, modelo.removeprefix("openai/"), version)
     cuerpo = {
         "model": modelo, "stream": False, "think": False, "format": ESQUEMA,
         "options": {"temperature": 0, "num_predict": 6000, "num_ctx": 12000},
-        "messages": _mensajes(texto),
+        "messages": _mensajes(texto, version),
     }
     req = urllib.request.Request(URL, data=json.dumps(cuerpo).encode("utf-8"), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:
@@ -255,11 +274,12 @@ def escribir(datos: dict, ruta: Path) -> None:
     ruta.write_text(cabecera + yaml.safe_dump(datos, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
 
 
-def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None, ruta: Path | None = None) -> tuple[Path, dict]:
+def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None, ruta: Path | None = None,
+                version: str = "v2") -> tuple[Path, dict]:
     """Genera el borrador y lo deja en `ruta` (por defecto `estudios/borradores/<id>.yaml`) con sus pendientes.
 
     `crudo` permite reconstruir el borrador desde una salida guardada del modelo, sin volver a llamarlo."""
-    crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo)
+    crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo, version)
     datos, pendientes = a_estudio(estudio_id, fuente, crudo)
     ruta = ruta or CARPETA_BORRADORES / f"{estudio_id}.yaml"
     try:

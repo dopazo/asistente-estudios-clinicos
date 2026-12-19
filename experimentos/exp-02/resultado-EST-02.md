@@ -61,7 +61,7 @@ La convención dice que una lista de medicamentos sin AINE cuenta como `no_cumpl
 
 - **Qué falta:** el archivo del estudio no le dice al modelo que la lista cuenta. En EST-01 pasa algo parecido con la insulina, pero la frase «No usa insulina» suele estar escrita.
 - **Por qué no se corrigió:** la convención estaba en la spec, pero no llegó a las `aclaraciones` del YAML. Corregirlo cambiaría el archivo aprobado.
-- **Efecto:** el error es seguro, porque esas notas van a revisión. En E2P-03 y E2P-04 además se pierde un candidato que debía avisarse.
+- **Efecto:** el error es seguro, porque esas notas van a revisión. E2P-03 y E2P-04 son candidatos: el médico recibe igual un aviso, pero como «requiere revisión» y no como «posible candidato».
 
 ### 3. E2P-07: el enmascarador tomó «AINE» por un nombre
 
