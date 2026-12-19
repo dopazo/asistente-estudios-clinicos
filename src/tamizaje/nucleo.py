@@ -3,7 +3,7 @@
 import re
 
 from tamizaje.datos import LISTA_IDENTIFICADOR, LISTA_SEXO, SEXO_INDETERMINADO, codigo_n231, lista_n231
-from tamizaje.enmascarar import barrera, detectar, enmascarar, tramos
+from tamizaje.enmascarar import barrera_datos, detectar, enmascarar, tramos
 from tamizaje.estudio import Criterio, Estudio
 from tamizaje.fusion import Fusionado, LecturaModelo, fusionar, resultado
 from tamizaje.lector_reglas import leer_nota, normalizar, patron
@@ -100,8 +100,8 @@ def evaluar_nota(
         modelo=getattr(lector_modelo, "nombre", None),
     )
     # Última barrera: nada de lo que sale puede traer datos personales de la nota (R6).
-    limpio, activada = barrera(ficha.model_dump_json(), datos_personales)
-    return Ficha.model_validate_json(limpio) if activada else ficha
+    limpio, activada = barrera_datos(ficha.model_dump(), datos_personales)
+    return Ficha.model_validate(limpio) if activada else ficha
 
 
 __all__ = ["evaluar_nota", "LecturaModelo"]

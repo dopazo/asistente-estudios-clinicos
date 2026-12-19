@@ -185,3 +185,14 @@ def test_no_tapa_texto_clinico():
 
     texto = "Antecedente familiar: madre usuaria de insulina. Medicamentos: metformina, Lantus 18 UI. HbA1c 8,4 %."
     assert tramos(texto) == []
+
+
+def test_barrera_no_toca_numeros_ni_hash():
+    """Una probabilidad o un hash con 8 dígitos seguidos no es un teléfono."""
+    from tamizaje.enmascarar import barrera_datos
+
+    datos = {"estudio_hash": "ab12345678cd", "probabilidad": 0.912345678, "cita": "Llamar al 9 5550 1234."}
+    limpio, activada = barrera_datos(datos, [])
+    assert activada
+    assert limpio["estudio_hash"] == "ab12345678cd" and limpio["probabilidad"] == 0.912345678
+    assert limpio["cita"] == "Llamar al [TELEFONO]."

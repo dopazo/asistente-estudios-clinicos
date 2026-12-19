@@ -98,3 +98,27 @@ def barrera(salida: str, datos_de_la_nota: list[str]) -> tuple[str, bool]:
     for dato in sorted(datos_de_la_nota, key=len, reverse=True):
         limpio = limpio.replace(dato, "[OCULTO]")
     return limpio, limpio != salida
+
+
+# Campos que son identificadores del sistema, no texto de la nota: la barrera no los toca.
+NO_SON_TEXTO = {"estudio_hash", "estudio_id", "nota_id", "paciente_id", "medico_id", "lista", "codigo", "modelo"}
+
+
+def barrera_datos(valor, datos_de_la_nota: list[str]):
+    """La barrera aplicada a cada texto de una estructura (dict, lista); números e identificadores no cambian.
+    Devuelve (estructura limpia, se_activó)."""
+    if isinstance(valor, str):
+        return barrera(valor, datos_de_la_nota)
+    if isinstance(valor, list):
+        pares = [barrera_datos(v, datos_de_la_nota) for v in valor]
+        return [p[0] for p in pares], any(p[1] for p in pares)
+    if isinstance(valor, dict):
+        limpio, activada = {}, False
+        for k, v in valor.items():
+            if k in NO_SON_TEXTO:
+                limpio[k] = v
+                continue
+            limpio[k], a = barrera_datos(v, datos_de_la_nota)
+            activada |= a
+        return limpio, activada
+    return valor, False
