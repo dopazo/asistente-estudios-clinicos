@@ -103,9 +103,9 @@ def _rango(c: Criterio, norm: str, m: re.Match) -> Lectura | None:
         dentro = (v.minimo is None or valor > v.minimo) and (v.maximo is None or valor < v.maximo)
     lectura = Lectura(estado="cumple" if dentro else "no_cumple", valor=texto_valor, firme=True)
     if comparador:
-        lectura.firme, lectura.nota = False, "valor con comparador"
+        lectura.firme, lectura.duda, lectura.nota = False, True, "valor con comparador"
     elif v.unidad and len(re.findall(NUMERO + r"\s*" + re.escape(normalizar(v.unidad)), norm[m.end() :])) > 1:
-        lectura.firme, lectura.nota = False, "varios valores en la oración"
+        lectura.firme, lectura.duda, lectura.nota = False, True, "varios valores en la oración"
     return lectura
 
 
@@ -155,7 +155,8 @@ def _leer_oracion(c: Criterio, oracion: Oracion, ref: date) -> Lectura | None:
     for estado, frases in c.equivalentes.items():
         for frase in frases:
             if patron(frase).search(norm):
-                return Lectura(estado=estado, oracion=oracion.id, firme=not DUDA.search(norm), nota=f"equivale: {frase}")
+                duda = bool(DUDA.search(norm))
+                return Lectura(estado=estado, oracion=oracion.id, firme=not duda, duda=duda, nota=f"equivale: {frase}")
 
     clase = c.verificacion.clase
     con_contexto = not c.contexto or any(re.search(r"(?<!\w)" + normalizar(x), norm) for x in c.contexto)
@@ -175,10 +176,10 @@ def _leer_oracion(c: Criterio, oracion: Oracion, ref: date) -> Lectura | None:
                 if lectura is None:
                     continue
                 lectura.oracion = oracion.id
-                if not de_termino:
+                if DUDA.search(norm):
+                    lectura.firme, lectura.duda, lectura.nota = False, True, "señal de duda"
+                elif not de_termino:
                     lectura.firme, lectura.nota = False, f"sinónimo: {frase}"
-                elif DUDA.search(norm):
-                    lectura.firme, lectura.nota = False, "señal de duda"
                 return lectura
     return None
 

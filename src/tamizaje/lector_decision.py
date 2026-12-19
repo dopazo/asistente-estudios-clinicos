@@ -76,10 +76,11 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
         else:
             # Clases numéricas: el modelo elige la oración y el código lee el valor en ella.
             # Si la lectura de esa oración es dudosa (varios valores, comparador), el modelo no la confirma.
+            # Una lectura hallada por sinónimo sí se puede confirmar: para eso está el modelo.
             estado = "sin_info"
             if oracion:
                 lectura = leer_criterio(c, [por_id[oracion]], estudio.fecha_referencia)
-                estado = lectura.estado if lectura.firme else "sin_info"
+                estado = "sin_info" if lectura.duda else lectura.estado
             lecturas[c.id] = LecturaModelo(estado, oracion, p_or.get(oracion or OTRA, 0.0), "oracion")
     return lecturas
 

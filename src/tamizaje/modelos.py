@@ -41,6 +41,7 @@ class Lectura(BaseModel):
     estado: Estado
     oracion: str | None = None  # id de la oración de evidencia
     firme: bool = False
+    duda: bool = False  # la lectura misma es dudosa (varios valores, comparador, señal de duda), no solo un sinónimo
     valor: str | None = None  # valor leído: "7,6", "agosto de 2026"
     nota: str | None = None  # por qué, en pocas palabras
 

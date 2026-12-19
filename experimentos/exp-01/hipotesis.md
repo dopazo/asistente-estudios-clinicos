@@ -42,3 +42,7 @@ La primera corrida completa de d1-2B (`corridas/d1-2b-20261218-232129`) perdió 
 2. En los criterios numéricos, el estado del modelo lo leía el mismo lector de reglas en la oración elegida, aunque esa lectura fuera dudosa. Así, el acuerdo no era independiente (AJU-06). Ahora una lectura dudosa no se confirma.
 
 Los dos cambios valen para todos los modelos y no tocan las preguntas. Las predicciones de arriba no cambian. La corrida anterior queda guardada.
+
+## Segundo cambio (18-12-2026, después de la corrida de GLiDE-0.8B)
+
+Con d1-2B y GLiDE-0.8B el asistente quedó idéntico a las reglas. La causa era el primer cambio: para confirmar una lectura numérica se exigía que fuera «firme», y una lectura hallada por sinónimo («DM2», «TFG») nunca lo es. El modelo no podía confirmar lo que le corresponde. Ahora la lectura guarda por separado si se encontró por sinónimo y si es dudosa. El modelo confirma sinónimos, pero no lecturas dudosas. Se repiten ambas corridas. Las corridas con el error quedan guardadas.

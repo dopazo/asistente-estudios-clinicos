@@ -208,3 +208,18 @@ def test_acuerdo_flexible_exige_umbral(estudio_aprobado):
     reglas = Lectura(estado="cumple", oracion="O03", firme=False)
     assert fusionar(c, reglas, LecturaModelo("cumple", "O03", 0.58, "estado"), est.umbrales).estado == "sin_info"
     assert fusionar(c, reglas, LecturaModelo("cumple", "O03", 0.95, "estado"), est.umbrales).estado == "cumple"
+
+
+def test_modelo_confirma_sinonimo_pero_no_lectura_dudosa(estudio_aprobado):
+    from tamizaje.lector_decision import interpretar
+    from tamizaje.oraciones import dividir
+
+    est, _ = estudio_aprobado
+    oraciones = dividir("DM2 dg 2019. HbA1c 8,8 % en marzo de 2026 y 7,1 % en noviembre de 2026.")
+    respuestas = {f"{c.id}__oracion": {"other": 1.0} for c in est.criterios}
+    respuestas |= {f"{c.id}__estado": {"sin_dato": 1.0} for c in est.criterios if c.verificacion.clase in ("presencia", "abierto")}
+    respuestas["diagnostico__oracion"] = {"O01": 0.99, "other": 0.01}
+    respuestas["hba1c__oracion"] = {"O02": 0.99, "other": 0.01}
+    lecturas = interpretar(est, oraciones, respuestas)
+    assert lecturas["diagnostico"].estado == "cumple"  # sinónimo «DM2», confirmado por el modelo
+    assert lecturas["hba1c"].estado == "sin_info"  # dos valores en la oración: no se confirma
