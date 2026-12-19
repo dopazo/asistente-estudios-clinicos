@@ -4,7 +4,7 @@ Lee una nota clínica, la compara con los criterios de un estudio definido en un
 
 Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
 
-> **Estado (19-12-2026):** fases 0 a 5 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` con respaldo a solo reglas, y evaluación principal con 28 notas de prueba ciegas. Falta la fase 6: EST-02, la API y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
+> **Estado (19-12-2026):** fases 0 a 5 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` con respaldo a solo reglas, y evaluación principal con 28 notas de prueba ciegas. Falta la fase 6: EST-02 y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
 
 ## Uso
 

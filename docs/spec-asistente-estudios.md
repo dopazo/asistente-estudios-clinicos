@@ -305,7 +305,7 @@ Cada corrida queda en `experimentos/<exp>/corridas/<nombre>/` con `config.json` 
 
 ## 8. Interfaces
 
-Todo en Python con `uv`: scripts en `scripts/` para probar y un CLI con Typer para la entrega. Comandos y API llaman al mismo núcleo, `evaluar_nota(estudio, nota) -> Ficha`, y no contienen lógica.
+Todo en Python con `uv`: scripts en `scripts/` para probar y un CLI con Typer para la entrega. Los comandos llaman al núcleo, `evaluar_nota(estudio, nota) -> Ficha`, y no contienen lógica. No hay API: el enunciado acepta un CLI («basta notebook, CLI o API»), y como el núcleo está separado, una API podría agregarse sin tocar la lógica.
 
 Comandos que existen hoy:
 
@@ -327,7 +327,6 @@ Pendiente, prometido en esta spec y aún sin implementar:
 uv run tamizaje evaluar --estudio EST-01 --conjunto dificil [--curva-umbrales]   # hoy evaluar solo acepta «oficial»
 uv run tamizaje evaluar --estudio EST-02 --conjunto prueba
 uv run tamizaje estudio estructurar ...
-uv run tamizaje servir                      # API local
 ```
 
 `procesar` sin `--solo-reglas` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); si no hay clave, no hay conexión o el servicio falla, avisa y sigue con solo reglas.
@@ -344,11 +343,9 @@ uv run --env-file .env tamizaje experimento exp-01 --modelo jev
 ```
 
 MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no necesita dependencias de Python adicionales.
-**API local** (FastAPI): `GET /estudios`, `POST /estudios/{id}/evaluar` y `POST /avisos/{paciente_id}/eventos`. Recibe la nota original, así que escucha solo en `127.0.0.1`, no registra el cuerpo de las solicitudes y pasa la respuesta por la última barrera.
+**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos` y `cli`; pendiente `estructurar`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
 
-**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos` y `cli`; pendientes `estructurar` y `api`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
-
-**Dependencias** (con `uv add`; nunca `pip`). Hoy el `pyproject.toml` declara `detars-pii` (el modelo de nombres), `pydantic`, `pyyaml` y `typer`, más `pytest` en desarrollo. Pendientes: `fastapi` y `uvicorn`, para la API. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Los modelos de decisión se instalan con `--with`, como se muestra arriba; el generativo del borrador queda pendiente.
+**Dependencias** (con `uv add`; nunca `pip`). Hoy el `pyproject.toml` declara `detars-pii` (el modelo de nombres), `pydantic`, `pyyaml` y `typer`, más `pytest` en desarrollo. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Los modelos de decisión se instalan con `--with`, como se muestra arriba; el generativo del borrador queda pendiente.
 
 ## 9. Fases
 
@@ -360,7 +357,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
 | 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)). Después, el asistente pasa a decidir con Jev sin reglas: 30/30, 10/12 y 24/28 con 0 candidatos perdidos (la prueba ya es post hoc) |
-| 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
+| 6 | EST-02 y borrador desde el texto (exp-03) | Tablas de EST-02 | ⏳ Pendiente |
 
 ## 10. Criterios de aceptación
 
@@ -379,7 +376,6 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 - [ ] Notas de prueba revisadas por el autor antes de ejecutar.
 - [ ] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [ ] EST-02 evaluado sin cambios de código después de ver sus notas.
-- [ ] La API devuelve la misma ficha que el CLI y no registra el cuerpo de las solicitudes.
 - [ ] Con `--solo-reglas` el asistente funciona sin internet y sin GPU; el README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
 - [ ] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 

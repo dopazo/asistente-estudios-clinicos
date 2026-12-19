@@ -132,8 +132,6 @@ input[type=range]:disabled{opacity:.35}
 .ley-notas .ok::before{background:#c9d8cf}.ley-notas .ev::before{background:var(--falta)}.ley-notas .pe::before{background:var(--descarta)}
 .ley-notas .rc::before{box-shadow:inset 0 0 0 2px var(--descarta)}.ley-notas .rn::before{box-shadow:inset 0 0 0 2px var(--falta)}.ley-notas .ot::before{background:#8a93a3}
 .det-nota{margin-top:8px;min-height:36px}
-.antes-ahora{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14px;line-height:1.7}
-@media (max-width:760px){.antes-ahora{grid-template-columns:1fr}}
 
 /* ---------- medición ---------- */
 .conj{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:13.5px;margin:5px 0}
@@ -259,17 +257,6 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
   </div>
   <p class="small">Lo que muestra: Jev casi siempre responde con más de 0,95, así que el umbral solo frena unos pocos casos dudosos. Por ejemplo, PRU-20 (0,53) y AJU-08 (0,54).</p>
 
-  <h3 class="h3">Antes y ahora: PRU-02</h3>
-  <div class="antes-ahora">
-    <div class="card"><b>Antes (hasta el 19-12): reglas + Jev</b><br>
-      <span class="small">«Viene con su señora, usuaria de insulina glargina…»</span><br>
-      La regla lee «usa insulina» sin duda (firme) y la regla firme tenía prioridad, aunque Jev decía «no usa» con 0,97.<br>
-      <span class="chip descarta">No candidato</span> <span class="small">un candidato perdido</span></div>
-    <div class="card"><b>Ahora: decide Jev</b><br>
-      <span class="small">misma nota, misma respuesta</span><br>
-      Jev: «no usa insulina», 0,97 ≥ 0,80 → la exclusión no se da.<br>
-      <span class="chip favor">Posible candidato</span> <span class="small">correcto</span></div>
-  </div>
   <p class="honesto">Las notas de prueba ya no son ciegas: este diseño se eligió después de verlas (post hoc). En oficiales y ajuste, reglas + Jev y Jev solo dan el mismo resultado.</p>
 </section>
 
@@ -552,7 +539,7 @@ const FASES=[['0','Repositorio','min','git init con identidad neutra y repositor
  ['3','Enmascarador','min','Listo: DeTars-PII filtró cero nombres en 72 notas.'],
  ['4','Modelo de decisión','min','exp-01: Jev (nube, solo texto enmascarado) elegido porque funciona mejor; integrado en procesar, con respaldo a solo reglas. GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 descartado: toma lo no mencionado como «no».'],
  ['5','Evaluación final','min','exp-02 en las 28 notas de prueba, una corrida con el sistema congelado: S3 23/28 resultados frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (igual que S2) por una regla firme: la insulina era de la esposa. Después, Jev decide sin reglas: 24/28 y 0 candidatos perdidos (post hoc).'],
- ['6','Otros estudios','gen','EST-02, API local y borrador desde el texto (exp-03).']];
+ ['6','Otros estudios','gen','EST-02 y borrador del archivo desde el texto (exp-03).']];
 FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});
 </script>
 </body>
