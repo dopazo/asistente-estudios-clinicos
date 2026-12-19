@@ -1,0 +1,14 @@
+{
+  "experimento": "exp-01",
+  "modelo": "jev",
+  "backend": "typesafe/jev-1.16.0",
+  "estudio": "EST-01",
+  "estudio_hash": "b2ae5132ff88424a70d49998cb8d4842fd868ee94de4d91252a93b021f71758a",
+  "umbrales": {
+    "general": 0.8,
+    "descarta": 0.9
+  },
+  "commit": "79603e3",
+  "inicio": "2026-12-18T23:43:23",
+  "dispositivo": "nube"
+}
