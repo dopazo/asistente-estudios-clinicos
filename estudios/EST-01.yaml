@@ -9,7 +9,7 @@ cie10:
   E10: [diabetes mellitus tipo 1, diabetes tipo 1, DM1]
 umbrales: {general: 0.80, descarta: 0.90}
 estado: aprobado
-aprobacion: {rol: equipo científico, fecha: 2026-12-17, sha256: "b2ae5132ff88424a70d49998cb8d4842fd868ee94de4d91252a93b021f71758a"}
+aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "7817b106eda21d23dce2429992aa18f9ea1279a189f0198097ab09496c530dde"}
 pendientes: []
 
 criterios:
@@ -53,7 +53,8 @@ criterios:
     verificacion: {clase: presencia, terminos: [embarazo, embarazada, gestación]}
     equivalentes: {no_cumple: [histerectomía, menopausia]}
     pregunta: ¿La paciente está embarazada actualmente?
-    aclaraciones: [No cuentan los embarazos anteriores ni un atraso menstrual sin test.]
+    aclaraciones:
+      - "No cuentan los embarazos anteriores ni un atraso menstrual sin test."
 
   - id: renal
     tipo: exclusion
@@ -76,7 +77,8 @@ criterios:
     verificacion: {clase: presencia, terminos: [insulina], lista_de_medicamentos: true}
     sinonimos: [glargina, Lantus, NPH, detemir]
     pregunta: ¿El paciente usa insulina actualmente?
-    aclaraciones: [No cuentan la insulina de familiares, la suspendida ni la solo propuesta.]
+    aclaraciones:
+      - "No cuentan la insulina de familiares, la suspendida ni la solo propuesta."
     ejemplos:
       - {frase: "No usa insulina", estado: no_cumple}
       - {frase: "sin insulina", estado: no_cumple}
@@ -90,6 +92,7 @@ criterios:
     no_cuentan: [estudio del sueño, estudio de imágenes, estudio de imagen]
     contexto: [particip, ingres, enrol]   # «estudio» solo cuenta si se habla de participar en él
     pregunta: ¿El paciente participa o participó en otro estudio clínico en los últimos 6 meses?
-    aclaraciones: [No cuenta si fue invitado, pero no ingresó.]
+    aclaraciones:
+      - "No cuenta si fue invitado, pero no ingresó."
     ejemplos:
       - {frase: "No participa en otros estudios clínicos", estado: no_cumple}

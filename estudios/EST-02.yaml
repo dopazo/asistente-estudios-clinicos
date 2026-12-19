@@ -8,7 +8,7 @@ cie10:
   N18: [enfermedad renal crónica, ERC]
 umbrales: {general: 0.80, descarta: 0.90}
 estado: aprobado
-aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "d9782a5647128bfc81d366c7d33476f0c04c59cdb536fe675d98ffa4f4a12c92"}
+aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "6d8a3c479bd3bf6d5b571599195eeb172fc1aae0261e72add7bb26b1bfefe6d4"}
 pendientes: []
 
 criterios:
@@ -41,7 +41,8 @@ criterios:
     equivalentes:
       cumple: [ERC etapa 3, ERC etapa 3a, ERC etapa 3b]
       no_cumple: [ERC etapa 1, ERC etapa 2, ERC etapa 4, ERC etapa 5]
-    aclaraciones: [Si hay varias mediciones con fecha, vale la más reciente.]
+    aclaraciones:
+      - "Si hay varias mediciones con fecha, vale la más reciente."
     ejemplos:
       - {frase: "VFG 42 mL/min", estado: cumple}
 
@@ -52,7 +53,8 @@ criterios:
     texto_original: "Diálisis o trasplante renal."
     verificacion: {clase: presencia, terminos: [diálisis, hemodiálisis, peritoneodiálisis, trasplante renal, trasplante de riñón]}
     pregunta: ¿El paciente está en diálisis o recibió un trasplante de riñón?
-    aclaraciones: [No cuenta si solo se conversa, se evalúa o se prepara para el futuro.]
+    aclaraciones:
+      - "No cuenta si solo se conversa, se evalúa o se prepara para el futuro."
     ejemplos:
       - {frase: "no está en diálisis", estado: no_cumple}
       - {frase: "sin trasplante renal", estado: no_cumple}
@@ -66,7 +68,9 @@ criterios:
     verificacion: {clase: presencia, terminos: [embarazo, embarazada, gestación]}
     equivalentes: {no_cumple: [histerectomía, menopausia]}
     pregunta: ¿La paciente está embarazada actualmente?
-    aclaraciones: [No cuentan los embarazos anteriores ni un atraso menstrual sin test., Una histerectomía o la menopausia descartan el embarazo.]
+    aclaraciones:
+      - "No cuentan los embarazos anteriores ni un atraso menstrual sin test."
+      - "Una histerectomía o la menopausia descartan el embarazo."
 
   - id: aine
     tipo: exclusion
@@ -75,7 +79,9 @@ criterios:
     texto_original: "Uso crónico de antiinflamatorios no esteroidales (AINE)."
     verificacion: {clase: presencia, terminos: [AINE, antiinflamatorio no esteroidal, antiinflamatorios no esteroidales, ibuprofeno, naproxeno, diclofenaco, ketoprofeno, ketorolaco, meloxicam, celecoxib, nimesulida], lista_de_medicamentos: true}
     pregunta: ¿El paciente usa AINE de forma habitual (diaria o casi diaria)?
-    aclaraciones: [No cuentan el uso ocasional por unos días ni los AINE ya suspendidos., Si la nota trae la lista de medicamentos actuales y no hay ningún AINE en ella, no los usa.]
+    aclaraciones:
+      - "No cuentan el uso ocasional por unos días ni los AINE ya suspendidos."
+      - "Si la nota trae la lista de medicamentos actuales y no hay ningún AINE en ella, no los usa."
     ejemplos:
       - {frase: "no usa AINE", estado: no_cumple}
 
@@ -86,4 +92,5 @@ criterios:
     texto_original: "Expectativa de vida menor a 1 año."
     verificacion: {clase: abierto, terminos: [expectativa de vida, pronóstico vital, enfermedad terminal, cuidados paliativos]}
     pregunta: ¿Según lo escrito por el médico, la expectativa de vida del paciente es menor a 1 año?
-    aclaraciones: [La estima el médico tratante y debe estar escrita en la nota, por ejemplo una enfermedad terminal o cuidados paliativos.]
+    aclaraciones:
+      - "La estima el médico tratante y debe estar escrita en la nota, por ejemplo una enfermedad terminal o cuidados paliativos."
