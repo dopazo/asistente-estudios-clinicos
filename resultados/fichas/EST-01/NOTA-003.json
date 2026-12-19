@@ -1,0 +1,97 @@
+{
+  "ficha": {
+    "estudio_id": "EST-01",
+    "estudio_hash": "7817b106eda21d23dce2429992aa18f9ea1279a189f0198097ab09496c530dde",
+    "nota_id": "NOTA-003",
+    "paciente_id": "PAC-303",
+    "tipo_identificador": {
+      "codigo": "7",
+      "valor": "Número de Historia Clínica",
+      "lista": "tipo_identificador_v1.0.0"
+    },
+    "sexo_biologico": {
+      "codigo": "1",
+      "valor": "Hombre",
+      "lista": "sexo_biologico_v1.0.0"
+    },
+    "medico_id": "MED-04",
+    "resultado": "candidato",
+    "cie10": "E11",
+    "criterios": [
+      {
+        "criterio": "edad",
+        "estado": "cumple",
+        "cita": "Paciente hombre de 50 años.",
+        "duda": false,
+        "origen": "regla_firme",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": "50"
+      },
+      {
+        "criterio": "diagnostico",
+        "estado": "cumple",
+        "cita": "Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019, hipertensión arterial.",
+        "duda": false,
+        "origen": "regla_firme",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": "abril de 2019"
+      },
+      {
+        "criterio": "hba1c",
+        "estado": "cumple",
+        "cita": "Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.",
+        "duda": false,
+        "origen": "regla_firme",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": "9,1"
+      },
+      {
+        "criterio": "embarazo",
+        "estado": "no_aplica",
+        "cita": null,
+        "duda": false,
+        "origen": "no_aplica",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": null
+      },
+      {
+        "criterio": "renal",
+        "estado": "no_cumple",
+        "cita": "Función renal: creatinina 1,1 mg/dL, VFG estimada 93 mL/min.",
+        "duda": false,
+        "origen": "regla_firme",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": "93"
+      },
+      {
+        "criterio": "insulina",
+        "estado": "no_cumple",
+        "cita": "Sin insulina.",
+        "duda": false,
+        "origen": "regla_firme",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": null
+      },
+      {
+        "criterio": "otro_estudio",
+        "estado": "no_cumple",
+        "cita": "No participa en otros estudios clínicos.",
+        "duda": false,
+        "origen": "regla_firme",
+        "probabilidad": null,
+        "probabilidad_de": null,
+        "valor": null
+      }
+    ],
+    "datos_faltantes": [],
+    "lector": "reglas",
+    "modelo": null
+  },
+  "aviso": "PAC-303 podría ser candidato para EST-01 (E11). Cumple: edad, diagnóstico de DM2, HbA1c. Sin exclusión por: embarazo, función renal, insulina, otro estudio. Vea las citas en la ficha. Usted decide si conversa con el paciente."
+}

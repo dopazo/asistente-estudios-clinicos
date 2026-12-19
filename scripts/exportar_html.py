@@ -4,8 +4,9 @@ Por nota y por sistema (S1 palabras clave, S2 reglas, asistente) guarda el resul
 dos momentos:
 - `unica`: lo que dio la corrida única con el sistema congelado (prueba de EST-01: commit `5f8296f`, cuando el
   asistente aún era la fusión; EST-02: commit `c965c4b`). Sale de los `respuestas.jsonl` guardados.
-- `hoy`: el código actual. En EST-01 se recalcula con las respuestas guardadas de Jev; en EST-02 es la corrida
-  con las aclaraciones (`EST-02-prueba-20261219-161124`). En las notas de prueba es post hoc.
+- `hoy`: el código y los archivos de estudio actuales. El asistente sale de la corrida que volvió a consultar a Jev
+  con las aclaraciones enteras (`aclaraciones-20261219-200902`, las 80 notas); S1 y S2 no usan a Jev y se
+  recalculan (en EST-02 salen de `EST-02-prueba-20261219-161124`). En las notas de prueba es post hoc.
 Oficiales y ajuste no tienen corrida única: se usan al desarrollar, así que solo tienen `hoy`.
 
 También exporta, para la sección «El archivo del estudio», cada criterio escrito a mano y en los borradores de
@@ -21,14 +22,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from medir_con_respuestas_guardadas import CONJUNTOS, Guardadas  # noqa: E402
+from medir_con_respuestas_guardadas import CONJUNTOS  # noqa: E402
 
 from tamizaje import RAIZ  # noqa: E402
 from tamizaje.datos import leer_etiquetas, leer_notas  # noqa: E402
 from tamizaje.estudio import leer_datos  # noqa: E402
 from tamizaje.lector_reglas import normalizar  # noqa: E402
 from tamizaje.estudio import cargar_estudio, ruta_estudio  # noqa: E402
-from tamizaje.lector_decision import LectorDecision  # noqa: E402
 from tamizaje.nucleo import evaluar_nota  # noqa: E402
 from tamizaje.palabras_clave import evaluar_palabras_clave  # noqa: E402
 
@@ -37,6 +37,7 @@ CORRIDAS = RAIZ / "experimentos" / "exp-02" / "corridas"
 UNICA_EST01 = CORRIDAS / "prueba-20261219-005231" / "respuestas.jsonl"
 UNICA_EST02 = CORRIDAS / "EST-02-prueba-20261219-152755" / "respuestas.jsonl"
 HOY_EST02 = CORRIDAS / "EST-02-prueba-20261219-161124" / "respuestas.jsonl"
+HOY_JEV = CORRIDAS / "aclaraciones-20261219-200902" / "respuestas.jsonl"
 
 
 def _par(pred: dict, real: dict) -> list:
@@ -48,25 +49,27 @@ def _jsonl(ruta: Path) -> dict:
     return {json.loads(x)["nota_id"]: json.loads(x) for x in ruta.open(encoding="utf-8")}
 
 
+def _jev_hoy() -> dict:
+    """(conjunto, nota_id) → predicción del asistente en la corrida con las aclaraciones enteras."""
+    filas = [json.loads(x) for x in HOY_JEV.open(encoding="utf-8")]
+    return {(f["conjunto"], f["nota_id"]): f["pred"] for f in filas}
+
+
 def est01() -> list[dict]:
     estudio, h = cargar_estudio(ruta_estudio("EST-01"))
-    unica = _jsonl(UNICA_EST01)
+    unica, jev = _jsonl(UNICA_EST01), _jev_hoy()
     filas = []
-    for conjunto, (rn, re_, rr) in CONJUNTOS.items():
+    for conjunto, (rn, re_, _) in CONJUNTOS.items():
         etiquetas = leer_etiquetas(re_) if re_ else leer_etiquetas()
         notas = [n for n in (leer_notas(rn) if rn else leer_notas()) if n.nota_id in etiquetas]
-        backend = Guardadas(rr, conjunto)
-        lector = LectorDecision(backend, "v3")
         for n in notas:
-            backend.actual = n.nota_id
             real = etiquetas[n.nota_id]
             s1, r1 = evaluar_palabras_clave(estudio, n)
             s2 = evaluar_nota(estudio, h, n)
-            asis = evaluar_nota(estudio, h, n, lector_modelo=lector, usar_reglas=False)
             hoy = {
                 "S1": _par(s1 | {"resultado": r1}, real),
                 "S2": _par({c.criterio: c.estado for c in s2.criterios} | {"resultado": s2.resultado}, real),
-                "A": _par({c.criterio: c.estado for c in asis.criterios} | {"resultado": asis.resultado}, real),
+                "A": _par(jev[(f"EST-01 {conjunto}", n.nota_id)], real),
             }
             fila = {"id": n.nota_id, "est": "EST-01", "conj": conjunto, "real": real["resultado"], "cat": real.get("categoria", ""), "hoy": hoy}
             if conjunto == "prueba":
@@ -77,7 +80,7 @@ def est01() -> list[dict]:
 
 
 def est02() -> list[dict]:
-    unica, hoy = _jsonl(UNICA_EST02), _jsonl(HOY_EST02)
+    unica, hoy, jev = _jsonl(UNICA_EST02), _jsonl(HOY_EST02), _jev_hoy()
     filas = []
     for nid, u in unica.items():
         real = u["real"]
@@ -85,7 +88,7 @@ def est02() -> list[dict]:
         filas.append({
             "id": nid, "est": "EST-02", "conj": "prueba", "real": real["resultado"], "cat": real.get("categoria", ""),
             "unica": {"S1": par(u, "S1_palabras_clave"), "S2": par(u, "S2_reglas"), "A": par(u, "asistente")},
-            "hoy": {"S1": par(hoy[nid], "S1_palabras_clave"), "S2": par(hoy[nid], "S2_reglas"), "A": par(hoy[nid], "asistente")},
+            "hoy": {"S1": par(hoy[nid], "S1_palabras_clave"), "S2": par(hoy[nid], "S2_reglas"), "A": _par(jev[("EST-02 prueba", nid)], real)},
         })
     return filas
 
@@ -161,7 +164,7 @@ def main():
         raise SystemExit("faltan los marcadores DATOS_MEDICION en el HTML")
     HTML.write_text(patron.sub(lambda _: bloque, html), encoding="utf-8")
     # Comprobación: mismas cifras que los resultados publicados.
-    for est, conj, modo, esperado in (("EST-01", "prueba", "unica", 23), ("EST-01", "prueba", "hoy", 24), ("EST-02", "prueba", "unica", 6), ("EST-02", "prueba", "hoy", 8), ("EST-01", "oficial", "hoy", 30), ("EST-01", "ajuste", "hoy", 10)):
+    for est, conj, modo, esperado in (("EST-01", "prueba", "unica", 23), ("EST-01", "prueba", "hoy", 24), ("EST-02", "prueba", "unica", 6), ("EST-02", "prueba", "hoy", 9), ("EST-01", "oficial", "hoy", 30), ("EST-01", "ajuste", "hoy", 10)):
         ok = sum(f[modo]["A"][0] == f["real"] for f in datos["notas"] if f["est"] == est and f["conj"] == conj)
         assert ok == esperado, (est, conj, modo, ok)
     print(f"{len(datos['notas'])} notas escritas en {HTML.relative_to(RAIZ)}")

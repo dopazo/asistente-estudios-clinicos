@@ -108,6 +108,37 @@ El motor corrió sin cambios de código y supera con amplitud a las reglas, pero
 - **Aclaraciones agregadas después (post hoc).** El archivo pasó a decir que una lista sin AINE quiere decir que no los usa, y que una histerectomía descarta el embarazo. Con esas aclaraciones, Jev responde «no» con 1,00 donde antes dudaba. Volviendo a consultarlo en las mismas notas, junto con la corrección de las fechas, el resultado sube a **8/10 sin errores peligrosos** ([corrida](experimentos/exp-02/corridas/EST-02-prueba-20261219-161124)). Después se corrigió cómo se leen las aclaraciones del YAML (se cortaban en cada coma) y se consultó a Jev de nuevo en las 80 notas: EST-01 no cambia (30/30, 10/12, 24/28) y EST-02 llega a **9/10**, porque E2P-04 pasa de 0,78 a 0,82, justo sobre el umbral ([detalle](experimentos/exp-02/resultado-EST-02.md#aclaraciones-leídas-enteras-post-hoc)).
 - **Una nota quedó sin modelo.** El enmascarador tomó «AINE» por un nombre de persona. La última barrera bloqueó el envío y la nota se evaluó con reglas, con el resultado correcto.
 
+## Errores por criterio y curva de umbrales (asistente actual, post hoc)
+
+Ambas tablas salen de las 50 notas difíciles: ajuste y prueba de EST-01, y prueba de EST-02. Se calcularon con las respuestas de Jev de la última corrida, sin volver a consultarlo ([`scripts/curva_umbral.py`](scripts/curva_umbral.py)). Las 30 oficiales no se incluyen porque salen de una plantilla y dan 30/30 con cualquier umbral. Ninguna de estas notas es ya ciega, así que las tablas muestran el costo de cada umbral, pero no sirven para elegirlo.
+
+**Errores por criterio**, con los umbrales actuales:
+
+| Criterio | Esperado → obtenido | Veces | Causa |
+|---|---|---|---|
+| EST-01 embarazo | no_aplica o cumple → sin_info | 3 | La edad escrita como «41a» o año de nacimiento no se lee, y el criterio depende de ella (error 3) |
+| EST-01 hba1c | cumple → no_cumple | 1 | La fecha leída como valor (PRU-15, error 2) |
+| EST-01 insulina, otro_estudio, renal | → sin_info | 3 | Revisiones evitables. En AJU-02 y AJU-08 Jev responde «sin dato» (0,87 y 0,57). En PRU-21 acierta con 0,82, pero una respuesta que deja fuera a la persona necesita 0,90 |
+| EST-02 edad, diagnóstico, expectativa de vida, diálisis | varios | 4 | E2P-07: el enmascarador tapó «AINE» y la nota se evaluó con reglas |
+| EST-02 vfg | no_cumple → sin_info | 1 | Varias VFG con fecha en la nota (E2P-06) |
+| EST-02 embarazo | no_aplica → sin_info | 1 | La edad abreviada, igual que en EST-01 |
+
+Ningún error deja fuera a un candidato. Casi todos mandan a revisión a alguien que no lo necesitaba. El único que cambia el resultado hacia un lado peligroso es PRU-15, y queda en «no candidato» en vez de «revisar».
+
+**Curva de umbrales.** Un umbral más alto deja pasar solo las respuestas de Jev más seguras. El resto queda «sin información» y la nota va a revisión. Por eso, al subirlo, bajan los errores peligrosos y suben las revisiones:
+
+| Umbral (general / descarta) | Resultados correctos | Candidatos perdidos | «Revisar» → candidato | Revisiones evitables |
+|---|---|---|---|---|
+| 0,00 / 0,00 (Jev sin umbral) | 42/50 | 0 | 1 | 5 |
+| 0,50 / 0,50 | 42/50 | 0 | 1 | 5 |
+| 0,60 / 0,60 | 43/50 | 0 | 0 | 5 |
+| 0,70 / 0,70 | 42/50 | 0 | 0 | 6 |
+| **0,80 / 0,90 (actual)** | **43/50** | **0** | **0** | **6** |
+| 0,90 / 0,90 | 42/50 | 0 | 0 | 7 |
+| 0,95 / 0,95 | 39/50 | 0 | 0 | 10 |
+
+Bajo 0,60 aparece un «revisar» convertido en candidato: AJU-10, donde Jev da la HbA1c por cumplida con 0,55. Sobre 0,90 las revisiones evitables suben rápido. Entre 0,60 y 0,90 la diferencia es de una nota, menos de lo que estas 50 notas permiten distinguir. Los umbrales actuales se fijaron antes de la prueba y se mantienen. Que 0,60 dé lo mismo aquí no basta para bajarlos: el margen frente al error peligroso sería de solo 0,05.
+
 ## Del texto al archivo: exp-03
 
 Un modelo generativo propone el archivo del estudio desde el texto de criterios (`tamizaje estudio estructurar`). El borrador queda en `estudios/borradores/`, con pendientes, y solo una persona lo aprueba ([resultado](experimentos/exp-03/resultado.md)).

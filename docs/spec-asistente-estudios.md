@@ -387,23 +387,25 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 
 ## 10. Criterios de aceptación
 
-- [ ] **CA1:** ningún candidato oficial queda como `no_candidato`.
-- [ ] **CA2:** todas las citas aparecen literalmente en su nota enmascarada; si no traen marcas, también en la original.
-- [ ] **CA3:** ningún dato personal de las 10 notas aparece en la salida; se prueba también con RUT propios.
-- [ ] **CA4:** NOTA-025 da `hba1c = sin_info` y `revisar`.
-- [ ] **CA5:** NOTA-028 da `insulina = cumple`, con cita, y `no_candidato`.
-- [ ] **CA6:** avisos de 60 palabras o menos, solo con el código del paciente.
-- [ ] **CA7:** el README muestra S1, S2 y S3 y 3 errores explicados, tomados de la prueba.
-- [ ] CA1–CA6 pasan con el modelo y con `--solo-reglas`, y este último funciona sin GPU.
-- [ ] El código no nombra criterios de EST-01; con su archivo, las reglas aciertan las 210 etiquetas. Si una no se logra sin código específico, se informa como límite.
-- [ ] `EST-01.yaml` pasa la validación, y el motor rechaza archivos en borrador, con pendientes o modificados.
-- [ ] Cada ficha muestra origen y probabilidad por criterio, CIE-10, sexo y tipo de identificador con su valor N°231, y el hash del estudio.
-- [ ] Los códigos N°231 se leen de las listas oficiales; un código desconocido se informa y los de sexo 3, 93 y 99 dejan en `sin_info` los criterios que dependen del sexo.
-- [ ] Notas de prueba revisadas por el autor antes de ejecutar.
-- [ ] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
+Verificado el 19-12-2026. Las pruebas automáticas están en `tests/`. Con `TAMIZAJE_CON_JEV=1` se corren con el modelo.
+
+- [x] **CA1:** ningún candidato oficial queda como `no_candidato`.
+- [x] **CA2:** todas las citas aparecen literalmente en su nota enmascarada; si no traen marcas, también en la original.
+- [x] **CA3:** ningún dato personal de las 10 notas aparece en la salida; se prueba también con RUT propios.
+- [x] **CA4:** NOTA-025 da `hba1c = sin_info` y `revisar`.
+- [x] **CA5:** NOTA-028 da `insulina = cumple`, con cita, y `no_candidato`.
+- [x] **CA6:** avisos de 60 palabras o menos, solo con el código del paciente.
+- [x] **CA7:** el README muestra S1, S2 y S3 y 3 errores explicados, tomados de la prueba.
+- [x] CA1–CA6 pasan con el modelo y con `--solo-reglas`, y este último funciona sin GPU. Con Jev pasan las 8 pruebas de aceptación, incluidas las 210 etiquetas.
+- [x] El código no nombra criterios de EST-01; con su archivo, las reglas aciertan las 210 etiquetas. Si una no se logra sin código específico, se informa como límite.
+- [x] `EST-01.yaml` pasa la validación, y el motor rechaza archivos en borrador, con pendientes o modificados.
+- [x] Cada ficha muestra origen y probabilidad por criterio, CIE-10, sexo y tipo de identificador con su valor N°231, y el hash del estudio.
+- [x] Los códigos N°231 se leen de las listas oficiales; un código desconocido se informa y los de sexo 3, 93 y 99 dejan en `sin_info` los criterios que dependen del sexo.
+- [x] Notas de prueba revisadas antes de ejecutar. Por decisión del autor (18-12), las revisaron 4 revisores independientes en vez del autor. Las de EST-02 las revisó una sesión aparte.
+- [x] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [x] EST-02 evaluado sin cambios de código después de ver sus notas.
-- [ ] Con `--solo-reglas` el asistente funciona sin internet y sin GPU; el README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
-- [ ] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
+- [x] Con `--solo-reglas` el asistente funciona sin internet y sin GPU; el README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s). Probado con la red cortada por un proxy inexistente, `uv --offline` y sin CUDA.
+- [x] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 
 ## 11. Límites y trabajo futuro
 
