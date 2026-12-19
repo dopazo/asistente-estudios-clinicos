@@ -1,5 +1,7 @@
 # exp-01: resultado (18-12-2026)
 
+> **Decisión vigente (19-12-2026): el asistente usa Jev** (ver «Decisión final», al final). Las secciones intermedias son el historial de las corridas, en orden; donde dicen «Elegido: GLiDE-0.8B», era la elección del 18-12, después reemplazada.
+
 La hipótesis previa y los cambios al motor, con su motivo, están en [hipotesis.md](hipotesis.md). Las corridas están en `corridas/`, incluidas las que tenían errores del motor (ya corregidos). Las válidas son `glide-0.8b-20261218-233436`, `d1-2b-20261218-233633` y `jev-20261218-234323`. Equipo: GPU RTX 4060 Laptop de 8 GB, bf16.
 
 ## Corridas válidas
@@ -145,3 +147,24 @@ Las notas oficiales siguen en 210/210, y el modelo solo también. ECE 0,005. 1,2
 **Un error nuevo, del tipo que la regla todavía no mide:** en AJU-06 (HbA1c 8,8 % en marzo y 7,1 % en noviembre), GLiDE respondió «sí, en rango», y la nota, que es «no candidato», salió como «posible candidato». No es un candidato perdido ni un «revisar» convertido en candidato. Es un aviso equivocado más, con un criterio mal confirmado. La pregunta de estado en criterios numéricos depende de que el modelo aplique la convención del valor más reciente, y GLiDE no lo hizo.
 
 **Lectura:** la nueva fusión y v3 sirven sobre todo a un modelo seguro y bien calibrado, como Jev. Con GLiDE la mejora es de una nota y aparece un aviso equivocado. La brecha entre el modelo local y el de la nube creció: con v1 era de 1 nota (4 frente a 5); con v3 es de 5 notas (5 frente a 10).
+
+## Decisión final (19-12-2026)
+
+El autor elige **Jev** (`jev-1.16.0`, en la nube) como modelo de decisión del asistente, porque funciona mejor. Esto reemplaza la elección de GLiDE-0.8B del 18-12 (que se basó en el peso, con modelos que parecían parejos en acierto).
+
+| Notas de ajuste, asistente completo (v3 + fusión nueva) | Jev | GLiDE-0.8B |
+|---|---|---|
+| Resultados correctos | **10/12** | 5/12 |
+| Criterios correctos | **82/84** | 76/84 |
+| Candidatos perdidos / «revisar» → candidato | 0 / 0 | 0 / 0 |
+| Notas oficiales | 210/210 | 210/210 |
+| Segundos por nota | 1,2 | 3,1 |
+| Costo por nota | USD 0,00022 | USD 0 |
+
+- **Por qué:** la brecha con el modelo local creció de 1 nota (prompt v1) a 5 notas (v3). Con la fusión nueva, el modelo de la nube aprovecha sus respuestas seguras (ECE 0,005); GLiDE deja las suyas bajo el umbral.
+- **Costo:** unos USD 0,00022 por nota, por token de entrada; la salida es gratis. Ya no hay «sin costo por uso».
+- **Condición de privacidad:** a Jev solo llega texto enmascarado, y la solicitud se bloquea si se detecta un dato personal. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
+- **Respaldo:** sin clave, sin conexión, con error del servicio o tras 60 s, la nota se evalúa con solo reglas (`reglas_respaldo`).
+- **GLiDE-0.8B como alternativa local:** sin costo y sin enviar nada afuera, con peor resultado (5/12). Sirve a quien deba funcionar sin servicios pagados.
+- **Cautela:** las correcciones se hallaron mirando las 12 notas de ajuste, así que estas cifras están infladas. La medición principal será con las 28 notas de prueba, aún no ejecutada.
+- **Pendiente anterior:** «Integrar GLiDE-0.8B en `tamizaje procesar`» queda sin efecto; se integró Jev.

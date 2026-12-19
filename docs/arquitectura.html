@@ -473,7 +473,7 @@ const FASES=[['0','Repositorio','min','git init con identidad neutra y repositor
  ['1','Mínimo con reglas','min','Archivo EST-01 a mano y motor con reglas. CA1–CA6 pasan sin modelo.'],
  ['2','Notas difíciles','min','12 de ajuste; 28 de prueba en sesión aparte.'],
  ['3','Enmascarador','min','Listo: DeTars-PII filtró cero nombres en 72 notas.'],
- ['4','Modelo local','min','exp-01: GLiDE-0.8B elegido (el más liviano que cumple); Jev como comparación. MedGemma 2 probado: toma lo no mencionado como «no». Falta integrar GLiDE en procesar.'],
+ ['4','Modelo de decisión','min','exp-01: Jev (nube, solo texto enmascarado) elegido porque funciona mejor; integrado en procesar, con respaldo a solo reglas. GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 descartado: toma lo no mencionado como «no».'],
  ['5','Evaluación final','min','Congelar, exp-02, errores y README.'],
  ['6','Otros estudios','gen','EST-02, API local y borrador desde el texto (exp-03).']];
 FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});

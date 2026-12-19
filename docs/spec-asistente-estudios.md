@@ -7,14 +7,14 @@
 Un asistente que lee una nota clínica, revisa los criterios de **un estudio definido en un archivo** y clasifica a la persona como «posible candidato», «no candidato» o «revisar». Cada criterio lleva la cita literal que lo respalda y, si decidió el modelo, su probabilidad. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico.
 
 - **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, comprueba que sirve para otros.
-- **Local:** el asistente corre en el equipo, sin enviar notas afuera, sin claves y sin costo por uso. Jev, de Typesafe, se prueba solo como comparación en exp-01, con texto enmascarado.
+- **Notas en el equipo; al modelo solo texto enmascarado:** las notas originales no salen del equipo. El modelo de decisión es Jev, de Typesafe, en la nube: recibe únicamente texto enmascarado y tiene un costo por nota muy bajo. Con `--solo-reglas` no se envía nada afuera y funciona sin internet. Los modelos locales (GLiDE-0.8B, d1-2B) quedan como alternativas probadas, sin costo y con peor resultado.
 - **La persona decide:** el equipo científico aprueba el archivo del estudio y el médico decide sobre cada paciente.
 
 | Parte | Hace | No hace |
 |---|---|---|
-| Enmascarador | Oculta datos personales antes de todo | Enviar texto afuera |
+| Enmascarador | Oculta datos personales antes de todo, en el equipo | Enviar texto sin enmascarar |
 | Reglas | Encuentran términos, negaciones y números conocidos | Interpretar lenguaje ambiguo |
-| Modelo de decisión | Elige la oración de evidencia e interpreta el lenguaje | Escribir texto o comparar números |
+| Modelo de decisión (Jev, en la nube) | Elige la oración de evidencia e interpreta el lenguaje | Escribir texto o comparar números |
 | Código | Compara números y fechas, copia citas, aplica R4 | Adivinar |
 | Persona | Aprueba el estudio y decide | |
 
@@ -182,9 +182,9 @@ criterios:
 5. **Resultado** (R4): si algún criterio descarta (inclusión `no_cumple` o exclusión `cumple`) → no candidato; si no, y falta alguno → revisar; si no → posible candidato. El descarte gana aunque falten datos.
 6. **Salidas:** la ficha con la cita literal de cada criterio (se copia desde la oración enmascarada y se comprueba `cita in nota_enmascarada`: si la oración de evidencia trae un dato personal, la cita lo muestra como `[RUT]`, `[NOMBRE]`, etc.); el aviso, con plantilla y solo si el resultado es candidato o revisar sin descarte; `datos_faltantes.csv` para el equipo científico; y el registro de eventos del médico (`generado`, `visto`, `acepta_evaluar`, `descarta`, con motivo de una lista cerrada).
 
-**Modos:** asistente (reglas y modelo), `--solo-reglas` (sin GPU ni modelos) y respaldo automático a solo reglas si el modelo no carga o tarda más de 60 s.
+**Modos:** asistente (reglas y Jev), `--solo-reglas` (sin modelo: no envía nada afuera, funciona sin internet y sin GPU) y respaldo automático a solo reglas si no hay clave, no hay conexión, el servicio da error o tarda más de 60 s; en ese caso la ficha dice `reglas_respaldo`.
 
-## 5. Modelos locales
+## 5. Modelos de decisión
 
 **Modelo de decisión.** Candidatos tomados del tablero [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) (12-12-2026), que sirve para elegirlos pero no mide español ni notas clínicas. El orden de la tabla se armó por intuición y no decide nada:
 
@@ -195,17 +195,25 @@ criterios:
 | 3 | [Jev-Style 2B v4.2](https://huggingface.co/chaoliangUNSW/Jev-Style-2B-Decision-v4.2) | ~4,4 GB | 35,1 | 0,123 | Apache 2.0 |
 | 4 | [Laya](https://github.com/NandhaKishorM/laya), motor nuevo | — | sin medir | sin medir | Apache 2.0 |
 | 5 | [Jev-Style 0.8B v3](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3) | 1,5 GB | 12,5 | 0,084 | Apache 2.0 |
-| Comparación | [Jev 1.16](https://docs.typesafe.ai/models), vía la API de Typesafe | En la nube | — | — | Servicio pagado por uso |
+| **Elegido** | [Jev 1.16](https://docs.typesafe.ai/models), vía la API de Typesafe | En la nube | — | — | Servicio pagado por uso |
 
-Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierde candidatos en ajuste, no convierte ningún «revisar» en «posible candidato» (en las notas oficiales ni en las de ajuste: un dato que falta no se da por resuelto, R5) y, solo, acierta el 80 % de los criterios de ajuste. Entre los que cumplen se elige **el más liviano**: con 12 notas de ajuste, las diferencias de acierto entre ellos serían en parte azar, mientras que el peso sí cambia dónde puede correr el asistente. Si ninguno cumple, se entrega solo con reglas.
+Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierde candidatos en ajuste, no convierte ningún «revisar» en «posible candidato» (en las notas oficiales ni en las de ajuste: un dato que falta no se da por resuelto, R5) y, solo, acierta el 80 % de los criterios de ajuste. Entre los que cumplen, la elección la decide el resultado del asistente completo en ajuste (la regla original, «el más liviano», se reemplazó el 19-12: con v3 la brecha entre modelos pasó de 1 a 5 notas). Si ninguno cumple, se entrega solo con reglas.
 
-**Resultado de exp-01 (18-12):** cumplieron GLiDE-0.8B y d1-2B. **Elegido: GLiDE-0.8B**, por ser más liviano (1,5 GB frente a 3,9 GB) ([resultado](../experimentos/exp-01/resultado.md)). Jev-Style 2B, Laya y Jev-Style 0.8B no se probaron.
+**Decisión final (19-12): el modelo del asistente es Jev.** Funciona mejor. La regla de elección es el resultado del asistente completo en las notas de ajuste, sin perder candidatos y sin convertir ningún «revisar» en candidato. Con el prompt v3 y la fusión nueva (el modelo gana un desacuerdo con una regla dudosa si supera el umbral), Jev acierta 10 de 12 resultados y 82 de 84 criterios; GLiDE-0.8B, 5 de 12 y 76 de 84. Los dos tienen 0 candidatos perdidos, 0 «revisar» convertidos en candidato y 210/210 en las notas oficiales. Los modelos locales quedan como alternativas probadas (cifras en el [resultado](../experimentos/exp-01/resultado.md)). Las cifras están infladas, porque las correcciones se hallaron mirando esas 12 notas; la medición principal será con las 28 notas de prueba, aún no ejecutada.
 
-**Plan B: [MedGemma 2 4B](https://ollama.com/library/medgemma2)**, como otro enfoque, aunque GLiDE ya cumple. Es un modelo generativo médico (Gemma 4, 3-12-2026, 6,6 GB en Q4 vía Ollama) cuyo vocabulario clínico podría resolver abreviaturas y sinónimos donde fallan las reglas. No es un modelo de decisión, así que sus probabilidades se arman con otro método. El adaptador (`MedGemmaOllama`, en `modelo_local.py`) no usa salida estructurada: etiqueta las opciones con letras (un token cada una, porque `O01`…`O12` comparten el primer token), pide un solo token con temperatura 0 y renormaliza los `top_logprobs` de ese primer token entre las letras válidas. Guarda además la «masa válida», la probabilidad total que cayó en letras válidas: si es baja, el modelo no siguió el formato. Con la regla de la sección, solo reemplazaría a GLiDE si cumple y pesa menos, y 6,6 GB pesa más; por eso sirve sobre todo para saber si un generativo médico aporta algo distinto. Gemma 4 razona antes de responder, así que se pide sin razonamiento (`think: false`); si no, el primer token no es una letra. **Resultado** (exp-01): solo, acierta el 92,9 % de los criterios de ajuste, con ECE 0,028 y 7,6 s por nota, y cumple la regla formal. Pero cuando un dato no se menciona elige «la nota dice que no» en vez de «no lo dice», y convierte notas que deberían ir a revisión en posibles candidatos: 3 de las 30 oficiales y 3 de las 4 de ajuste que deberían quedar en revisión (R5). Falta leer sus términos de uso (Health AI Developer Foundations).
+**Resultado de exp-01:** cumplieron GLiDE-0.8B y d1-2B (el 18-12 se había elegido GLiDE por ser más liviano: 1,5 GB frente a 3,9 GB; ver la decisión final de arriba). Jev-Style 2B, Laya y Jev-Style 0.8B no se probaron ([resultado](../experimentos/exp-01/resultado.md)).
 
-**Jev** (`jev-1.16.0`, versión con soporte garantizado hasta el 16-12-2028) es el modelo de decisión de Typesafe, en la nube y con el mismo formato de preguntas (System One). Recibe las mismas preguntas, solo con texto enmascarado, y sus resultados van en la misma tabla. En el ajuste, solo, acierta el 94 % de los criterios (ECE 0,009) y supera a los dos modelos locales. Usó 150 692 tokens de entrada en las 42 notas (unos USD 0,00015 por nota) y 1,5 s por nota en promedio. No se elige como modelo del asistente: sirve para saber cuánto se pierde o se gana por usar un modelo local. Cobra por token de entrada (USD 0,042 por millón; la salida es gratis) y declara que no entrena con las solicitudes de sus clientes. Aun así, con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
+**Plan B: [MedGemma 2 4B](https://ollama.com/library/medgemma2)**, como otro enfoque, aunque GLiDE ya cumple. Es un modelo generativo médico (Gemma 4, 3-12-2026, 6,6 GB en Q4 vía Ollama) cuyo vocabulario clínico podría resolver abreviaturas y sinónimos donde fallan las reglas. No es un modelo de decisión, así que sus probabilidades se arman con otro método. El adaptador (`MedGemmaOllama`, en `modelo_local.py`) no usa salida estructurada: etiqueta las opciones con letras (un token cada una, porque `O01`…`O12` comparten el primer token), pide un solo token con temperatura 0 y renormaliza los `top_logprobs` de ese primer token entre las letras válidas. Guarda además la «masa válida», la probabilidad total que cayó en letras válidas: si es baja, el modelo no siguió el formato. Sirve sobre todo para saber si un generativo médico aporta algo distinto. Gemma 4 razona antes de responder, así que se pide sin razonamiento (`think: false`); si no, el primer token no es una letra. **Resultado** (exp-01): solo, acierta el 92,9 % de los criterios de ajuste, con ECE 0,028 y 7,6 s por nota, y cumple la regla formal. Pero cuando un dato no se menciona elige «la nota dice que no» en vez de «no lo dice», y convierte notas que deberían ir a revisión en posibles candidatos: 3 de las 30 oficiales y 3 de las 4 de ajuste que deberían quedar en revisión (R5). Por eso queda descartado. Falta leer sus términos de uso (Health AI Developer Foundations).
 
-**Opcional: [Gemini Decision 2](https://aistudio.google.com/docs/decisions-api)**, otra comparación en la nube con el mismo formato de preguntas, si se quiere una segunda referencia. Se usaría con las mismas condiciones que Jev: solo texto enmascarado y sin elegirlo como modelo del asistente.
+**Jev** (`jev-1.16.0`, versión con soporte garantizado hasta el 16-12-2028) es el modelo de decisión de Typesafe, en la nube y con el mismo formato de preguntas (System One). **Es el modelo del asistente.** Con el prompt v3 (`lector_decision.py`) acierta 10 de 12 notas de ajuste, con ECE 0,005 y 1,2 s por nota. Cuesta unos USD 0,00022 por nota: cobra por token de entrada (USD 0,042 por millón) y la salida es gratis.
+
+**Privacidad.** A Jev solo llega texto enmascarado (DeTars-PII, heurística y regex), y `modelo_nube.revisar_solicitud` bloquea la solicitud si detecta un dato personal. Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise). La clave va en `.env` (`TYPESAFE_API_KEY`) y se carga con `uv run --env-file .env`.
+
+**Respaldo.** Sin clave, sin conexión, con error del servicio o si tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
+
+**Costo y alternativa.** Hay un costo por nota, muy bajo, y una dependencia de un servicio externo y pagado. Quien necesite funcionar sin servicios pagados puede usar GLiDE-0.8B local, sin costo y con peor resultado (5 de 12).
+
+**Opcional: [Gemini Decision 2](https://aistudio.google.com/docs/decisions-api)**, otra comparación en la nube con el mismo formato de preguntas, si se quiere una segunda referencia. Se usaría con las mismas condiciones que Jev: solo texto enmascarado.
 
 **Enmascarador de nombres.** Se comparan [DeTars-PII](https://huggingface.co/DeTars/DeTars-PII-v1), [GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) y [BSC MEDDOCAN](https://huggingface.co/BSC-NLP4BIA/bsc-bio-ehr-es-meddocan): gana el que filtre cero nombres y, con empate, el que oculte menos texto de más. **Elegido: DeTars-PII** (fase 3), con la heurística de mayúsculas como segunda red.
 
@@ -283,13 +291,13 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 
 **Sistemas:** S1 palabras clave (la regla simple de R8: términos del archivo y una negación delante, sin leer números ni fechas; en una exclusión numérica, ver el término solo dice que se midió y se da por no cumplida salvo un `equivalente` de `cumple`), S2 reglas, S3 asistente (reglas y modelo) y el modelo solo.
 
-**Métricas, en orden:** candidatos perdidos (meta 0), «revisar» convertidos en candidato (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Jev, el costo por nota calculado con los tokens medidos.
+**Métricas, en orden:** candidatos perdidos (meta 0), «revisar» convertidos en candidato (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: para Jev, el costo por nota calculado con los tokens medidos; USD 0 con los modelos locales y con solo reglas.
 
 **Experimentos**, con la hipótesis en un commit antes de ejecutar:
 
 | Experimento | Pregunta |
 |---|---|
-| exp-01 Modelo local | ¿Qué modelo se usa? (regla de la sección 5). Jev entra en la tabla como referencia; MedGemma 2 4B se prueba como otro enfoque; Gemini Decision 2 es opcional |
+| exp-01 Modelo de decisión | ¿Qué modelo se usa? (regla de la sección 5). Resultado: Jev; los modelos locales quedan como alternativas; MedGemma 2 4B se probó como otro enfoque y se descartó; Gemini Decision 2 es opcional |
 | exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02 |
 | exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
 
@@ -304,8 +312,9 @@ Comandos que existen hoy:
 ```bash
 uv run tamizaje estudio validar EST-01
 uv run tamizaje estudio aprobar EST-01
-uv run tamizaje procesar --estudio EST-01 --nota NOTA-003 [--solo-reglas]
-uv run tamizaje procesar --estudio EST-01 --todas [--solo-reglas]
+uv run --env-file .env tamizaje procesar --estudio EST-01 --nota NOTA-003    # con Jev
+uv run --env-file .env tamizaje procesar --estudio EST-01 --todas
+uv run tamizaje procesar --estudio EST-01 --todas --solo-reglas             # sin modelo, sin internet
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
 uv run tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev [--dispositivo cuda|cpu]
@@ -321,7 +330,7 @@ uv run tamizaje estudio estructurar ...
 uv run tamizaje servir                      # API local
 ```
 
-Hoy `procesar` sin `--solo-reglas` avisa que aún no usa el modelo y trabaja con el respaldo de solo reglas; falta integrar GLiDE-0.8B.
+`procesar` sin `--solo-reglas` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); si no hay clave, no hay conexión o el servicio falla, avisa y sigue con solo reglas.
 
 **Dependencias de los modelos.** Las del proyecto son livianas; los modelos se instalan al correr, con `--with`, para no engordar el entorno:
 
@@ -343,13 +352,13 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 
 ## 9. Fases
 
-| Fase | Contenido | Lista cuando | Estado (18-12) |
+| Fase | Contenido | Lista cuando | Estado (19-12) |
 |---|---|---|---|
 | 0 | Identidad de git del proyecto, repositorio | Primer commit sin datos del autor | ✅ Lista. Falta crear el repositorio en GitHub, cuando el autor lo pida |
 | 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas | ✅ Lista. Los nombres se ocultan con una heurística hasta la fase 3 |
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
-| 4 | Modelos de decisión locales y Jev (exp-01); MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | 🟡 En curso. GLiDE-0.8B y d1-2B cumplen la regla; **GLiDE-0.8B elegido**, el más liviano ([resultado](../experimentos/exp-01/resultado.md)). Jev, como comparación, queda mejor que ambos. MedGemma 2 se probó: acierta casi como Jev, pero toma lo no mencionado como «no» y saca casos de revisión. Falta integrar GLiDE en `tamizaje procesar` |
+| 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
 | 5 | Congelar, exp-02, errores y README | CA7 | ⏳ Pendiente |
 | 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
 
@@ -371,12 +380,14 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 - [ ] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [ ] EST-02 evaluado sin cambios de código después de ver sus notas.
 - [ ] La API devuelve la misma ficha que el CLI y no registra el cuerpo de las solicitudes.
-- [ ] El asistente funciona sin internet una vez descargados los modelos; el README informa costo y segundos por nota, también para Jev.
+- [ ] Con `--solo-reglas` el asistente funciona sin internet y sin GPU; el README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
 - [ ] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 
 ## 11. Límites y trabajo futuro
 
 - Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital. EST-02 muestra que el motor funciona con otro estudio, no cuánto acierta en cualquiera.
 - La decisión final no es del asistente: solo ve lo escrito y puede equivocarse con confianza.
+- **Dependencia de un servicio externo y pagado:** el modelo de decisión es Jev, en la nube. Hay un costo por nota (muy bajo), y sin conexión o clave el asistente baja a solo reglas. La alternativa sin costo es GLiDE-0.8B local, con peor resultado (5 de 12 en ajuste).
+- **Cifras de ajuste infladas:** las correcciones de prompt y fusión se hallaron mirando las 12 notas de ajuste. La medición honesta es la de las 28 notas de prueba, aún no ejecutada.
 - **BERT propio:** un modelo afinado con pares de pregunta y oración, más liviano y capaz de correr en CPU, cuando haya notas variadas con etiquetas revisadas por personas.
 - **Experimentación continua** tipo *autoresearch*, cuando haya cientos de notas etiquetadas: con las actuales no se distingue una mejora del azar.
