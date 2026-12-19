@@ -44,6 +44,9 @@ class Lectura(BaseModel):
     duda: bool = False  # la lectura misma es dudosa (varios valores, comparador, señal de duda), no solo un sinónimo
     valor: str | None = None  # valor leído: "7,6", "agosto de 2026"
     nota: str | None = None  # por qué, en pocas palabras
+    # Se leyó el dato y no alcanza para decidir (una fecha parcial que cruza el límite). No es falta de dato:
+    # el modelo no lo puede resolver, porque ninguna lectura de la nota lo decide (EST-02, E2P-10).
+    indecidible: bool = False
 
 
 class CriterioEvaluado(BaseModel):

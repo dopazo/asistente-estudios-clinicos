@@ -97,7 +97,10 @@ EST-02 es un estudio ficticio de enfermedad renal crónica, escrito por el autor
 
 El motor corrió sin cambios de código y supera con amplitud a las reglas, pero **no cumple la regla fijada antes**: pedía al menos 7 de 10 y ningún error peligroso.
 
-- **El error peligroso es de diseño.** En E2P-10, «junio de 2026» puede ser antes o después del límite. El código lo marcó como indecidible, pero el modelo lo resolvió con 0,88 y la nota salió candidata. Una lectura indecidible del código no debería poder resolverla el modelo. Queda como corrección siguiente; medirla sobre estas notas sería post hoc.
+- **El error peligroso es de diseño.** En E2P-10, «junio de 2026» puede ser antes o después del límite. El código lo marcó como indecidible, pero el modelo lo resolvió con 0,88 y la nota salió candidata.
+  - **Corrección:** se cambió el motor después de la corrida. Ahora una lectura indecidible queda `sin_info` y el modelo no la resuelve.
+  - **Efecto, medido con las respuestas guardadas:** EST-02 pasa a 7/10 sin errores peligrosos, y los 70 resultados de EST-01 no cambian.
+  - **Es post hoc:** la corrección se hizo viendo la nota que fallaba.
 - **Dos candidatos van a revisión** (E2P-03 y E2P-04), cada uno con dos criterios bajo el umbral:
   - Una lista de medicamentos sin AINE. La convención de que cuenta como «no» quedó en la spec y no llegó a las `aclaraciones`, que es lo que lee el modelo.
   - Una histerectomía, que el modelo no tomó como «no embarazada».
@@ -194,7 +197,7 @@ Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). 
 - **Las notas de prueba ya no son ciegas:** el cambio a «decide Jev» se decidió después de verlas. Para medirlo sin sesgo harían falta notas nuevas.
 - **El modelo puede equivocarse con confianza:** con alta probabilidad, el umbral no lo frena.
 - **El lector de números confunde fechas con valores** («HbA1c del 18 de noviembre»). La edad escrita como «41a» o como año de nacimiento no llega al criterio de embarazo, y la nota va a revisión.
-- **El modelo puede resolver una fecha que el código marcó como indecidible** (EST-02, E2P-10): un «revisar» sale como candidato.
+- **Fechas parciales:** desde la corrección, una fecha que cruza el límite va siempre a revisión. No se midió con notas nuevas.
 - **El enmascarador puede tomar un término del estudio por un nombre** («AINE»): la nota pierde el modelo y queda con solo reglas.
 - **El borrador del archivo no reemplaza la revisión:** aun con el mejor modelo y prompt, falta lo que el texto no dice.
 - 28 notas de prueba dan un intervalo amplio: el acierto real podría estar entre el 64 % y el 92 %.
@@ -202,7 +205,7 @@ Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). 
 
 ## Qué falta medir
 
-- **La corrección de las lecturas indecidibles y de las aclaraciones de EST-02,** con notas nuevas: las 10 de EST-02 ya no son ciegas.
+- **La corrección de las lecturas indecidibles y las aclaraciones que faltan en EST-02,** con notas nuevas: las 10 de EST-02 ya no son ciegas.
 - **El prompt v2 de `estructurar` con un tercer estudio:** se escribió conociendo los errores en EST-01 y EST-02.
 - **El diseño «decide Jev» y las correcciones pendientes (fechas y edad)**, con notas nuevas escritas aparte. Las 28 de prueba ya no son ciegas.
 - **El rendimiento con notas reales:** las notas propias son inventadas.

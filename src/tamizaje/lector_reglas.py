@@ -119,7 +119,7 @@ def _antiguedad(c: Criterio, norm: str, m: re.Match, ref: date) -> Lectura:
         return Lectura(estado="cumple", valor=txt, firme=True)
     if ini > limite:
         return Lectura(estado="no_cumple", valor=txt, firme=True)
-    return Lectura(estado="sin_info", valor=txt, nota=f"la fecha cruza el {limite:%d-%m-%Y}")
+    return Lectura(estado="sin_info", valor=txt, nota=f"la fecha cruza el {limite:%d-%m-%Y}", indecidible=True)
 
 
 def _presencia(c: Criterio, norm: str, m: re.Match, ref: date) -> Lectura:
@@ -143,7 +143,7 @@ def _presencia(c: Criterio, norm: str, m: re.Match, ref: date) -> Lectura:
         return Lectura(estado="no_cumple", valor=txt, firme=True)
     if ini >= limite:
         return Lectura(estado="cumple", valor=txt, firme=True)
-    return Lectura(estado="sin_info", valor=txt, nota=f"la fecha cruza el {limite:%d-%m-%Y}")
+    return Lectura(estado="sin_info", valor=txt, nota=f"la fecha cruza el {limite:%d-%m-%Y}", indecidible=True)
 
 
 def _leer_oracion(c: Criterio, oracion: Oracion, ref: date) -> Lectura | None:

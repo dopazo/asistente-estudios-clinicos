@@ -225,6 +225,24 @@ def test_modelo_confirma_sinonimo_pero_no_lectura_dudosa(estudio_aprobado):
     assert lecturas["hba1c"].estado == "sin_info"  # dos valores en la oración: no se confirma
 
 
+def test_modelo_no_resuelve_fecha_que_cruza_el_limite(estudio_aprobado):
+    """Fecha parcial que cruza el límite: el código la marca indecidible y el modelo no la resuelve (E2P-10)."""
+    from tamizaje.lector_decision import interpretar
+    from tamizaje.oraciones import dividir
+
+    est, _ = estudio_aprobado
+    oraciones = dividir("Diabetes tipo 2 diagnosticada en diciembre de 2025. Participó en un estudio clínico que terminó en junio de 2026.")
+    respuestas = {f"{c.id}__oracion": {"other": 1.0} for c in est.criterios}
+    respuestas |= {f"{c.id}__estado": {"sin_dato": 1.0} for c in est.criterios}
+    respuestas["diagnostico__oracion"] = {"O01": 0.99, "other": 0.01}
+    respuestas["diagnostico__estado"] = {"si": 0.99, "no": 0.0, "sin_dato": 0.01}
+    respuestas["otro_estudio__oracion"] = {"O02": 0.99, "other": 0.01}
+    respuestas["otro_estudio__estado"] = {"si": 0.99, "no": 0.0, "sin_dato": 0.01}
+    lecturas = interpretar(est, oraciones, respuestas)
+    assert lecturas["diagnostico"].estado == "sin_info" and lecturas["diagnostico"].oracion == "O01"
+    assert lecturas["otro_estudio"].estado == "sin_info"
+
+
 def test_solicitud_a_la_nube_sin_datos_personales():
     from tamizaje.modelo_nube import DatosPersonalesEnSolicitud, revisar_solicitud
 

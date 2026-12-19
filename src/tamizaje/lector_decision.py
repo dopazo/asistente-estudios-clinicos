@@ -153,6 +153,10 @@ def _preguntas_v3(estudio: Estudio, oraciones: list[Oracion]) -> dict:
     return q
 
 
+def _indecidible(estudio: Estudio, c: Criterio, oracion: Oracion) -> bool:
+    return leer_criterio(c, [oracion], estudio.fecha_referencia).indecidible
+
+
 def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) -> dict[str, LecturaModelo]:
     por_id = {o.id: o for o in oraciones}
     lecturas = {}
@@ -164,6 +168,10 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
             p_es = respuestas[f"{c.id}__estado"]
             clave = max(p_es, key=p_es.get)
             estado = ESTADOS[clave][0]
+            if estado != "sin_info" and oracion and _indecidible(estudio, c, por_id[oracion]):
+                # Un plazo con fecha parcial que cruza el límite: el modelo no lo resuelve.
+                lecturas[c.id] = LecturaModelo("sin_info", oracion, p_es[clave], "estado")
+                continue
             lecturas[c.id] = LecturaModelo(estado, oracion if estado != "sin_info" else None, p_es[clave], "estado")
         else:
             # Clases numéricas: el modelo elige la oración y el código lee el valor en ella.
@@ -172,6 +180,9 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
             estado = "sin_info"
             if oracion:
                 lectura = leer_criterio(c, [por_id[oracion]], estudio.fecha_referencia)
+                if lectura.indecidible:  # el código leyó el dato y no alcanza: el modelo no lo resuelve
+                    lecturas[c.id] = LecturaModelo("sin_info", oracion, p_or[oracion], "oracion")
+                    continue
                 estado = "sin_info" if lectura.duda else lectura.estado
             if estado == "sin_info" and f"{c.id}__estado" in respuestas:
                 # v3: el código no pudo leer el valor (otra oración, varios valores, abreviatura): responde el modelo.

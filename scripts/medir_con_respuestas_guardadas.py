@@ -7,6 +7,8 @@ hay que correr de nuevo con el modelo.
 - oficial y ajuste: `experimentos/exp-01/corridas/jev-v3-20261219-002739`
 - prueba: `experimentos/exp-02/corridas/prueba-20261219-005231`. Desde el 19-12 estas notas ya no son
   ciegas: todo resultado en prueba con código posterior a `5f8296f` es *post hoc*.
+- EST-02 prueba: `experimentos/exp-02/corridas/EST-02-prueba-20261219-152755`. Ya no son ciegas desde esa corrida
+  (código `c965c4b`). Una nota sin respuestas guardadas (la barrera bloqueó el envío) se evalúa con solo reglas.
 
     uv run python scripts/medir_con_respuestas_guardadas.py
 """
@@ -28,6 +30,11 @@ CONJUNTOS = {
     "ajuste": (RAIZ / "datos_dificiles/ajuste/notas.csv", RAIZ / "datos_dificiles/ajuste/etiquetas.csv", EXP01),
     "prueba": (RAIZ / "datos_dificiles/prueba/notas.csv", RAIZ / "datos_dificiles/prueba/etiquetas.csv", EXP02),
 }
+EST02 = RAIZ / "estudios_ficticios" / "EST-02" / "prueba"
+OTROS = {  # conjunto: (estudio, notas, etiquetas, respuestas)
+    "EST-02 prueba": ("EST-02", EST02 / "notas.csv", EST02 / "etiquetas.csv",
+                      RAIZ / "experimentos/exp-02/corridas/EST-02-prueba-20261219-152755/respuestas.jsonl"),
+}
 
 
 class Guardadas:
@@ -43,8 +50,11 @@ class Guardadas:
 
 
 def medir(conjunto: str, detalle: bool = False) -> dict:
-    estudio, h = cargar_estudio(ruta_estudio("EST-01"))
-    ruta_notas, ruta_etiquetas, ruta_resp = CONJUNTOS[conjunto]
+    if conjunto in OTROS:
+        estudio_id, ruta_notas, ruta_etiquetas, ruta_resp = OTROS[conjunto]
+    else:
+        estudio_id, (ruta_notas, ruta_etiquetas, ruta_resp) = "EST-01", CONJUNTOS[conjunto]
+    estudio, h = cargar_estudio(ruta_estudio(estudio_id))
     etiquetas = leer_etiquetas(ruta_etiquetas) if ruta_etiquetas else leer_etiquetas()
     notas = [n for n in (leer_notas(ruta_notas) if ruta_notas else leer_notas()) if n.nota_id in etiquetas]
     backend = Guardadas(ruta_resp, conjunto)
@@ -53,6 +63,11 @@ def medir(conjunto: str, detalle: bool = False) -> dict:
     for n in notas:
         backend.actual = n.nota_id
         real = etiquetas[n.nota_id]
+        if backend.por_nota.get(n.nota_id) is None:  # sin respuestas guardadas: respaldo con solo reglas
+            s2 = evaluar_nota(estudio, h, n)
+            for sistema in filas:
+                filas[sistema].append({"real": real, "pred": {c.criterio: c.estado for c in s2.criterios} | {"resultado": s2.resultado}})
+            continue
         sistemas = (
             ("S2_reglas", evaluar_nota(estudio, h, n)),
             ("S3_asistente", evaluar_nota(estudio, h, n, lector_modelo=lector)),
@@ -62,7 +77,7 @@ def medir(conjunto: str, detalle: bool = False) -> dict:
         for sistema, ficha in sistemas:
             pred = {c.criterio: c.estado for c in ficha.criterios} | {"resultado": ficha.resultado}
             filas[sistema].append({"real": real, "pred": pred})
-            if detalle and sistema == "S3_asistente":
+            if detalle and sistema == "jev_decide":
                 for k, v in pred.items():
                     if v != real[k]:
                         print(f"  {n.nota_id} {k}: esperado {real[k]}, obtenido {v}")
@@ -70,7 +85,7 @@ def medir(conjunto: str, detalle: bool = False) -> dict:
 
 
 def main():
-    for conjunto in CONJUNTOS:
+    for conjunto in [*CONJUNTOS, *OTROS]:
         print(f"== {conjunto}")
         m = medir(conjunto, detalle="-v" in sys.argv)
         for s, x in m.items():

@@ -97,8 +97,23 @@ DeTars-PII marcó «AINE» como nombre de persona. La última barrera revisa que
 | Fallas del asistente en la expectativa de vida y el AINE ocasional | En parte: el AINE falló por las listas, no por el uso ocasional; la expectativa de vida, una vez (0,77). No se previó la fecha parcial |
 | Menos de 2 s y unos USD 0,0002 por nota; ECE menor que 0,05 | ✅ 1,45 s, USD 0,00021 y 0,027 |
 
+## Después de la corrida: lecturas indecidibles (post hoc)
+
+El autor pidió corregir el error de diseño. Ahora, si el código lee el dato en la oración que eligió el modelo y la lectura es indecidible (una fecha parcial que cruza el límite), el criterio queda `sin_info` y el modelo no la resuelve. Vale para la antigüedad de un diagnóstico y para las ventanas de tiempo («en los últimos 6 meses»). Es un cambio del motor, no del archivo de EST-02.
+
+Se midió con las respuestas de Jev ya guardadas, sin llamar de nuevo al modelo (`scripts/medir_con_respuestas_guardadas.py`):
+
+| Conjunto | Antes | Después |
+|---|---|---|
+| EST-01 oficiales (30) | 30/30 | 30/30 |
+| EST-01 ajuste (12) | 10/12 | 10/12 |
+| EST-01 prueba (28) | 24/28 | 24/28 |
+| EST-02 prueba (10) | 6/10, 1 «revisar» → candidato | **7/10, 0 «revisar» → candidato** |
+
+Solo cambia E2P-10, que ahora va a «revisar». Con este cambio, EST-02 cumpliría las tres condiciones, pero **es post hoc**: la corrección se hizo después de ver la nota que falla, así que esto no reemplaza el resultado de la corrida única. Para medirlo sin sesgo harían falta notas nuevas.
+
 ## Qué se aprende
 
 - **El motor sí es genérico.** Un estudio nuevo, con un criterio abierto y la VFG con el papel opuesto, corrió sin tocar el código. Y supera con amplitud a las reglas, con 6/10 frente a 3/10.
-- **El error peligroso viene del diseño, no de EST-02.** Una fecha parcial que cruza el límite también puede aparecer en EST-01. La corrección de fondo es que una lectura «indecidible» del código no la pueda resolver el modelo. Se deja como trabajo siguiente; todo lo que se mida después sobre estas notas sería post hoc.
+- **El error peligroso viene del diseño, no de EST-02.** Una fecha parcial que cruza el límite también puede aparecer en EST-01. Se corrigió después (sección anterior): una lectura indecidible del código ya no la resuelve el modelo.
 - **Las convenciones tienen que llegar al archivo.** Lo que el equipo científico decide al etiquetar (que una lista sin AINE cuenta como no) debe estar en las `aclaraciones`, porque es lo único que el modelo lee.
