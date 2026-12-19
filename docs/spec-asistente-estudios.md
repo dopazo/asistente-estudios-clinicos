@@ -315,15 +315,15 @@ uv run pytest
 
 ## 9. Fases
 
-| Fase | Contenido | Lista cuando |
-|---|---|---|
-| 0 | Identidad de git del proyecto, repositorio | Primer commit sin datos del autor |
-| 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas |
-| 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos |
-| 3 | Enmascarador de nombres | Cero nombres filtrados |
-| 4 | Modelos de decisión locales y Gemini (exp-01) | Un modelo cumple la regla, o solo reglas |
-| 5 | Congelar, exp-02, errores y README | CA7 |
-| 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API |
+| Fase | Contenido | Lista cuando | Estado (18-12) |
+|---|---|---|---|
+| 0 | Identidad de git del proyecto, repositorio | Primer commit sin datos del autor | ✅ Lista. Falta crear el repositorio en GitHub, cuando el autor lo pida |
+| 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas | ✅ Lista. Los nombres se ocultan con una heurística hasta la fase 3 |
+| 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
+| 3 | Enmascarador de nombres | Cero nombres filtrados | ⏳ Pendiente: requiere descargar los modelos |
+| 4 | Modelos de decisión locales y Gemini (exp-01); MedGemma 2 solo si ninguno cumple | Un modelo cumple la regla, o solo reglas | ⏳ Pendiente: requiere descargas y la clave de Gemini en `.env` |
+| 5 | Congelar, exp-02, errores y README | CA7 | ⏳ Pendiente |
+| 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
 
 ## 10. Criterios de aceptación
 
