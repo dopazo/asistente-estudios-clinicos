@@ -22,18 +22,18 @@
 }
 *{box-sizing:border-box}
 body{margin:0;font:15.5px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
-header{max-width:980px;margin:0 auto;padding:36px 20px 8px}
+header{max-width:1000px;margin:0 auto;padding:36px 20px 8px}
 header h1{font-size:26px;margin:0 0 4px}
 header p{margin:0;color:var(--muted)}
 nav{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.95);border-bottom:1px solid var(--line)}
-nav ol{display:flex;list-style:none;margin:0 auto;padding:0 12px;max-width:980px;overflow-x:auto}
+nav ol{display:flex;list-style:none;margin:0 auto;padding:0 12px;max-width:1000px;overflow-x:auto}
 nav li{flex:1 0 auto}
 nav a{display:block;padding:9px 8px 7px;text-decoration:none;color:var(--muted);font-size:13px;border-bottom:3px solid transparent;white-space:nowrap}
 nav a b{display:inline-block;width:19px;height:19px;border-radius:50%;background:var(--na-bg);text-align:center;line-height:19px;font-size:11px;margin-right:5px}
 nav a.visto b{background:var(--accent);color:#fff}
 nav a.activo{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
-main{max-width:980px;margin:0 auto;padding:0 20px 60px}
-section{padding:40px 0 10px;border-bottom:1px solid var(--line)}
+main{max-width:1000px;margin:0 auto;padding:0 20px 60px}
+section{padding:40px 0 14px;border-bottom:1px solid var(--line)}
 section:last-child{border-bottom:0}
 h2{font-size:21px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-size:14.5px}
@@ -48,18 +48,28 @@ h2{font-size:21px;margin:0 0 4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:760px){.grid2{grid-template-columns:1fr}}
 button{font:inherit}
+.seg{display:inline-flex;flex-wrap:wrap;gap:5px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:600}
+.seg.est button.on{border-color:var(--a-study);background:var(--a-study-bg);color:var(--ink)}
+.ctl-t{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
+.fila-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
 
-/* ---------- flujo ---------- */
-.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+/* ---------- 1. flujo ---------- */
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .controles .ej{display:flex;flex-wrap:wrap;gap:6px}
 .controles .ej button{border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:8px;cursor:pointer;font-size:13.5px}
 .controles .ej button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.controles .nav-paso{margin-left:auto;display:flex;gap:6px;align-items:center}
-.controles .nav-paso button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;cursor:pointer}
-.leyenda-actores{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.controles .ej button small{display:block;font-size:11px;opacity:.75}
+.nav-paso{margin-left:auto;display:flex;gap:6px;align-items:center}
+.nav-paso button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;cursor:pointer}
+.leyenda-actores{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin:6px 0 12px;align-items:center}
 .leyenda-actores span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.toggle{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px}
+.toggle.on{background:var(--descarta-bg);border-color:var(--descarta);color:var(--descarta);font-weight:600}
+.resumen-ej{font-size:14px;margin:0 0 12px;padding:8px 12px;border-left:4px solid var(--ink);background:var(--card);border-radius:0 8px 8px 0}
 
-.flujo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px 22px}
+.flujo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px 22px}
 .flujo svg.flechas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .nodo{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:9px 12px 10px;cursor:pointer;transition:opacity .25s, box-shadow .25s}
 .nodo.span{grid-column:1 / span 2}
@@ -67,108 +77,108 @@ button{font:inherit}
 .nodo .cab i{font-style:normal;display:inline-flex;width:21px;height:21px;border-radius:50%;background:var(--c);color:#fff;font-size:11.5px;align-items:center;justify-content:center;flex:none}
 .nodo .ej{font-family:var(--mono);font-size:12.5px;margin-top:6px;padding:6px 8px;background:var(--cb);border-radius:6px;line-height:1.55;min-height:22px}
 .nodo .usa{display:inline-block;margin-top:6px;font-size:11.5px;background:var(--a-study-bg);color:var(--a-study);border-radius:5px;padding:1px 7px;font-weight:600}
-.flujo.paso .nodo{opacity:.32}
-.flujo.paso .nodo.on{opacity:1;box-shadow:0 0 0 3px rgba(52,80,111,.2)}
+.nodo.fuera{border-style:dashed;background:#f7f7f5}
+.nodo.fuera .ej{opacity:.6}
+.nodo.fuera .cab::after{content:"no se usa en esta nota";margin-left:auto;font-size:11px;font-weight:500;color:var(--muted)}
+.flujo.paso .nodo{opacity:.3}
+.flujo.paso .nodo.on{opacity:1;box-shadow:0 0 0 3px rgba(52,80,111,.22)}
 .flujo.paso .nodo.ref{opacity:1}
 .nodo.estudio{background:var(--a-study-bg);border-color:#ecd78f}
 .nodo.estudio .ej{background:#fff}
+.fallas{display:none;margin-top:7px;gap:5px;flex-direction:column}
+.con-fallas .fallas{display:flex}
+.falla{font-size:12px;line-height:1.4;border:1px solid #e9c3be;background:var(--descarta-bg);color:#7a2a23;border-radius:6px;padding:3px 7px}
+.falla.ok{border-color:#bcd9c8;background:var(--favor-bg);color:#225c43}
+.falla a{color:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 .mask{background:#1d2430;color:#fff;border-radius:3px;padding:0 4px;font-size:11.5px}
 .hl{background:#fff4c7;border-radius:3px}
+.otra{background:#eef0f4;color:#8a93a3;text-decoration:line-through;border-radius:3px}
 .explica{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--accent-bg);font-size:14.5px;min-height:44px}
 .explica b{color:var(--accent)}
 
-/* ---------- estudio ---------- */
+/* ---------- 2. estudio ---------- */
+.pipe{display:flex;align-items:stretch;gap:0;margin:4px 0 16px;flex-wrap:wrap}
+.pipe div{flex:1 1 150px;padding:8px 12px;font-size:13px;background:var(--card);border:1px solid var(--line);position:relative}
+.pipe div:not(:last-child)::after{content:"▶";position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);z-index:2;background:var(--paper);border-radius:50%;padding:0 2px}
+.pipe div b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pipe div:first-child{border-radius:8px 0 0 8px}.pipe div:last-child{border-radius:0 8px 8px 0;background:var(--a-person-bg)}
+.pipe div.mod{background:var(--a-model-bg)}.pipe div.val{background:var(--descarta-bg)}
 .crit div{padding:6px 10px;border-radius:6px;cursor:pointer;font-size:14px;border:1px solid transparent}
 .crit div:hover{background:#f3f5f8}
 .crit div.sel{background:var(--a-study-bg);border-color:#ecd78f}
+.crit div .marca{float:right;font-size:11px;font-weight:700;color:var(--descarta)}
 .crit .g{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;cursor:default;padding-top:10px}
-pre.yaml{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;min-height:230px}
-.o-texto{background:var(--accent-bg);border-radius:3px}.o-persona{background:var(--a-study-bg);border-radius:3px}.o-ejemplo{background:var(--favor-bg);border-radius:3px}.yc{color:#8a93a3}
+.yaml{font-family:var(--mono);font-size:12.5px;line-height:1.5;min-height:200px}
+.yaml div{padding:2px 6px;border-radius:4px;margin:2px 0;border:1px solid transparent}
+.yaml div span.k{color:#5d6878}
+.yaml .t{background:var(--accent-bg)}
+.yaml .p{background:var(--a-study-bg)}
+.yaml .x{border-color:var(--descarta);box-shadow:inset 3px 0 0 var(--descarta)}
+.yaml .x::after{content:"≠ a mano";float:right;font-size:10.5px;font-weight:700;color:var(--descarta);font-family:system-ui,sans-serif}
 .origen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}
 .origen span{padding:2px 8px;border-radius:6px}
-
-/* ---------- simulador ---------- */
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.presets button{border:1px dashed #a9b8c9;background:none;border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer}
-.presets button.on{background:var(--accent-bg);border-style:solid}
-.ctl{margin-bottom:11px}
-.ctl .t{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
-.seg{display:flex;flex-wrap:wrap;gap:5px}
-.seg button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;font-size:13px;cursor:pointer}
-.seg.r button.on{border-color:var(--a-rule);background:var(--a-rule-bg);font-weight:600}
-.seg.m button.on{border-color:var(--a-model);background:var(--a-model-bg);font-weight:600}
-.seg.k button.on{border-color:var(--accent);background:var(--accent-bg);font-weight:600}
-input[type=range]{width:100%}
-input[type=range]:disabled{opacity:.35}
-.regla-fusion{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;align-items:center}
-.regla-fusion div{padding:5px 8px;border-radius:6px;opacity:.35}
-.regla-fusion div.on{opacity:1;background:#f1f3f6;font-weight:600}
-.barra{position:relative;height:26px;border-radius:6px;background:#eef0f4;margin:6px 0 2px;overflow:hidden}
-.barra .fill{position:absolute;left:0;top:0;bottom:0;background:var(--a-model-bg);border-right:2px solid var(--a-model)}
-.barra .u{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink)}
-.barra .u span{position:absolute;top:5px;left:4px;font-size:11px;font-family:var(--mono);white-space:nowrap}
-.resultado-sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
-.balanza{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13.5px}
-.balanza .f{color:var(--muted)}
-
-.h3{font-size:15px;margin:18px 0 8px}
-.frase{font-size:13.5px;margin-bottom:6px;min-height:20px}
-.umbrales{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-bottom:6px}
-@media (max-width:760px){.umbrales{grid-template-columns:1fr}}
-.btn-peq{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;font-size:12.5px;cursor:pointer;margin-bottom:11px}
-.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
-@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.pend{margin-top:10px;font-size:13px;border-radius:8px;padding:8px 10px;background:var(--descarta-bg);color:#7a2a23}
+.pend.ok{background:var(--favor-bg);color:#225c43}
+.nota-b{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--accent-bg)}
+.resumen-b{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media (max-width:760px){.resumen-b{grid-template-columns:repeat(2,1fr)}}
 .tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
-.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .tile span{font-size:12px;color:var(--muted)}
 .tile.malo b{color:var(--descarta)}
-.notas{display:flex;flex-wrap:wrap;gap:4px}
-.notas i{width:20px;height:20px;border-radius:4px;display:inline-block;cursor:default;background:#d9dee6;transition:background .2s}
-.notas i.ok{background:#c9d8cf}.notas i.ev{background:var(--falta)}.notas i.pe{background:var(--descarta)}
-.notas i.rc{background:#fff;box-shadow:inset 0 0 0 3px var(--descarta)}.notas i.rn{background:#fff;box-shadow:inset 0 0 0 3px var(--falta)}.notas i.ot{background:#8a93a3}
-.notas i.sel{outline:2px solid var(--ink)}
-.ley-notas{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
-.ley-notas span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- 3. medición ---------- */
+.filas{display:grid;grid-template-columns:190px 1fr 170px;gap:8px 14px;align-items:center}
+@media (max-width:760px){.filas{grid-template-columns:1fr}}
+.filas .nom b{display:block;font-size:14px}
+.filas .nom span{font-size:12px;color:var(--muted)}
+.puntos{display:flex;flex-wrap:wrap;gap:4px}
+.puntos i{width:18px;height:18px;border-radius:4px;display:inline-block;background:#d9dee6;cursor:default;transition:opacity .2s, background .2s}
+.puntos i.ok{background:#c9d8cf}.puntos i.ev{background:var(--falta)}.puntos i.pe{background:var(--descarta)}
+.puntos i.rc{background:#fff;box-shadow:inset 0 0 0 3px var(--descarta)}.puntos i.rn{background:#fff;box-shadow:inset 0 0 0 3px var(--falta)}.puntos i.ot{background:#8a93a3}
+.puntos.foco i:not(.f){opacity:.15}
+.puntos i.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cifra{font-size:13px;font-variant-numeric:tabular-nums}
+.cifra b{font-size:17px}
+.cifra .m{color:var(--descarta);font-weight:700}
+.congelar{grid-column:1 / -1;display:flex;align-items:center;gap:10px;margin:4px 0;font-size:12.5px;color:var(--descarta);font-weight:600}
+.congelar::before,.congelar::after{content:"";flex:1;border-top:2px dashed var(--descarta)}
+.ley-notas{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin-top:14px}
+.ley-notas button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;cursor:pointer;color:var(--ink);font-size:12.5px}
+.ley-notas button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ley-notas button::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .ley-notas .ok::before{background:#c9d8cf}.ley-notas .ev::before{background:var(--falta)}.ley-notas .pe::before{background:var(--descarta)}
 .ley-notas .rc::before{box-shadow:inset 0 0 0 2px var(--descarta)}.ley-notas .rn::before{box-shadow:inset 0 0 0 2px var(--falta)}.ley-notas .ot::before{background:#8a93a3}
-.det-nota{margin-top:8px;min-height:36px}
+.det-nota{margin-top:10px;min-height:44px;font-size:13.5px;padding:8px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.porque{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media (max-width:760px){.porque{grid-template-columns:1fr}}
+.porque div{font-size:13.5px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.porque div b{display:block;margin-bottom:2px}
 
-/* ---------- medición ---------- */
-.conj{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:13.5px;margin:5px 0}
-.puntos{display:flex;flex-wrap:wrap;gap:3px}
-.puntos i{width:11px;height:11px;border-radius:2px;display:inline-block;background:var(--c)}
-.congelar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:12.5px;color:var(--descarta);font-weight:600}
-.congelar::before,.congelar::after{content:"";flex:1;border-top:2px dashed var(--descarta)}
-.metricas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.metricas span{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px}
-.metricas b{color:var(--accent);margin-right:4px}
-
-/* ---------- fases ---------- */
+/* ---------- 4. fases ---------- */
 .fases{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 @media (max-width:760px){.fases{grid-template-columns:repeat(4,1fr)}}
 .fase{border-radius:8px;padding:9px 8px;font-size:12.5px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:70px}
 .fase b{display:block;font-size:11px;color:var(--muted)}
 .fase.min{border-top:5px solid var(--accent)}
 .fase.gen{border-top:5px solid var(--a-model)}
-.fase.opc{border-top:5px dashed #a9b8c9}
 .fase.on{outline:2px solid var(--ink)}
 #faseDet{margin-top:10px;font-size:14px;min-height:44px}
-footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:12.5px}
+footer{max-width:1000px;margin:0 auto;padding:20px;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
 
 <header>
   <h1>Asistente de estudios clínicos</h1>
-  <p>Cómo pasa una nota clínica a un aviso para el médico.</p>
+  <p>Cómo pasa una nota clínica a un aviso para el médico, con dos estudios y notas reales del proyecto.</p>
 </header>
 
 <nav><ol>
   <li><a href="#flujo"><b>1</b>El flujo</a></li>
   <li><a href="#estudio"><b>2</b>El archivo del estudio</a></li>
-  <li><a href="#fusion"><b>3</b>Quién decide</a></li>
-  <li><a href="#medicion"><b>4</b>Cómo se mide</a></li>
-  <li><a href="#fases"><b>5</b>Fases</a></li>
+  <li><a href="#medicion"><b>3</b>Cómo se mide</a></li>
+  <li><a href="#fases"><b>4</b>Fases</a></li>
 </ol></nav>
 
 <main>
@@ -176,34 +186,40 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
 <!-- 1. FLUJO -->
 <section id="flujo">
   <h2>1 · El flujo, con una nota real</h2>
-  <p class="sub">Elige una nota y avanza con ▶. Cada caja muestra qué le pasa a esa nota.</p>
+  <p class="sub">Elige el estudio y una nota, y avanza con ▶. Cada caja muestra qué le pasa a esa nota; las cajas punteadas son el camino que esa nota no toma. «Dónde falló» marca en cada paso los errores medidos en los experimentos.</p>
 
+  <div class="fila-ctl">
+    <span><span class="ctl-t">Estudio</span><span class="seg est" id="sEst1"></span></span>
+    <button class="toggle" id="tFallas">⚠ Dónde falló</button>
+  </div>
   <div class="controles">
     <div class="ej" id="ejemplos"></div>
     <div class="nav-paso"><button id="prev">◀</button><span class="small" id="pasoN"></span><button id="next">▶</button><button id="todo">ver todo</button></div>
   </div>
+  <div class="resumen-ej" id="resumenEj"></div>
   <div class="leyenda-actores">
     <span style="--c:var(--a-study)">archivo del estudio</span>
-    <span style="--c:var(--a-mask)">enmascarador</span>
-    <span style="--c:var(--a-rule)">reglas (solo sin conexión)</span>
-    <span style="--c:var(--a-model)">modelo de decisión</span>
+    <span style="--c:var(--a-mask)">enmascarador y barrera</span>
+    <span style="--c:var(--a-model)">modelo de decisión (Jev)</span>
+    <span style="--c:var(--a-rule)">reglas (respaldo)</span>
     <span style="--c:var(--a-code)">código</span>
     <span style="--c:var(--a-person)">persona</span>
   </div>
 
   <div class="flujo" id="diagrama">
     <svg class="flechas" id="flechas"></svg>
-    <div class="nodo span estudio" data-n="estudio" data-p="0" style="--c:var(--a-study);--cb:#fff"><div class="cab"><i>0</i>Antes, una vez por estudio: el archivo EST-01.yaml</div><div class="ej" id="e-estudio"></div></div>
-    <div class="nodo span" data-n="nota" data-p="1" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>1</i>Llega la nota</div><div class="ej" id="e-nota"></div></div>
-    <div class="nodo span" data-n="mask" data-p="2" style="--c:var(--a-mask);--cb:var(--a-mask-bg)"><div class="cab"><i>2</i>Enmascarar datos personales</div><div class="ej" id="e-mask"></div></div>
-    <div class="nodo span" data-n="orac" data-p="3" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>3</i>Numerar oraciones</div><div class="ej" id="e-orac"></div></div>
-    <div class="nodo" data-n="reglas" data-p="4" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>4</i>Reglas <span class="small">· solo sin conexión</span></div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y ejemplos</span></div>
-    <div class="nodo" data-n="modelo" data-p="4" style="--c:var(--a-model);--cb:var(--a-model-bg)"><div class="cab"><i>4</i>Modelo de decisión: Jev</div><div class="ej" id="e-modelo"></div><span class="usa">usa: preguntas</span></div>
-    <div class="nodo span" data-n="fusion" data-p="5" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>5</i>Decisión: ¿supera el umbral?</div><div class="ej" id="e-fusion"></div><span class="usa">usa: umbrales</span></div>
-    <div class="nodo span" data-n="res" data-p="6" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>6</i>Resultado del paciente</div><div class="ej" id="e-res"></div><span class="usa">usa: inclusión o exclusión de cada criterio</span></div>
-    <div class="nodo" data-n="ficha" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Ficha: evidencia por criterio</div><div class="ej" id="e-ficha"></div></div>
-    <div class="nodo" data-n="aviso" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Aviso al médico</div><div class="ej" id="e-aviso"></div></div>
-    <div class="nodo span" data-n="persona" data-p="8" style="--c:var(--a-person);--cb:var(--a-person-bg)"><div class="cab"><i>8</i>Decide una persona</div><div class="ej" id="e-persona"></div></div>
+    <div class="nodo span estudio" data-n="estudio" data-p="0" style="--c:var(--a-study);--cb:#fff"><div class="cab"><i>0</i><span id="tEstudio">Antes, una vez por estudio: el archivo</span></div><div class="ej" id="e-estudio"></div><div class="fallas" id="f-estudio"></div></div>
+    <div class="nodo span" data-n="nota" data-p="1" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>1</i>Llega la nota</div><div class="ej" id="e-nota"></div><div class="fallas" id="f-nota"></div></div>
+    <div class="nodo span" data-n="mask" data-p="2" style="--c:var(--a-mask);--cb:var(--a-mask-bg)"><div class="cab"><i>2</i>Enmascarar datos personales (en el equipo)</div><div class="ej" id="e-mask"></div><div class="fallas" id="f-mask"></div></div>
+    <div class="nodo span" data-n="orac" data-p="3" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>3</i>Numerar oraciones</div><div class="ej" id="e-orac"></div><div class="fallas" id="f-orac"></div></div>
+    <div class="nodo span" data-n="barrera" data-p="4" style="--c:var(--a-mask);--cb:var(--a-mask-bg)"><div class="cab"><i>4</i>Última barrera: ¿saldría algún dato personal?</div><div class="ej" id="e-barrera"></div><div class="fallas" id="f-barrera"></div></div>
+    <div class="nodo" data-n="modelo" data-p="5" style="--c:var(--a-model);--cb:var(--a-model-bg)"><div class="cab"><i>5</i>Jev responde (nube)</div><div class="ej" id="e-modelo"></div><span class="usa">usa: preguntas y aclaraciones</span><div class="fallas" id="f-modelo"></div></div>
+    <div class="nodo" data-n="reglas" data-p="5" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>5</i>Reglas (respaldo)</div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y equivalentes</span><div class="fallas" id="f-reglas"></div></div>
+    <div class="nodo span" data-n="fusion" data-p="6" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>6</i>Decisión por criterio: ¿supera el umbral? ¿se puede decidir?</div><div class="ej" id="e-fusion"></div><span class="usa">usa: umbrales 0,80 / 0,90</span><div class="fallas" id="f-fusion"></div></div>
+    <div class="nodo span" data-n="res" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Resultado del paciente</div><div class="ej" id="e-res"></div><span class="usa">usa: inclusión o exclusión de cada criterio</span><div class="fallas" id="f-res"></div></div>
+    <div class="nodo" data-n="ficha" data-p="8" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>8</i>Ficha: evidencia por criterio</div><div class="ej" id="e-ficha"></div><div class="fallas" id="f-ficha"></div></div>
+    <div class="nodo" data-n="aviso" data-p="8" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>8</i>Aviso al médico (≤ 60 palabras)</div><div class="ej" id="e-aviso"></div><div class="fallas" id="f-aviso"></div></div>
+    <div class="nodo span" data-n="persona" data-p="9" style="--c:var(--a-person);--cb:var(--a-person-bg)"><div class="cab"><i>9</i>Decide una persona</div><div class="ej" id="e-persona"></div><div class="fallas" id="f-persona"></div></div>
   </div>
   <div class="explica" id="explica"></div>
 </section>
@@ -211,87 +227,70 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
 <!-- 2. ESTUDIO -->
 <section id="estudio">
   <h2>2 · El archivo del estudio</h2>
-  <p class="sub">El motor no sabe de diabetes: todo sale de este archivo. Haz clic en un criterio.</p>
+  <p class="sub">El motor no conoce ningún estudio: todo sale de este archivo. Se puede escribir a mano o pedir un borrador a un modelo generativo (exp-03), pero siempre lo aprueba una persona.</p>
+  <div class="pipe">
+    <div><b>Texto</b>criterios en texto libre</div>
+    <div class="mod"><b>Modelo generativo</b>propone un borrador</div>
+    <div class="val"><b>Validación</b>prueba los ejemplos del propio texto; lo que falla queda en «pendientes»</div>
+    <div><b>Persona</b>revisa, corrige y aprueba con un hash</div>
+  </div>
+  <div class="fila-ctl">
+    <span><span class="ctl-t">Estudio</span><span class="seg est" id="sEst2"></span></span>
+    <span><span class="ctl-t">Quién lo escribió</span><span class="seg" id="sFuente"></span></span>
+  </div>
   <div class="grid2">
     <div class="card crit" id="crit"></div>
-    <div class="card"><pre class="yaml" id="yaml"></pre>
-      <div class="origen"><span class="o-texto">del texto</span><span class="o-ejemplo">ejemplo del texto = prueba</span><span class="o-persona">lo agrega una persona</span></div>
+    <div class="card">
+      <div class="small" id="critTexto"></div>
+      <div class="yaml" id="yaml"></div>
+      <div class="origen"><span class="t" style="background:var(--accent-bg)">está en el texto</span><span style="background:var(--a-study-bg)">no está en el texto: lo decidió quien escribió el archivo</span><span style="border:1px solid var(--descarta);color:var(--descarta)">≠ a mano: campo que cambia a quién se descarta</span></div>
+      <div id="pend"></div>
+      <div id="notaB"></div>
     </div>
   </div>
-  <p class="small">Una persona del equipo científico lo aprueba. Si después cambia, hay que aprobarlo de nuevo.</p>
+  <div class="resumen-b" id="resumenB"></div>
+  <p class="small">«Campos»: los 11 por criterio que deciden a quién se descarta (clase, límites, plazos, a quién aplica). «30 oficiales»: las reglas con el borrador sin revisar, frente a 30/30 con el archivo a mano. Los prompts v2 son post hoc: se escribieron después de ver los errores del v1.</p>
 </section>
 
-<!-- 3. DECISION -->
-<section id="fusion">
-  <h2>3 · Quién decide: Jev y el umbral</h2>
-  <p class="sub">Por cada criterio, Jev responde con una probabilidad. Si supera el umbral, su respuesta vale; si no, el criterio queda en «sin información» y la nota va a revisión. Para un estado que deja fuera a la persona, el umbral es más exigente («descarta»). Las reglas solo actúan si no hay conexión.</p>
-
-  <h3 class="h3">Un criterio</h3>
-  <div class="presets" id="presets"></div>
-  <div class="grid2">
-    <div class="card">
-      <div class="ctl"><span class="t">Criterio</span><div class="seg k" id="cTipo"></div></div>
-      <div class="ctl"><span class="t">Respuesta de Jev</span><div class="seg m" id="cModelo"></div></div>
-      <div class="ctl"><span class="t">Probabilidad de Jev · <span id="pV"></span></span><input type="range" id="cP" min="0.5" max="1" step="0.01"></div>
-    </div>
-    <div class="card">
-      <div id="frase" class="frase"></div>
-      <div id="barra"></div>
-      <div class="resultado-sim"><span>Criterio:</span><span id="oE"></span><span>→ paciente:</span><span id="oP"></span></div>
-    </div>
-  </div>
-
-  <h3 class="h3">Las 70 notas etiquetadas</h3>
-  <p class="sub">Las probabilidades son las que Jev dio de verdad (respuestas guardadas). Mueve los umbrales: los dos cuadros comparten los mismos valores.</p>
-  <div class="card">
-    <div class="umbrales">
-      <div class="ctl"><span class="t">Umbral general · <span id="gV"></span></span><input type="range" id="cG" min="0.5" max="0.99" step="0.01"></div>
-      <div class="ctl"><span class="t">Umbral descarta · <span id="dV"></span></span><input type="range" id="cD" min="0.5" max="0.99" step="0.01"></div>
-      <button id="uEst" class="btn-peq">valores del estudio (0,80 · 0,90)</button>
-    </div>
-    <div class="seg k" id="cConj"></div>
-    <div class="tiles" id="tiles"></div>
-    <div class="notas" id="notas"></div>
-    <div class="ley-notas"><span class="ok">correcta</span><span class="ev">revisión evitable</span><span class="pe">candidato perdido</span><span class="rc">«revisar» → candidato</span><span class="rn">«revisar» → no candidato</span><span class="ot">otro error</span></div>
-    <div id="detNota" class="small det-nota">Pasa el cursor por una nota para ver sus criterios.</div>
-  </div>
-  <p class="small">Lo que muestra: Jev casi siempre responde con más de 0,95, así que el umbral solo frena unos pocos casos dudosos. Por ejemplo, PRU-20 (0,53) y AJU-08 (0,54).</p>
-
-  <p class="honesto">Las notas de prueba ya no son ciegas: este diseño se eligió después de verlas (post hoc). En oficiales y ajuste, reglas + Jev y Jev solo dan el mismo resultado.</p>
-</section>
-
-<!-- 4. MEDICION -->
+<!-- 3. MEDICION -->
 <section id="medicion">
-  <h2>4 · Cómo se mide</h2>
-  <p class="sub">Un cuadrado = una nota. Las oficiales salen de una plantilla, así que se agregan notas difíciles propias.</p>
-  <div id="conjuntos"></div>
-  <div class="metricas">
-    <span><b>1</b>Candidatos perdidos = 0</span>
-    <span><b>2</b>Avisos equivocados</span>
-    <span><b>3</b>Macro-F1 frente a palabras clave</span>
-    <span><b>4</b>Revisiones evitables</span>
-    <span><b>5</b>Citas literales 100 % · datos filtrados 0</span>
+  <h2>3 · Cómo se mide</h2>
+  <p class="sub">Un cuadrado = una nota etiquetada, con su color según lo que respondió el sistema. Las notas de arriba se usan al desarrollar; las de abajo se escribieron aparte y se corrieron <b>una sola vez</b> con el sistema congelado. Pasa el cursor por una nota; haz clic en un tipo de error para encontrarlo.</p>
+  <div class="fila-ctl">
+    <span><span class="ctl-t">Sistema</span><span class="seg" id="sSis"></span></span>
+    <span><span class="ctl-t">Momento</span><span class="seg" id="sMom"></span></span>
   </div>
+  <div class="filas" id="filas"></div>
+  <div class="ley-notas" id="ley"></div>
+  <div class="det-nota" id="detNota">Pasa el cursor por una nota.</div>
+  <div class="porque">
+    <div><b>1 · Primero, los errores peligrosos</b>Un candidato que queda «no candidato» se pierde sin que nadie lo vea (R5), y un «revisar» que sale como candidato da por resuelto un dato que falta. La meta es 0 en ambos.</div>
+    <div><b>2 · Después, el costo para el médico</b>Una revisión evitable no hace daño, pero gasta su tiempo: es el precio de ser prudente. Se cuenta aparte, no se mezcla con lo peligroso.</div>
+    <div><b>3 · Y lo que nunca puede fallar</b>Toda cita literal (CA2), ningún dato personal en la salida ni en lo enviado (CA3), avisos de 60 palabras o menos (CA6). En todas las corridas: 0 fallas.</div>
+  </div>
+  <p class="honesto" id="honestoMed"></p>
 </section>
 
-<!-- 5. FASES -->
+<!-- 4. FASES -->
 <section id="fases">
-  <h2>5 · Fases</h2>
+  <h2>4 · Fases</h2>
   <p class="sub">Haz clic en una fase.</p>
   <div class="fases" id="fasesG"></div>
   <div class="card" id="faseDet"></div>
 </section>
 
 </main>
-<footer>Fuente: docs/spec-asistente-estudios.md · notas y etiquetas de 03_estudios_clinicos/ (ficticias).</footer>
+<footer>Fuente: docs/spec-asistente-estudios.md y experimentos/. Notas y etiquetas ficticias. Los datos de las secciones 2 y 3 los genera <code>scripts/exportar_html.py</code> desde las corridas guardadas.</footer>
 
 <script>
-/* DATOS_UMBRAL:inicio (scripts/exportar_umbral_html.py) */
-const DATOS_UMBRAL = {"criterios":[{"id":"edad","corto":"edad","tipo":"inclusion"},{"id":"diagnostico","corto":"diagnóstico de DM2","tipo":"inclusion"},{"id":"hba1c","corto":"HbA1c","tipo":"inclusion"},{"id":"embarazo","corto":"embarazo","tipo":"exclusion"},{"id":"renal","corto":"función renal","tipo":"exclusion"},{"id":"insulina","corto":"insulina","tipo":"exclusion"},{"id":"otro_estudio","corto":"otro estudio","tipo":"exclusion"}],"notas":[{"id":"NOTA-003","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-005","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-006","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-009","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-010","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-012","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"cumple","p":0.96}]},{"id":"NOTA-014","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.96},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-015","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0}]},{"id":"NOTA-017","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-019","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-020","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.93},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-021","conjunto":"oficial","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.93},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-022","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-024","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"sin_info","p":0.99},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-025","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-026","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"cumple","p":0.96}]},{"id":"NOTA-027","conjunto":"oficial","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.99},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-028","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.98},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-032","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-035","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-038","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-044","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-045","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-047","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-049","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-051","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-052","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-055","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-059","conjunto":"oficial","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-060","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"AJU-01","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":0.99}]},{"id":"AJU-02","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"sin_info","p":0.85},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"AJU-03","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":0.99}]},{"id":"AJU-04","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-05","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-06","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-07","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.93}]},{"id":"AJU-08","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":0.54},{"e":"no_cumple","p":0.99}]},{"id":"AJU-09","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"sin_info","p":0.99},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-10","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.6},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-11","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":0.95},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"AJU-12","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-01","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-02","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":1.0}]},{"id":"PRU-03","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-04","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.86},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-05","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":0.72},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"PRU-06","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"PRU-07","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.97},{"e":"cumple","p":1.0},{"e":"cumple","p":0.98},{"e":"sin_info","p":1.0}]},{"id":"PRU-08","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0}]},{"id":"PRU-09","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-10","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-11","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":0.99},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.98}]},{"id":"PRU-12","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":0.98}]},{"id":"PRU-13","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-14","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"PRU-15","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"sin_info","p":0.77},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-16","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.96},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-17","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-18","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-19","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.95}]},{"id":"PRU-20","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":0.53}]},{"id":"PRU-21","conjunto":"prueba","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.86}]},{"id":"PRU-22","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":0.99},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.96}]},{"id":"PRU-23","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":0.99},{"e":"no_cumple","p":0.99}]},{"id":"PRU-24","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-25","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.98}]},{"id":"PRU-26","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.99}]},{"id":"PRU-27","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.98}]},{"id":"PRU-28","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]}]};
-/* DATOS_UMBRAL:fin */
+/* DATOS_MEDICION:inicio (scripts/exportar_html.py) */
+const DATOS_MEDICION = {"notas":[{"id":"NOTA-003","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["candidato",[]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-005","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["candidato",["hba1c"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-006","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["revisar",["embarazo"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-009","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["revisar",["hba1c","embarazo"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-010","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["revisar",["embarazo"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-012","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",[]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-014","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-015","est":"EST-01","conj":"oficial","real":"revisar","cat":"","hoy":{"S1":["revisar",["embarazo"]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"NOTA-017","est":"EST-01","conj":"oficial","real":"revisar","cat":"","hoy":{"S1":["revisar",[]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"NOTA-019","est":"EST-01","conj":"oficial","real":"revisar","cat":"","hoy":{"S1":["revisar",[]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"NOTA-020","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",["diagnostico","embarazo"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-021","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",["edad","embarazo"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-022","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["candidato",[]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-024","est":"EST-01","conj":"oficial","real":"revisar","cat":"","hoy":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"NOTA-025","est":"EST-01","conj":"oficial","real":"revisar","cat":"","hoy":{"S1":["revisar",["embarazo"]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"NOTA-026","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",[]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-027","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",["edad"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-028","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",["embarazo"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-032","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["no_candidato",["embarazo"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-035","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["no_candidato",["otro_estudio"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-038","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["no_candidato",["embarazo"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-044","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["candidato",["renal"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-045","est":"EST-01","conj":"oficial","real":"revisar","cat":"","hoy":{"S1":["revisar",[]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"NOTA-047","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["candidato",["renal"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-049","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["no_candidato",["embarazo"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-051","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["revisar",["embarazo"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-052","est":"EST-01","conj":"oficial","real":"candidato","cat":"","hoy":{"S1":["no_candidato",["embarazo","otro_estudio"]],"S2":["candidato",[]],"A":["candidato",[]]}},{"id":"NOTA-055","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["no_candidato",["embarazo"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-059","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["candidato",["edad"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"NOTA-060","est":"EST-01","conj":"oficial","real":"no_candidato","cat":"","hoy":{"S1":["candidato",["diagnostico"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"AJU-01","est":"EST-01","conj":"ajuste","real":"candidato","cat":"abreviadas","hoy":{"S1":["no_candidato",["diagnostico","hba1c","renal","insulina"]],"S2":["revisar",["diagnostico","hba1c","renal"]],"A":["candidato",[]]}},{"id":"AJU-02","est":"EST-01","conj":"ajuste","real":"no_candidato","cat":"abreviadas","hoy":{"S1":["no_candidato",["diagnostico","renal","otro_estudio"]],"S2":["revisar",["diagnostico","renal"]],"A":["revisar",["renal"]]}},{"id":"AJU-03","est":"EST-01","conj":"ajuste","real":"candidato","cat":"negaciones","hoy":{"S1":["no_candidato",["embarazo","insulina"]],"S2":["revisar",["insulina","otro_estudio"]],"A":["candidato",[]]}},{"id":"AJU-04","est":"EST-01","conj":"ajuste","real":"no_candidato","cat":"negaciones","hoy":{"S1":["revisar",["diagnostico","insulina"]],"S2":["revisar",["diagnostico","insulina"]],"A":["no_candidato",[]]}},{"id":"AJU-05","est":"EST-01","conj":"ajuste","real":"candidato","cat":"numeros_enganosos","hoy":{"S1":["no_candidato",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico","hba1c"]],"A":["candidato",[]]}},{"id":"AJU-06","est":"EST-01","conj":"ajuste","real":"no_candidato","cat":"numeros_enganosos","hoy":{"S1":["revisar",["diagnostico","hba1c"]],"S2":["revisar",["diagnostico","hba1c"]],"A":["no_candidato",[]]}},{"id":"AJU-07","est":"EST-01","conj":"ajuste","real":"no_candidato","cat":"fechas","hoy":{"S1":["no_candidato",["embarazo"]],"S2":["revisar",["otro_estudio"]],"A":["no_candidato",[]]}},{"id":"AJU-08","est":"EST-01","conj":"ajuste","real":"candidato","cat":"otra_persona","hoy":{"S1":["no_candidato",["diagnostico","insulina"]],"S2":["revisar",["diagnostico","insulina"]],"A":["revisar",["insulina"]]}},{"id":"AJU-09","est":"EST-01","conj":"ajuste","real":"revisar","cat":"dato_faltante","hoy":{"S1":["revisar",["embarazo"]],"S2":["revisar",[]],"A":["revisar",[]]}},{"id":"AJU-10","est":"EST-01","conj":"ajuste","real":"revisar","cat":"numeros_enganosos","hoy":{"S1":["revisar",["diagnostico","hba1c"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]}},{"id":"AJU-11","est":"EST-01","conj":"ajuste","real":"revisar","cat":"datos_personales","hoy":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]}},{"id":"AJU-12","est":"EST-01","conj":"ajuste","real":"revisar","cat":"datos_personales","hoy":{"S1":["revisar",["diagnostico"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]}},{"id":"PRU-01","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"numeros_enganosos","hoy":{"S1":["candidato",["hba1c"]],"S2":["revisar",["hba1c","renal"]],"A":["no_candidato",[]]},"unica":{"S1":["candidato",["hba1c"]],"S2":["revisar",["hba1c","renal"]],"A":["no_candidato",[]]}},{"id":"PRU-02","est":"EST-01","conj":"prueba","real":"candidato","cat":"otra_persona","hoy":{"S1":["no_candidato",["diagnostico","insulina","otro_estudio"]],"S2":["no_candidato",["diagnostico","insulina","otro_estudio"]],"A":["candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico","insulina","otro_estudio"]],"S2":["no_candidato",["diagnostico","insulina","otro_estudio"]],"A":["no_candidato",["insulina"]]}},{"id":"PRU-03","est":"EST-01","conj":"prueba","real":"candidato","cat":"otra_persona","hoy":{"S1":["no_candidato",["renal","otro_estudio"]],"S2":["revisar",["edad","renal"]],"A":["candidato",[]]},"unica":{"S1":["no_candidato",["renal","otro_estudio"]],"S2":["revisar",["edad","renal"]],"A":["candidato",[]]}},{"id":"PRU-04","est":"EST-01","conj":"prueba","real":"candidato","cat":"negaciones","hoy":{"S1":["no_candidato",["diagnostico","embarazo","insulina"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico","embarazo","insulina"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["candidato",[]]}},{"id":"PRU-05","est":"EST-01","conj":"prueba","real":"revisar","cat":"otra_persona","hoy":{"S1":["no_candidato",["diagnostico","embarazo","insulina"]],"S2":["revisar",["diagnostico","insulina"]],"A":["revisar",[]]},"unica":{"S1":["no_candidato",["diagnostico","embarazo","insulina"]],"S2":["revisar",["diagnostico","insulina"]],"A":["revisar",[]]}},{"id":"PRU-06","est":"EST-01","conj":"prueba","real":"candidato","cat":"numeros_enganosos","hoy":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico","renal"]],"A":["candidato",[]]},"unica":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico","renal"]],"A":["candidato",[]]}},{"id":"PRU-07","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"dato_faltante","hoy":{"S1":["no_candidato",["renal"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]},"unica":{"S1":["no_candidato",["renal"]],"S2":["no_candidato",[]],"A":["no_candidato",[]]}},{"id":"PRU-08","est":"EST-01","conj":"prueba","real":"revisar","cat":"dato_faltante","hoy":{"S1":["revisar",["diagnostico","embarazo","renal"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]},"unica":{"S1":["revisar",["diagnostico","embarazo","renal"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]}},{"id":"PRU-09","est":"EST-01","conj":"prueba","real":"revisar","cat":"numeros_enganosos","hoy":{"S1":["revisar",["diagnostico","hba1c"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["revisar",[]]},"unica":{"S1":["revisar",["diagnostico","hba1c"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["revisar",[]]}},{"id":"PRU-10","est":"EST-01","conj":"prueba","real":"candidato","cat":"numeros_enganosos","hoy":{"S1":["revisar",["diagnostico","otro_estudio"]],"S2":["revisar",["diagnostico","hba1c","otro_estudio"]],"A":["candidato",[]]},"unica":{"S1":["revisar",["diagnostico","otro_estudio"]],"S2":["revisar",["diagnostico","hba1c","otro_estudio"]],"A":["candidato",[]]}},{"id":"PRU-11","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"abreviadas","hoy":{"S1":["no_candidato",["edad","diagnostico","hba1c","renal","insulina","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","embarazo","renal","insulina","otro_estudio"]],"A":["revisar",["embarazo"]]},"unica":{"S1":["no_candidato",["edad","diagnostico","hba1c","renal","insulina","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","embarazo","renal","insulina","otro_estudio"]],"A":["revisar",["embarazo"]]}},{"id":"PRU-12","est":"EST-01","conj":"prueba","real":"candidato","cat":"abreviadas","hoy":{"S1":["revisar",["diagnostico","hba1c","embarazo","renal","insulina","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","embarazo","renal","otro_estudio"]],"A":["revisar",["embarazo"]]},"unica":{"S1":["revisar",["diagnostico","hba1c","embarazo","renal","insulina","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","embarazo","renal","otro_estudio"]],"A":["revisar",["embarazo"]]}},{"id":"PRU-13","est":"EST-01","conj":"prueba","real":"candidato","cat":"datos_personales","hoy":{"S1":["revisar",["diagnostico","embarazo","otro_estudio"]],"S2":["revisar",["diagnostico","hba1c","otro_estudio"]],"A":["candidato",[]]},"unica":{"S1":["revisar",["diagnostico","embarazo","otro_estudio"]],"S2":["revisar",["diagnostico","hba1c","otro_estudio"]],"A":["candidato",[]]}},{"id":"PRU-14","est":"EST-01","conj":"prueba","real":"candidato","cat":"abreviadas","hoy":{"S1":["no_candidato",["edad","diagnostico","hba1c","renal","insulina"]],"S2":["revisar",["edad","diagnostico","hba1c","renal","otro_estudio"]],"A":["candidato",[]]},"unica":{"S1":["no_candidato",["edad","diagnostico","hba1c","renal","insulina"]],"S2":["revisar",["edad","diagnostico","hba1c","renal","otro_estudio"]],"A":["candidato",[]]}},{"id":"PRU-15","est":"EST-01","conj":"prueba","real":"revisar","cat":"fechas","hoy":{"S1":["candidato",["diagnostico"]],"S2":["no_candidato",["hba1c"]],"A":["no_candidato",["hba1c"]]},"unica":{"S1":["candidato",["diagnostico"]],"S2":["no_candidato",["hba1c"]],"A":["no_candidato",["hba1c"]]}},{"id":"PRU-16","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"fechas","hoy":{"S1":["no_candidato",["diagnostico","otro_estudio"]],"S2":["no_candidato",["diagnostico","hba1c","otro_estudio"]],"A":["no_candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico","otro_estudio"]],"S2":["no_candidato",["diagnostico","hba1c","otro_estudio"]],"A":["no_candidato",["hba1c"]]}},{"id":"PRU-17","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"otra_persona","hoy":{"S1":["no_candidato",["diagnostico","embarazo","otro_estudio"]],"S2":["no_candidato",["diagnostico","otro_estudio"]],"A":["no_candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico","embarazo","otro_estudio"]],"S2":["no_candidato",["diagnostico","otro_estudio"]],"A":["no_candidato",[]]}},{"id":"PRU-18","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"datos_personales","hoy":{"S1":["no_candidato",["diagnostico","embarazo"]],"S2":["no_candidato",["diagnostico"]],"A":["no_candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico","embarazo"]],"S2":["no_candidato",["diagnostico"]],"A":["no_candidato",[]]}},{"id":"PRU-19","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"negaciones","hoy":{"S1":["revisar",["diagnostico","embarazo","otro_estudio"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["no_candidato",[]]},"unica":{"S1":["revisar",["diagnostico","embarazo","otro_estudio"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["no_candidato",[]]}},{"id":"PRU-20","est":"EST-01","conj":"prueba","real":"revisar","cat":"fechas","hoy":{"S1":["no_candidato",["diagnostico","embarazo","otro_estudio"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]},"unica":{"S1":["no_candidato",["diagnostico","embarazo","otro_estudio"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]}},{"id":"PRU-21","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"dato_faltante","hoy":{"S1":["no_candidato",["edad","diagnostico","hba1c","renal"]],"S2":["no_candidato",["diagnostico"]],"A":["no_candidato",["otro_estudio"]]},"unica":{"S1":["no_candidato",["edad","diagnostico","hba1c","renal"]],"S2":["no_candidato",["diagnostico"]],"A":["no_candidato",[]]}},{"id":"PRU-22","est":"EST-01","conj":"prueba","real":"candidato","cat":"fechas","hoy":{"S1":["no_candidato",["embarazo","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","embarazo","otro_estudio"]],"A":["revisar",["embarazo"]]},"unica":{"S1":["no_candidato",["embarazo","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","embarazo","otro_estudio"]],"A":["revisar",["embarazo"]]}},{"id":"PRU-23","est":"EST-01","conj":"prueba","real":"revisar","cat":"abreviadas","hoy":{"S1":["revisar",["edad","diagnostico","hba1c","renal","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","renal","otro_estudio"]],"A":["revisar",[]]},"unica":{"S1":["revisar",["edad","diagnostico","hba1c","renal","otro_estudio"]],"S2":["revisar",["edad","diagnostico","hba1c","renal","otro_estudio"]],"A":["revisar",[]]}},{"id":"PRU-24","est":"EST-01","conj":"prueba","real":"revisar","cat":"dato_faltante","hoy":{"S1":["no_candidato",["diagnostico","hba1c","otro_estudio"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["revisar",[]]},"unica":{"S1":["no_candidato",["diagnostico","hba1c","otro_estudio"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["revisar",[]]}},{"id":"PRU-25","est":"EST-01","conj":"prueba","real":"revisar","cat":"datos_personales","hoy":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]},"unica":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico"]],"A":["revisar",[]]}},{"id":"PRU-26","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"datos_personales","hoy":{"S1":["no_candidato",["diagnostico"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["no_candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico"]],"S2":["revisar",["diagnostico","otro_estudio"]],"A":["no_candidato",[]]}},{"id":"PRU-27","est":"EST-01","conj":"prueba","real":"no_candidato","cat":"negaciones","hoy":{"S1":["no_candidato",["diagnostico","embarazo","otro_estudio"]],"S2":["no_candidato",["diagnostico"]],"A":["no_candidato",[]]},"unica":{"S1":["no_candidato",["diagnostico","embarazo","otro_estudio"]],"S2":["no_candidato",["diagnostico"]],"A":["no_candidato",[]]}},{"id":"PRU-28","est":"EST-01","conj":"prueba","real":"candidato","cat":"negaciones","hoy":{"S1":["revisar",["diagnostico"]],"S2":["revisar",["diagnostico"]],"A":["candidato",[]]},"unica":{"S1":["revisar",["diagnostico"]],"S2":["revisar",["diagnostico"]],"A":["candidato",[]]}},{"id":"E2P-01","est":"EST-02","conj":"prueba","real":"candidato","cat":"abreviadas","unica":{"S1":["no_candidato",["diagnostico","vfg","dialisis_trasplante","aine"]],"S2":["revisar",["edad","diagnostico","dialisis_trasplante","expectativa_vida"]],"A":["candidato",[]]},"hoy":{"S1":["no_candidato",["diagnostico","vfg","dialisis_trasplante","aine"]],"S2":["revisar",["edad","diagnostico","dialisis_trasplante","expectativa_vida"]],"A":["candidato",[]]}},{"id":"E2P-02","est":"EST-02","conj":"prueba","real":"candidato","cat":"negaciones","unica":{"S1":["no_candidato",["embarazo","aine"]],"S2":["revisar",["diagnostico","aine","expectativa_vida"]],"A":["candidato",[]]},"hoy":{"S1":["no_candidato",["embarazo","aine"]],"S2":["revisar",["diagnostico","aine","expectativa_vida"]],"A":["candidato",[]]}},{"id":"E2P-03","est":"EST-02","conj":"prueba","real":"candidato","cat":"otra_persona","unica":{"S1":["no_candidato",["diagnostico","dialisis_trasplante","embarazo","aine","expectativa_vida"]],"S2":["revisar",["edad","diagnostico","dialisis_trasplante","embarazo","expectativa_vida"]],"A":["revisar",["embarazo","aine"]]},"hoy":{"S1":["no_candidato",["diagnostico","dialisis_trasplante","embarazo","aine","expectativa_vida"]],"S2":["revisar",["edad","diagnostico","dialisis_trasplante","embarazo","expectativa_vida"]],"A":["candidato",[]]}},{"id":"E2P-04","est":"EST-02","conj":"prueba","real":"candidato","cat":"numeros_enganosos","unica":{"S1":["revisar",["diagnostico","dialisis_trasplante","aine","expectativa_vida"]],"S2":["revisar",["diagnostico","dialisis_trasplante","expectativa_vida"]],"A":["revisar",["aine","expectativa_vida"]]},"hoy":{"S1":["revisar",["diagnostico","dialisis_trasplante","aine","expectativa_vida"]],"S2":["revisar",["diagnostico","dialisis_trasplante","expectativa_vida"]],"A":["revisar",["expectativa_vida"]]}},{"id":"E2P-05","est":"EST-02","conj":"prueba","real":"no_candidato","cat":"abreviadas","unica":{"S1":["revisar",["edad","diagnostico","dialisis_trasplante","embarazo"]],"S2":["revisar",["edad","diagnostico","dialisis_trasplante","embarazo"]],"A":["no_candidato",["embarazo"]]},"hoy":{"S1":["revisar",["edad","diagnostico","dialisis_trasplante","embarazo"]],"S2":["revisar",["edad","diagnostico","dialisis_trasplante","embarazo"]],"A":["no_candidato",["embarazo"]]}},{"id":"E2P-06","est":"EST-02","conj":"prueba","real":"no_candidato","cat":"fechas","unica":{"S1":["revisar",["diagnostico","vfg"]],"S2":["revisar",["diagnostico","vfg"]],"A":["revisar",["vfg"]]},"hoy":{"S1":["revisar",["diagnostico","vfg"]],"S2":["revisar",["diagnostico","vfg"]],"A":["revisar",["vfg"]]}},{"id":"E2P-07","est":"EST-02","conj":"prueba","real":"no_candidato","cat":"negaciones","unica":{"S1":["no_candidato",["diagnostico","vfg","dialisis_trasplante","embarazo"]],"S2":["no_candidato",["edad","diagnostico","dialisis_trasplante","expectativa_vida"]],"A":["no_candidato",["edad","diagnostico","dialisis_trasplante","expectativa_vida"]]},"hoy":{"S1":["no_candidato",["diagnostico","vfg","dialisis_trasplante","embarazo"]],"S2":["no_candidato",["edad","diagnostico","dialisis_trasplante","expectativa_vida"]],"A":["no_candidato",["edad","diagnostico","dialisis_trasplante","expectativa_vida"]]}},{"id":"E2P-08","est":"EST-02","conj":"prueba","real":"revisar","cat":"dato_faltante","unica":{"S1":["no_candidato",["vfg","aine"]],"S2":["revisar",["expectativa_vida"]],"A":["revisar",["aine"]]},"hoy":{"S1":["no_candidato",["vfg","aine"]],"S2":["revisar",["expectativa_vida"]],"A":["revisar",[]]}},{"id":"E2P-09","est":"EST-02","conj":"prueba","real":"revisar","cat":"datos_personales","unica":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico","expectativa_vida"]],"A":["revisar",[]]},"hoy":{"S1":["revisar",["diagnostico","embarazo"]],"S2":["revisar",["diagnostico","expectativa_vida"]],"A":["revisar",[]]}},{"id":"E2P-10","est":"EST-02","conj":"prueba","real":"revisar","cat":"fechas","unica":{"S1":["no_candidato",["edad","diagnostico","dialisis_trasplante","aine"]],"S2":["no_candidato",["edad","vfg","dialisis_trasplante","aine","expectativa_vida"]],"A":["candidato",["diagnostico"]]},"hoy":{"S1":["no_candidato",["edad","diagnostico","dialisis_trasplante","aine"]],"S2":["no_candidato",["edad","vfg","dialisis_trasplante","aine","expectativa_vida"]],"A":["revisar",[]]}}],"borradores":{"EST-01":{"criterios":[{"id":"edad","texto":"Edad de 40 a 75 años.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["años"],true,false],["minimo",40,true,false],["maximo",75,true,false],["incluye_limites",true,false,false],["numero_antes",true,false,false],["ejemplo","«paciente de 58 años» → cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["edad","años"],true,false],["unidad","años",true,true],["minimo",40,true,false],["maximo",75,true,false],["incluye_limites",true,false,false],["ejemplo","«paciente de 58 años» → cumple",true,false]],"pendientes":["el ejemplo «paciente de 58 años» da sin_info, se esperaba cumple"],"id":"edad"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["años"],true,false],["unidad","años",true,true],["minimo",40,true,false],["maximo",75,true,false],["incluye_limites",true,false,false],["numero_antes",true,false,false],["ejemplo","«paciente de 58 años» → cumple",true,false]],"pendientes":[],"id":"edad"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["edad"],true,false],["unidad","años",true,true],["minimo",40,true,false],["maximo",75,true,false],["incluye_limites",true,false,false],["numero_antes",true,false,false],["aplica_si",{"sexo_biologico":["1","2"],"edad_maxima":75},false,true],["pregunta","¿La edad del paciente está entre 40 y 75 años?",false,false],["ejemplo","«paciente de 58 años» → cumple",true,false]],"pendientes":["aplica según edad, pero ningún criterio entrega la edad","el ejemplo «paciente de 58 años» da sin_info, se esperaba cumple"],"id":"edad"}}},{"id":"diagnostico","texto":"Diabetes tipo 2 diagnosticada hace 1 año o más.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["diabetes mellitus tipo 2","diabetes tipo 2"],true,false],["minimo_meses",12,true,false],["sinonimos",["DM2","DM tipo 2"],false,false],["equivalentes.no_cumple",["diabetes mellitus tipo 1","diabetes tipo 1","DM1"],false,false],["ejemplo","«diabetes mellitus tipo 2 diagnosticada en marzo de 2020» → cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["diabetes tipo 2","diabetes mellitus tipo 2"],true,false],["minimo_meses",12,true,false],["sinonimos",["DM2"],false,false],["ejemplo","«diabetes mellitus tipo 2 diagnosticada en marzo de 2020» → cumple",true,false]],"pendientes":[],"id":"diabetes_tipo_2_antiguedad"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["diabetes tipo 2","diabetes mellitus tipo 2"],true,false],["minimo_meses",12,true,false],["sinonimos",["DM2","DMT2"],false,false],["equivalentes.cumple",["E11"],true,false],["ejemplo","«diabetes mellitus tipo 2 diagnosticada en marzo de 2020» → cumple",true,false]],"pendientes":[],"id":"diabetes_tipo_2"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["diabetes tipo 2","diagnosticada"],true,false],["minimo",12,true,true],["minimo_meses",12,true,false],["pregunta","¿La diabetes tipo 2 fue diagnosticada hace 1 año o más?",false,false],["ejemplo","«diabetes mellitus tipo 2 diagnosticada en marzo de 2020» → cumple",true,false]],"pendientes":[],"id":"antiguedad_diabetes"}}},{"id":"hba1c","texto":"HbA1c entre 7,5 % y 10,0 %.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["HbA1c","hemoglobina glicosilada"],true,false],["unidad","%",true,false],["minimo",7.5,true,false],["maximo",10.0,true,false],["incluye_limites",true,false,false],["sinonimos",["A1c","Hb glicada"],false,false],["ejemplo","«HbA1c 8,4 %» → cumple",true,false],["ejemplo","«hemoglobina glicosilada 8,4» → cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["HbA1c","hemoglobina glicosilada"],true,false],["unidad","%",true,false],["minimo",7.5,true,false],["maximo",10.0,true,false],["incluye_limites",true,false,false],["sinonimos",["hemoglobina glicosilada"],true,false],["ejemplo","«HbA1c 8,4 %» → cumple",true,false],["ejemplo","«hemoglobina glicosilada 8,4» → cumple",true,false]],"pendientes":[],"id":"hba1c"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["HbA1c","hemoglobina glicosilada"],true,false],["unidad","%",true,false],["minimo",7.5,true,false],["maximo",10.0,true,false],["incluye_limites",true,false,false],["sinonimos",["hemoglobina glicosilada"],true,false],["ejemplo","«HbA1c 8,4 %» → cumple",true,false],["ejemplo","«hemoglobina glicosilada 8,4» → cumple",true,false]],"pendientes":[],"id":"hba1c"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["HbA1c","hemoglobina glicosilada"],true,false],["unidad","%",true,false],["minimo",7.5,true,false],["maximo",10.0,true,false],["incluye_limites",true,false,false],["pregunta","¿El valor de HbA1c está entre 7.5 % y 10.0 %?",false,false],["ejemplo","«HbA1c 8,4 %» → cumple",true,false]],"pendientes":[],"id":"hba1c"}}},{"id":"embarazo","texto":"Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo","embarazada","gestación"],false,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50,"edad_segun":"edad"},false,false],["pregunta","¿La paciente está embarazada actualmente?",false,false],["aclaraciones",["No cuentan los embarazos anteriores ni un atraso menstrual sin test."],false,false],["equivalentes.no_cumple",["histerectomía","menopausia"],false,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo"],true,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50,"edad_segun":"edad"},false,false],["pregunta","¿La persona está embarazada?",false,false],["aclaraciones",["No aplica si la persona es hombre.","No aplica si la persona tiene más de 50 años."],false,false]],"pendientes":[],"id":"embarazo"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo"],true,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50,"edad_segun":"edad"},false,false],["pregunta","¿La persona está embarazada?",false,false],["aclaraciones",["Si la persona es hombre o tiene más de 50 años, este criterio no aplica."],true,false]],"pendientes":[],"id":"embarazo"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo"],true,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50},false,false],["pregunta","¿La persona está embarazada?",false,false],["aclaraciones",["Este criterio no aplica si el paciente es hombre o tiene más de 50 años."],false,false],["ejemplo","«embarazo» → cumple",true,false]],"pendientes":["aplica según edad, pero ningún criterio entrega la edad"],"id":"embarazo"}}},{"id":"renal","texto":"Insuficiencia renal grave (velocidad de filtración glomerular, VFG, menor de 30 mL/min).","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","rango_numerico",false,false],["terminos",["VFG","velocidad de filtración glomerular"],true,false],["unidad","mL/min",true,false],["maximo",30,true,false],["incluye_limites",false,false,false],["sinonimos",["TFG","VFGe"],false,false],["equivalentes.cumple",["ERC etapa 4","ERC etapa 5","diálisis","hemodiálisis"],false,false],["equivalentes.no_cumple",["ERC etapa 1","ERC etapa 2","ERC etapa 3"],false,false],["ejemplo","«VFG estimada 72 mL/min» → no_cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","rango_numerico",false,false],["terminos",["insuficiencia renal grave","velocidad de filtración glomerular","VFG"],true,false],["unidad","mL/min",true,false],["maximo",30,true,false],["incluye_limites",false,false,false],["sinonimos",["filtrado glomerular","FG"],false,false],["aclaraciones",["La exclusión corresponde a VFG menor de 30 mL/min."],false,false],["ejemplo","«VFG estimada 72 mL/min» → no_cumple",true,false]],"pendientes":[],"id":"insuficiencia_renal_grave"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","rango_numerico",false,false],["terminos",["VFG","velocidad de filtración glomerular"],true,false],["unidad","mL/min",true,false],["maximo",30,true,false],["incluye_limites",false,false,false],["sinonimos",["TFG"],false,false],["aclaraciones",["velocidad de filtración glomerular, VFG"],true,false],["equivalentes.cumple",["insuficiencia renal grave"],true,false],["ejemplo","«VFG estimada 72 mL/min» → no_cumple",true,false]],"pendientes":[],"id":"insuficiencia_renal_grave"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","rango_numerico",false,false],["terminos",["insuficiencia renal","VFG"],true,false],["unidad","mL/min",true,false],["maximo",30,true,false],["incluye_limites",false,false,false],["pregunta","¿La VFG es menor de 30 mL/min?",false,false],["ejemplo","«VFG estimada 72 mL/min» → no_cumple",true,false]],"pendientes":[],"id":"insuficiencia_renal"}}},{"id":"insulina","texto":"Uso de insulina.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["insulina"],true,false],["lista_de_medicamentos",true,false,false],["sinonimos",["glargina","Lantus","NPH","detemir"],false,false],["pregunta","¿El paciente usa insulina actualmente?",false,false],["aclaraciones",["No cuentan la insulina de familiares","la suspendida ni la solo propuesta."],false,false],["ejemplo","«No usa insulina» → no_cumple",true,false],["ejemplo","«sin insulina» → no_cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["insulina"],true,false],["lista_de_medicamentos",true,false,false],["pregunta","¿La persona usa insulina?",false,false],["aclaraciones",["Una lista de medicamentos puede indicar si usa o no insulina."],false,false],["equivalentes.cumple",["usa insulina","con insulina"],false,false],["equivalentes.no_cumple",["no usa insulina","sin insulina"],true,false],["ejemplo","«No usa insulina» → no_cumple",true,false],["ejemplo","«sin insulina» → no_cumple",true,false],["ejemplo","«una lista de medicamentos con o sin insulina» → sin_info",true,false]],"pendientes":["el ejemplo «No usa insulina» da cumple, se esperaba no_cumple","el ejemplo «una lista de medicamentos con o sin insulina» da no_cumple, se esperaba sin_info"],"id":"uso_insulina"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["insulina"],true,false],["lista_de_medicamentos",true,false,false],["pregunta","¿La persona usa insulina?",false,false],["ejemplo","«No usa insulina» → no_cumple",true,false],["ejemplo","«sin insulina» → no_cumple",true,false],["ejemplo","«una lista de medicamentos con o sin insulina» → sin_info",true,false]],"pendientes":["el ejemplo «una lista de medicamentos con o sin insulina» da no_cumple, se esperaba sin_info"],"id":"uso_insulina"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["insulina"],true,false],["lista_de_medicamentos",true,false,false],["pregunta","¿El paciente usa insulina?",false,false],["ejemplo","«No usa insulina» → no_cumple",true,false]],"pendientes":[],"id":"uso_insulina"}}},{"id":"otro_estudio","texto":"Participación en otro estudio clínico en los últimos 6 meses.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["estudio clínico","ensayo clínico","estudio","ensayo"],false,false],["ventana_meses",6,true,false],["no_cuentan",["estudio del sueño","estudio de imágenes","estudio de imagen"],false,false],["contexto",["particip","ingres","enrol"],false,false],["pregunta","¿El paciente participa o participó en otro estudio clínico en los últimos 6 meses?",false,false],["aclaraciones",["No cuenta si fue invitado","pero no ingresó."],false,false],["ejemplo","«No participa en otros estudios clínicos» → no_cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["participación","estudio clínico"],true,false],["minimo_meses",6,true,true],["ventana_meses",6,true,false],["sinonimos",["ensayo clínico"],false,false],["pregunta","¿La persona participó en otro estudio clínico en los últimos 6 meses?",false,false],["equivalentes.no_cumple",["no participa en otros estudios clínicos"],true,false],["ejemplo","«No participa en otros estudios clínicos» → no_cumple",true,false]],"pendientes":[],"id":"participacion_otro_estudio"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["estudio clínico","estudios clínicos"],true,false],["ventana_meses",6,true,false],["sinonimos",["ensayo clínico"],false,false],["pregunta","¿La persona participa o participó en otro estudio clínico en los últimos 6 meses?",false,false],["ejemplo","«No participa en otros estudios clínicos» → no_cumple",true,false]],"pendientes":[],"id":"otro_estudio_clinico"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["otro estudio clínico"],true,false],["minimo_meses",6,true,true],["ventana_meses",6,true,false],["pregunta","¿El paciente participa en otro estudio clínico en los últimos 6 meses?",false,false],["ejemplo","«No participa en otros estudios clínicos» → no_cumple",true,false]],"pendientes":[],"id":"otro_estudio"}}}],"resumen":{"GPT-6 Luna · prompt v1":{"campos":"74/77","pendientes":3,"s2":"13/30","perdidos":3},"GPT-6 Luna · prompt v2":{"campos":"76/77","pendientes":1,"s2":"25/30","perdidos":0},"MedGemma 2 · prompt v1":{"campos":"73/77","pendientes":3,"s2":"14/30","perdidos":0}}},"EST-02":{"criterios":[{"id":"edad","texto":"Edad de 45 a 80 años.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["años"],true,false],["minimo",45,true,false],["maximo",80,true,false],["incluye_limites",true,false,false],["numero_antes",true,false,false],["ejemplo","«paciente de 63 años» → cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["edad","años"],true,false],["unidad","años",true,true],["minimo",45,true,false],["maximo",80,true,false],["incluye_limites",true,false,false],["ejemplo","«paciente de 63 años» → cumple",true,false]],"pendientes":["el ejemplo «paciente de 63 años» da sin_info, se esperaba cumple"],"id":"edad"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["años"],true,false],["unidad","años",true,true],["minimo",45,true,false],["maximo",80,true,false],["incluye_limites",true,false,false],["numero_antes",true,false,false],["ejemplo","«paciente de 63 años» → cumple",true,false]],"pendientes":[],"id":"edad"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["edad"],true,false],["unidad","años",true,true],["minimo",45,true,false],["maximo",80,true,false],["incluye_limites",true,false,false],["numero_antes",true,false,false],["aplica_si",{"sexo_biologico":["1","2"],"edad_maxima":80},false,true],["pregunta","¿La edad del paciente está entre 45 y 80 años?",false,false],["aclaraciones",["Los límites 45 y 80 cuentan."],false,false],["ejemplo","«paciente de 63 años» → cumple",true,false]],"pendientes":["aplica según edad, pero ningún criterio entrega la edad","el ejemplo «paciente de 63 años» da sin_info, se esperaba cumple"],"id":"edad"}}},{"id":"diagnostico","texto":"Enfermedad renal crónica diagnosticada hace 6 meses o más.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["enfermedad renal crónica"],true,false],["minimo_meses",6,true,false],["sinonimos",["ERC"],true,false],["ejemplo","«enfermedad renal crónica diagnosticada en 2021» → cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["enfermedad renal crónica","ERC"],true,false],["minimo_meses",6,true,false],["sinonimos",["enfermedad renal crónica","ERC"],true,false],["aclaraciones",["La fecha de referencia es 16-12-2026."],false,false],["ejemplo","«enfermedad renal crónica diagnosticada en 2021» → cumple",true,false],["ejemplo","«ERC etapa 3b desde 2021» → cumple",true,false]],"pendientes":[],"id":"erc_antiguedad"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["enfermedad renal crónica","ERC"],true,false],["minimo_meses",6,true,false],["sinonimos",["N18"],true,false],["aclaraciones",["Fecha de referencia: 16-12-2026."],true,false],["equivalentes.cumple",["ERC etapa 3b"],true,false],["ejemplo","«enfermedad renal crónica diagnosticada en 2021» → cumple",true,false],["ejemplo","«ERC etapa 3b desde 2021» → cumple",true,false]],"pendientes":[],"id":"erc_antiguedad"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","antiguedad",false,false],["terminos",["enfermedad renal crónica","ERC"],true,false],["minimo_meses",6,true,false],["pregunta","¿La enfermedad renal crónica fue diagnosticada hace 6 meses o más?",false,false],["aclaraciones",["Se considera el diagnóstico de ERC (N18)."],false,false],["ejemplo","«enfermedad renal crónica diagnosticada en 2021» → cumple",true,false]],"pendientes":[],"id":"enfermedad_renal_cronica"}}},{"id":"vfg","texto":"VFG entre 30 y 59 mL/min.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["VFG","velocidad de filtración glomerular"],false,false],["unidad","mL/min",true,false],["minimo",30,true,false],["maximo",59,true,false],["incluye_limites",true,false,false],["sinonimos",["TFG","VFGe"],false,false],["aclaraciones",["Si hay varias mediciones con fecha","vale la más reciente."],true,false],["equivalentes.cumple",["ERC etapa 3","ERC etapa 3a","ERC etapa 3b"],false,false],["equivalentes.no_cumple",["ERC etapa 1","ERC etapa 2","ERC etapa 4","ERC etapa 5"],false,false],["ejemplo","«VFG 42 mL/min» → cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["VFG","filtrado glomerular"],false,false],["unidad","mL/min",true,false],["minimo",30,true,false],["maximo",59,true,false],["incluye_limites",true,false,false],["sinonimos",["tasa de filtración glomerular"],false,false],["aclaraciones",["Los límites 30 y 59 cuentan.","Si hay varias mediciones con fecha, vale la más reciente."],true,false],["ejemplo","«VFG 42 mL/min» → cumple",true,false]],"pendientes":[],"id":"vfg"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["VFG"],true,false],["unidad","mL/min",true,false],["minimo",30,true,false],["maximo",59,true,false],["incluye_limites",true,false,false],["sinonimos",["filtrado glomerular"],false,false],["aclaraciones",["Los límites 30 y 59 cuentan.","Si hay varias mediciones con fecha, vale la más reciente."],true,false],["ejemplo","«VFG 42 mL/min» → cumple",true,false]],"pendientes":[],"id":"vfg"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","inclusion",true,false],["clase","rango_numerico",false,false],["terminos",["VFG"],true,false],["unidad","mL/min",true,false],["minimo",30,true,false],["maximo",59,true,false],["incluye_limites",true,false,false],["pregunta","¿El VFG está entre 30 y 59 mL/min?",false,false],["aclaraciones",["Los límites 30 y 59 cuentan. Si hay varias mediciones, se usa la más reciente."],false,false],["ejemplo","«VFG 42 mL/min» → cumple",true,false]],"pendientes":[],"id":"vfg"}}},{"id":"dialisis_trasplante","texto":"Diálisis o trasplante renal.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["diálisis","hemodiálisis","peritoneodiálisis","trasplante renal","trasplante de riñón"],true,false],["pregunta","¿El paciente está en diálisis o recibió un trasplante de riñón?",false,false],["aclaraciones",["No cuenta si solo se conversa","se evalúa o se prepara para el futuro."],true,false],["ejemplo","«no está en diálisis» → no_cumple",true,false],["ejemplo","«sin trasplante renal» → no_cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["diálisis","trasplante renal"],true,false],["sinonimos",["hemodiálisis","peritoneodiálisis","trasplante de riñón"],true,false],["pregunta","¿La persona está en diálisis o recibió un trasplante de riñón?",false,false],["aclaraciones",["Cuenta si está en hemodiálisis o peritoneodiálisis, o si recibió un trasplante de riñón.","No cuenta si solo se conversa, se evalúa o se prepara para el futuro."],false,false],["equivalentes.cumple",["está en diálisis","recibió un trasplante de riñón"],true,false],["equivalentes.no_cumple",["solo se conversa, se evalúa o se prepara para el futuro"],true,false],["ejemplo","«no está en diálisis» → no_cumple",true,false],["ejemplo","«sin trasplante renal» → no_cumple",true,false]],"pendientes":["el ejemplo «no está en diálisis» da cumple, se esperaba no_cumple"],"id":"dialisis_trasplante_renal"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["diálisis","hemodiálisis","peritoneodiálisis","trasplante renal"],true,false],["sinonimos",["trasplante de riñón"],true,false],["pregunta","¿La persona está en diálisis o recibió un trasplante de riñón?",false,false],["aclaraciones",["Cuenta si la persona está en diálisis (hemodiálisis o peritoneodiálisis) o recibió un trasplante de riñón.","No cuenta si solo se conversa, se evalúa o se prepara para el futuro."],true,false],["equivalentes.cumple",["hemodiálisis","peritoneodiálisis"],true,false],["ejemplo","«no está en diálisis» → no_cumple",true,false],["ejemplo","«sin trasplante renal» → no_cumple",true,false]],"pendientes":[],"id":"dialisis_trasplante_renal"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["diálisis","trasplante renal"],true,false],["pregunta","¿El paciente está en diálisis o ha recibido un trasplante renal?",false,false],["aclaraciones",["No cuenta si solo se conversa, se evalúa o se prepara para el futuro."],true,false],["ejemplo","«no está en diálisis» → no_cumple",true,false]],"pendientes":[],"id":"di_trasplante"}}},{"id":"embarazo","texto":"Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo","embarazada","gestación"],false,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50,"edad_segun":"edad"},false,false],["pregunta","¿La paciente está embarazada actualmente?",false,false],["aclaraciones",["No cuentan los embarazos anteriores ni un atraso menstrual sin test.","Una histerectomía o la menopausia descartan el embarazo."],false,false],["equivalentes.no_cumple",["histerectomía","menopausia"],false,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo"],true,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50,"edad_segun":"edad"},false,false],["pregunta","¿La persona está embarazada?",false,false],["aclaraciones",["No aplica a hombres ni a personas mayores de 50 años."],false,false]],"pendientes":[],"id":"embarazo"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo"],true,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50,"edad_segun":"edad"},false,false],["pregunta","¿La persona está embarazada?",false,false],["aclaraciones",["Si la persona es hombre o tiene más de 50 años, este criterio no aplica."],true,false]],"pendientes":[],"id":"embarazo"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["embarazo"],true,false],["aplica_si",{"sexo_biologico":["2"],"edad_maxima":50},false,false],["pregunta","¿La persona está embarazada?",false,false],["aclaraciones",["Este criterio no aplica si el paciente es hombre o tiene más de 50 años."],false,false],["ejemplo","«paciente de 63 años» → no_cumple",true,false]],"pendientes":["aplica según edad, pero ningún criterio entrega la edad","el ejemplo «paciente de 63 años» da sin_info, se esperaba no_cumple"],"id":"embarazo"}}},{"id":"aine","texto":"Uso crónico de antiinflamatorios no esteroidales (AINE).","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["AINE","antiinflamatorio no esteroidal","antiinflamatorios no esteroidales","ibuprofeno","naproxeno","diclofenaco","ketoprofeno","ketorolaco","meloxicam","celecoxib","nimesulida"],false,false],["lista_de_medicamentos",true,false,false],["pregunta","¿El paciente usa AINE de forma habitual (diaria o casi diaria)?",false,false],["aclaraciones",["No cuentan el uso ocasional por unos días ni los AINE ya suspendidos.","Si la nota trae la lista de medicamentos actuales y no hay ningún AINE en ella","no los usa."],false,false],["ejemplo","«no usa AINE» → no_cumple",true,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["antiinflamatorios no esteroidales","AINE"],true,false],["lista_de_medicamentos",true,false,false],["sinonimos",["antiinflamatorios no esteroideos","NSAID"],false,false],["pregunta","¿La persona usa AINE de forma habitual, diaria o casi diaria?",false,false],["aclaraciones",["Cuenta el uso habitual, diario o casi diario.","No cuentan el uso ocasional por unos días ni los AINE ya suspendidos."],true,false],["equivalentes.cumple",["uso habitual de AINE","uso diario de AINE","uso casi diario de AINE"],false,false],["equivalentes.no_cumple",["uso ocasional por unos días","AINE ya suspendidos"],true,false],["ejemplo","«no usa AINE» → no_cumple",true,false],["ejemplo","«ibuprofeno» → sin_info",true,false],["ejemplo","«naproxeno» → sin_info",true,false],["ejemplo","«diclofenaco» → sin_info",true,false]],"pendientes":[],"id":"uso_cronico_aine"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["AINE","antiinflamatorios no esteroidales","ibuprofeno","naproxeno","diclofenaco"],true,false],["lista_de_medicamentos",true,false,false],["sinonimos",["antiinflamatorios no esteroideos"],false,false],["pregunta","¿La persona usa AINE de forma habitual, diaria o casi diaria?",false,false],["aclaraciones",["Cuenta el uso habitual, diario o casi diario.","No cuentan el uso ocasional por unos días ni los AINE ya suspendidos."],true,false],["ejemplo","«no usa AINE» → no_cumple",true,false],["ejemplo","«ibuprofeno» → sin_info",true,false],["ejemplo","«naproxeno» → sin_info",true,false],["ejemplo","«diclofenaco» → sin_info",true,false]],"pendientes":["el ejemplo «ibuprofeno» da cumple, se esperaba sin_info","el ejemplo «naproxeno» da cumple, se esperaba sin_info","el ejemplo «diclofenaco» da cumple, se esperaba sin_info"],"id":"uso_cronico_aine"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","presencia",false,false],["terminos",["antiinflamatorios no esteroidales","AINE"],true,false],["lista_de_medicamentos",true,false,false],["sinonimos",["ibuprofeno","naproxeno","diclofenaco"],true,false],["pregunta","¿El paciente usa AINE de forma habitual, diaria o casi diaria?",false,false],["aclaraciones",["No cuentan el uso ocasional por unos días ni los ya suspendidos."],false,false],["ejemplo","«no usa AINE» → no_cumple",true,false]],"pendientes":[],"id":"aine"}}},{"id":"expectativa_vida","texto":"Expectativa de vida menor a 1 año.","fuentes":{"A mano (aprobado)":{"lineas":[["tipo","exclusion",true,false],["clase","abierto",false,false],["terminos",["expectativa de vida","pronóstico vital","enfermedad terminal","cuidados paliativos"],false,false],["pregunta","¿Según lo escrito por el médico, la expectativa de vida del paciente es menor a 1 año?",false,false],["aclaraciones",["La estima el médico tratante y debe estar escrita en la nota","por ejemplo una enfermedad terminal o cuidados paliativos."],false,false]],"pendientes":[]},"GPT-6 Luna · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","rango_numerico",false,true],["terminos",["expectativa de vida","pronóstico de vida"],false,false],["unidad","años",true,true],["maximo",1,true,true],["incluye_limites",false,false,true],["aclaraciones",["La estima el médico tratante y debe estar escrita en la nota.","Si la nota no dice nada al respecto, queda sin información."],false,false],["equivalentes.cumple",["enfermedad terminal","cuidados paliativos"],true,false],["equivalentes.no_cumple",["sin enfermedades que limiten su expectativa de vida a corto plazo"],true,false],["ejemplo","«sin enfermedades que limiten su expectativa de vida a corto plazo» → no_cumple",true,false]],"pendientes":[],"id":"expectativa_vida_menor_un_ano"},"GPT-6 Luna · prompt v2":{"lineas":[["tipo","exclusion",true,false],["clase","abierto",false,false],["terminos",["expectativa de vida"],true,false],["pregunta","¿El médico tratante estima que la expectativa de vida de la persona es menor a 1 año?",false,false],["aclaraciones",["La estima el médico tratante y debe estar escrita en la nota (por ejemplo, una enfermedad terminal o cuidados paliativos).","Si la nota no dice nada al respecto, queda «sin información»."],true,false],["ejemplo","«sin enfermedades que limiten su expectativa de vida a corto plazo» → no_cumple",true,false]],"pendientes":["el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple"],"id":"expectativa_vida"},"MedGemma 2 · prompt v1":{"lineas":[["tipo","exclusion",true,false],["clase","rango_numerico",false,true],["terminos",["expectativa de vida"],true,false],["unidad","años",true,true],["maximo",1,true,true],["incluye_limites",true,false,true],["pregunta","¿La expectativa de vida es menor a 1 año?",false,false],["aclaraciones",["Se estima por el médico tratante y debe estar escrita en la nota."],false,false],["ejemplo","«sin enfermedades que limiten su expectativa de vida a corto plazo» → no_cumple",true,false]],"pendientes":["el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple"],"id":"expectativa_vida"}}}],"resumen":{"GPT-6 Luna · prompt v1":{"campos":"71/77","pendientes":2,"s2":null,"perdidos":null},"GPT-6 Luna · prompt v2":{"campos":"76/77","pendientes":4,"s2":null,"perdidos":null},"MedGemma 2 · prompt v1":{"campos":"71/77","pendientes":5,"s2":null,"perdidos":null}}}}};
+/* DATOS_MEDICION:fin */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const el=(t,a={},html='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=html;return e;};
 const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
+const M=t=>`<span class="mask">${t}</span>`;
+let EST='EST-01';
 
 /* nav */
 const links=$$('nav a'), secs=links.map(a=>$(a.getAttribute('href')));
@@ -299,198 +298,251 @@ function marcar(){const y=scrollY+120;let k=0;secs.forEach((s,i)=>{if(s.offsetTo
 addEventListener('scroll',marcar,{passive:true});marcar();
 
 /* ===== 1. flujo ===== */
+const NORMAL=['estudio','nota','mask','orac','barrera','modelo','fusion','res','ficha','aviso','persona'];
+const SIN_JEV=['estudio','nota','mask','orac','barrera','reglas','fusion','res','ficha','aviso','persona'];
+const noReglas='No se usan: hay conexión y la solicitud pasó la barrera.';
 const EJ={
- 'NOTA-028':{tab:'NOTA-028 · usa insulina',
-  estudio:'insulina: exclusión · términos [insulina, glargina…] · umbrales 0,80 / 0,90',
+ 'NOTA-003':{est:'EST-01',tab:'NOTA-003',sub:'candidato',camino:NORMAL,
+  resumen:'El caso simple: todo está escrito y todo calza. Termina en un aviso para el médico.',
+  estudio:'hba1c: inclusión · términos [HbA1c, hemoglobina glicosilada] · rango 7,5–10 %',
+  nota:'PAC-303 · hombre · 11 oraciones<br>«…Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O03 Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019…<br><span class="hl">O04 Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.</span>',
+  barrera:'Sin teléfonos, correos, RUT ni nombres detectados → <b>sale</b>.',
+  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>, 1,00<br>(14 preguntas: 2 por criterio)',
+  reglas:noReglas,
+  fusion:'El código lee 9,1 en O04 → dentro de 7,5–10 → hba1c = <b>cumple</b>. Igual con los otros 6 criterios.',
+  res:chip('favor','Posible candidato')+' 3 inclusiones, ninguna exclusión',
+  ficha:'7 criterios, cada uno con su cita literal<br>hba1c: «Exámenes recientes: HbA1c 9,1 %, …»',
+  aviso:'«PAC-303 podría ser candidato para EST-01 (E11). Cumple: edad, diagnóstico de DM2, HbA1c. Sin exclusión por: embarazo, función renal, insulina, otro estudio. Vea las citas en la ficha. Usted decide…» (35 palabras)',
+  persona:'El médico decide si conversa con el paciente.'},
+ 'NOTA-025':{est:'EST-01',tab:'NOTA-025',sub:'falta un dato',camino:NORMAL,
+  resumen:'Falta la HbA1c: el asistente no la inventa. El criterio queda «sin información» y la nota va a revisión (CA4).',
+  estudio:'hba1c: inclusión · términos [HbA1c, hemoglobina glicosilada] · rango 7,5–10 %',
+  nota:'PAC-325 · mujer · 11 oraciones<br>«…Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O03 Antecedentes: Diabetes mellitus tipo 2…<br><span class="hl">O04 Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL.</span><br>(ninguna dice HbA1c)',
+  barrera:'Nada personal → <b>sale</b>.',
+  modelo:'¿Qué oración informa la HbA1c? → <b>ninguna</b><br>¿Qué dice la nota? → <b>no lo dice</b>, 1,00',
+  reglas:noReglas,
+  fusion:'Jev no encontró el dato → hba1c = <b>sin información</b>. No hay umbral que mirar.',
+  res:chip('falta','Revisar')+' falta HbA1c y nada lo descarta',
+  ficha:'HbA1c: sin información<br>→ va a datos_faltantes.csv del equipo científico',
+  aviso:'«PAC-325 requiere revisión para EST-01 (E11). Cumple: edad, diagnóstico de DM2. … Falta verificar: HbA1c. …» (36 palabras)',
+  persona:'El médico decide si pide el examen.'},
+ 'NOTA-028':{est:'EST-01',tab:'NOTA-028',sub:'usa insulina',camino:NORMAL,
+  resumen:'Una exclusión se da: usa insulina. Para descartar, Jev debe superar el umbral más exigente (0,90) (CA5).',
+  estudio:'insulina: exclusión · términos [insulina, glargina…] · lista de medicamentos',
   nota:'PAC-328 · mujer · 11 oraciones<br>«…Medicamentos: metformina 850 mg cada 12 horas, insulina glargina 20 UI cada noche…»',
   mask:'Sin datos personales: pasa igual.',
   orac:'O05 Función renal: … VFG estimada 73 mL/min.<br><span class="hl">O06 Medicamentos: metformina 850 mg…, insulina glargina 20 UI cada noche…</span><br>O07 Test de embarazo negativo.',
-  reglas:'<span class="small">solo sin conexión</span><br>insulina → <b>usa</b> · firme · O06',
-  modelo:'¿Usa insulina? → <b>usa</b>, 1,00<br>evidencia → O06',
-  fusion:'1,00 ≥ 0,90 (umbral descarta) → insulina = <b>cumple</b> (la exclusión se da)',
+  barrera:'Nada personal → <b>sale</b>.',
+  modelo:'¿Usa insulina actualmente? → <b>sí</b>, 1,00<br>evidencia → O06',
+  reglas:noReglas,
+  fusion:'«Sí» deja fuera a la persona → umbral descarta: 1,00 ≥ 0,90 → insulina = <b>cumple</b> (la exclusión se da)',
   res:chip('descarta','No candidato')+' una exclusión se da',
   ficha:'Usa insulina (excluye)<br>cita: «Medicamentos: … insulina glargina 20 UI cada noche…»',
   aviso:'No se genera.',
   persona:'Nada que decidir: no hubo aviso.'},
- 'NOTA-025':{tab:'NOTA-025 · falta HbA1c',
-  estudio:'hba1c: inclusión · términos [HbA1c, hemoglobina glicosilada] · rango 7,5–10',
-  nota:'PAC-325 · mujer · 11 oraciones<br>«…Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL…»',
-  mask:'Sin datos personales: pasa igual.',
-  orac:'O03 Antecedentes: Diabetes mellitus tipo 2…<br><span class="hl">O04 Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL.</span><br>(ninguna dice HbA1c)',
-  reglas:'<span class="small">solo sin conexión</span><br>hba1c → <b>nada</b>: no está el término',
-  modelo:'¿Qué dice la nota? → <b>no lo dice</b>, 1,00',
-  fusion:'Jev no encontró el dato → hba1c = <b>sin información</b>',
-  res:chip('falta','Revisar')+' falta HbA1c y nada lo descarta',
-  ficha:'HbA1c: sin información<br>→ va a datos_faltantes.csv del equipo científico',
-  aviso:'«PAC-325: podría calificar para EST-01, pero falta información. … Falta: HbA1c. …» (37 palabras)',
-  persona:'El médico decide si pide el examen.'},
- 'NOTA-003':{tab:'NOTA-003 · candidato',
-  estudio:'hba1c: inclusión · términos [HbA1c, hemoglobina glicosilada] · rango 7,5–10',
-  nota:'PAC-303 · hombre · 11 oraciones<br>«…Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL…»',
-  mask:'Sin datos personales: pasa igual.',
-  orac:'O03 Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019…<br><span class="hl">O04 Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.</span>',
-  reglas:'<span class="small">solo sin conexión</span><br>hba1c → 9,1 en 7,5–10 → <b>cumple</b>',
-  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>, 1,00<br>el código lee 9,1 → en 7,5–10',
-  fusion:'1,00 ≥ 0,80 → hba1c = <b>cumple</b>. Igual con los otros 6 criterios.',
-  res:chip('favor','Posible candidato')+' 3 inclusiones, ninguna exclusión',
-  ficha:'7 criterios, cada uno con su cita literal',
-  aviso:'«PAC-303: posible candidato a EST-01. Cumple edad (50 años), diabetes tipo 2 (abril de 2019) y HbA1c (9,1 %). …» (49 palabras)',
-  persona:'El médico decide si conversa con el paciente.'},
- 'NOTA-009':{tab:'NOTA-009 · datos personales',
-  estudio:'hba1c: inclusión · rango 7,5–10',
+ 'NOTA-009':{est:'EST-01',tab:'NOTA-009',sub:'datos personales',camino:NORMAL,
+  resumen:'La nota trae un nombre y un teléfono: se tapan antes de cualquier modelo, y la salida no los repite (CA3).',
+  estudio:'hba1c: inclusión · rango 7,5–10 %',
   nota:'PAC-309 · mujer · 12 oraciones<br>«…Datos de contacto: Fernanda Vergara Pizarro, teléfono +56 9 5550 5687.»',
-  mask:'«Datos de contacto: <span class="mask">[NOMBRE]</span>, teléfono <span class="mask">[TELÉFONO]</span>.»',
-  orac:'<span class="hl">O04 Exámenes recientes: HbA1c 6,8 %, colesterol LDL 96 mg/dL.</span><br>…<br>O12 Datos de contacto: <span class="mask">[NOMBRE]</span>, teléfono <span class="mask">[TELÉFONO]</span>.',
-  reglas:'<span class="small">solo sin conexión</span><br>hba1c → 6,8 &lt; 7,5 → <b>no cumple</b>',
-  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>, 1,00<br>el código lee 6,8 → fuera de 7,5–10',
-  fusion:'1,00 ≥ 0,90 (umbral descarta) → hba1c = <b>no cumple</b>',
+  mask:'«Datos de contacto: '+M('[NOMBRE]')+', teléfono '+M('[TELÉFONO]')+'.»<br>nombres: DeTars-PII (local) · teléfonos, correos, RUT: expresiones regulares',
+  orac:'<span class="hl">O04 Exámenes recientes: HbA1c 6,8 %, colesterol LDL 96 mg/dL.</span><br>…<br>O12 Datos de contacto: '+M('[NOMBRE]')+', teléfono '+M('[TELÉFONO]')+'.',
+  barrera:'Revisa la solicitud completa: ningún teléfono, correo, RUT ni nombre conocido → <b>sale</b>.',
+  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>, 1,00',
+  reglas:noReglas,
+  fusion:'El código lee 6,8 → fuera de 7,5–10 → hba1c = <b>no cumple</b> (deja fuera: umbral 0,90; 1,00 lo supera)',
   res:chip('descarta','No candidato')+' HbA1c fuera de rango',
   ficha:'HbA1c fuera de rango, con su cita<br>sin nombre ni teléfono',
   aviso:'No se genera.',
   persona:'Nada que decidir: no hubo aviso.'},
+ 'PRU-02':{est:'EST-01',tab:'PRU-02',sub:'la insulina es de otra persona',camino:NORMAL,
+  resumen:'«Viene con su señora, usuaria de insulina»: la insulina no es del paciente. Jev lo entiende; una regla no. Este caso cambió el diseño.',
+  estudio:'insulina: exclusión · aclaración: no cuenta la insulina de familiares',
+  nota:'PAC-602 · hombre · prueba ciega<br>«Hombre de 58 años con DM2… Viene con su señora, usuaria de insulina glargina, que también se controla…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O01 Hombre de 58 años con DM2 diagnosticada en 2012.<br><span class="otra">O02 Viene con su señora, usuaria de insulina glargina…</span><br>… Tratamiento actual: metformina 1 g c/12 h, empagliflozina 25 mg…',
+  barrera:'Nada personal → <b>sale</b>.',
+  modelo:'¿El paciente usa insulina actualmente? → <b>no</b>, 0,97',
+  reglas:'Si se usaran: insulina → <b>usa</b>, firme (O02). Con la fusión anterior, la regla firme ganaba y este candidato se perdía.',
+  fusion:'«No» no deja fuera → umbral general: 0,97 ≥ 0,80 → insulina = <b>no cumple</b>',
+  res:chip('favor','Posible candidato')+' correcto',
+  ficha:'insulina: no la usa (Jev, 0,97)',
+  aviso:'«PAC-602 podría ser candidato para EST-01 (E11). Cumple: edad, diagnóstico de DM2, HbA1c. …» (35 palabras)',
+  persona:'El médico confirma con el paciente.'},
+ 'E2P-03':{est:'EST-02',tab:'E2P-03',sub:'la familia en la nota',camino:NORMAL,
+  resumen:'La hija está embarazada, el esposo se dializa y el hermano murió de un cáncer terminal. Nada de eso es de la paciente. Mismo motor, otro estudio.',
+  estudio:'dialisis_trasplante y embarazo: exclusiones · aclaración: una histerectomía descarta el embarazo',
+  nota:'PAC-703 · mujer, 49 años · prueba ciega de EST-02<br>«Sra. Rosa…, viene acompañada de su hija Camila, que cursa embarazo de 22 semanas… Esposo en hemodiálisis…»',
+  mask:'«Sra. '+M('[NOMBRE]')+', 49 años, … su hija '+M('[NOMBRE]')+' …» · «Contacto de la hija: '+M('[TELEFONO]')+'.»',
+  orac:'<span class="otra">… su hija '+M('[NOMBRE]')+', que cursa embarazo de 22 semanas…</span><br><span class="otra">Esposo en hemodiálisis en otro centro.</span><br><span class="hl">Ella no se dializa ni esta trasplantada.</span><br><span class="hl">Antecedente de histerectomía total en 2019 por miomas.</span>',
+  barrera:'Nombres y teléfono ya tapados → <b>sale</b>.',
+  modelo:'¿Diálisis o trasplante? → <b>no</b>, 1,00 («Ella no se dializa…»)<br>¿Embarazada? → <b>no</b>, 1,00 (histerectomía)<br>¿Expectativa &lt; 1 año? → <b>no</b>, 0,94 («Pronóstico… favorable»)',
+  reglas:noReglas,
+  fusion:'Las tres respuestas no dejan fuera → umbral 0,80: todas lo superan.',
+  res:chip('favor','Posible candidato')+' correcto (post hoc, con las aclaraciones)',
+  ficha:'embarazo: no (cita: «Antecedente de histerectomía total…»)<br>sin nombres: la cita de la edad muestra '+M('[NOMBRE]'),
+  aviso:'«PAC-703 podría ser candidato para EST-02 (N18). Cumple: edad, diagnóstico de ERC, VFG. Sin exclusión por: diálisis o trasplante, embarazo, AINE, expectativa de vida. …» (37 palabras)',
+  persona:'El médico decide. En la corrida única fue a revisión: sin la aclaración, Jev respondió «sin dato» (0,68) ante la histerectomía.'},
+ 'E2P-10':{est:'EST-02',tab:'E2P-10',sub:'una fecha que no decide',camino:NORMAL,
+  resumen:'«En junio de 2026» puede ser antes o después del 16-06-2026. El código lo sabe; en la corrida única, Jev lo resolvió igual y la nota salió candidata. Hoy el código lo impide.',
+  estudio:'diagnostico: inclusión · antigüedad · ERC el 16-06-2026 o antes (6 meses)',
+  nota:'PAC-710 · hombre, nacido en 1960 · prueba ciega de EST-02<br>«En junio de 2026 se le diagnostica enfermedad renal crónica…»',
+  mask:'Sin datos personales: pasa igual.',
+  orac:'O01 Paciente masculino nacido en 1960…<br><span class="hl">O02 En junio de 2026 se le diagnostica enfermedad renal crónica…</span><br>O03 VFG 45 mL/min el 03/12/2026.',
+  barrera:'Nada personal → <b>sale</b>.',
+  modelo:'¿Qué oración trae el diagnóstico? → <b>O02</b>, 1,00<br>¿Cumple? → <b>sí</b>, 0,88 (corrida única)',
+  reglas:noReglas,
+  fusion:'El código lee «junio de 2026» en O02: va del 01-06 al 30-06 y <b>cruza el límite</b> → indecidible → diagnóstico = <b>sin información</b>, aunque 0,88 supere 0,80.',
+  res:chip('falta','Revisar')+' correcto desde la corrección · en la corrida única: '+chip('favor','candidato'),
+  ficha:'diagnóstico de ERC: sin información (la fecha no alcanza)',
+  aviso:'«PAC-710 requiere revisión para EST-02 (N18). Cumple: edad, VFG. … Falta verificar: diagnóstico de ERC. …» (38 palabras)',
+  persona:'El médico pregunta la fecha exacta del diagnóstico.'},
+ 'E2P-07':{est:'EST-02',tab:'E2P-07',sub:'la barrera bloquea',camino:SIN_JEV,
+  resumen:'El enmascarador tomó «AINE» por un nombre. Como el propio criterio dice «AINE», la barrera no deja salir la solicitud: la nota se evalúa con reglas, en el equipo.',
+  estudio:'aine: exclusión · términos [AINE, naproxeno, ibuprofeno…] · lista de medicamentos',
+  nota:'PAC-707 · mujer, 70 años · prueba ciega de EST-02<br>«Al preguntarle por AINE dice que no toma «ningún antiinflamatorio», pero… trae naproxeno 550 mg y reconoce que lo toma casi todos los días…»',
+  mask:'«Al preguntarle por '+M('[NOMBRE]')+' dice que no toma…» ← falso positivo: «AINE» no es un nombre',
+  orac:'O04 No está en hemodiálisis.<br><span class="hl">O05 Al preguntarle por '+M('[NOMBRE]')+' dice que no toma «ningún antiinflamatorio», pero… naproxeno 550 mg… casi todos los días…</span>',
+  barrera:'La pregunta del criterio contiene «AINE», que se detectó como nombre de esta nota → <b>bloquea</b>. No sale nada.',
+  modelo:'No se consulta.',
+  reglas:'aine → «naproxeno» en O05 → <b>usa</b>, firme<br>edad, diagnóstico, expectativa de vida → sin lectura segura',
+  fusion:'Sin modelo vale la lectura de las reglas; lo que no leen queda «sin información».',
+  res:chip('descarta','No candidato')+' correcto: usa AINE a diario',
+  ficha:'aine: cumple (la exclusión se da) · cita O05 · lector: reglas de respaldo',
+  aviso:'No se genera.',
+  persona:'Nada que decidir: no hubo aviso.'},
+};
+const FALLAS={
+ estudio:['EST-02: faltaban dos aclaraciones (lista sin AINE, histerectomía): dos candidatos a revisión en la corrida única → <a data-ej="E2P-03">E2P-03</a>','Borrador de GPT-6 Luna (prompt v1): «usa insulina» como equivalente → 3 candidatos perdidos; la validación lo detectó (sección 2)'],
+ mask:['«AINE» tapado como nombre → <a data-ej="E2P-07">E2P-07</a>','<span class="ok">0 nombres filtrados en 72 notas</span>'],
+ barrera:['Bloqueó <a data-ej="E2P-07">E2P-07</a>: falla segura, la nota quedó con reglas'],
+ modelo:['PRU-20: 0,53 ante un estudio terminado «en junio»; el umbral lo frenó','E2P-04: «pronóstico favorable» con 0,78, bajo 0,80 → revisión evitable','E2P-06: eligió la oración con las VFG antiguas → revisión evitable'],
+ reglas:['<a data-ej="PRU-02">PRU-02</a>: una regla firme tomó la insulina de la esposa. Por eso las reglas hoy solo son respaldo'],
+ fusion:['<a data-ej="E2P-10">E2P-10</a>: Jev resolvió una fecha que cruza el límite → «revisar» salió candidato (corregido)','PRU-15: el código leyó «18 de noviembre» como HbA1c 18 → «revisar» salió no candidato','Edad «41a», «63a» o año de nacimiento no se lee → embarazo «sin información» (PRU-11, PRU-12, PRU-22, E2P-05)'],
+ persona:['<span class="ok">La decisión es del médico: el asistente solo ve lo escrito y puede equivocarse con confianza</span>'],
 };
 const PASOS=[
- '<b>0 · Archivo del estudio.</b> Obligatorio: dice qué buscar, qué preguntar y con qué umbrales. Para EST-01 se escribe primero a mano; generarlo desde el texto vendrá después.',
- '<b>1 · La nota llega</b> en texto libre, sin formato fijo. Nunca sale del equipo.',
- '<b>2 · Se ocultan los datos personales</b> con etiquetas como [NOMBRE]. Regex para teléfonos, correos y RUT; los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas.',
- '<b>3 · Se numeran las oraciones</b> (O01, O02…). Sin modelo. Sirve para que después el modelo responda con un número y no pueda inventar una cita.',
- '<b>4 · Lee Jev,</b> el modelo de decisión: por criterio elige la oración de evidencia y qué dice, con su probabilidad. En los criterios numéricos el código lee el número en la oración elegida. <b>Reglas:</b> buscan términos, negaciones y números; solo se usan si no hay conexión con Jev.',
- '<b>5 · Decisión.</b> Si la probabilidad de Jev supera el umbral (0,90 si la respuesta deja fuera a la persona, 0,80 si no), vale su respuesta; si no, «sin información». Hasta el 19-12 las reglas firmes tenían prioridad: en la prueba ciega eso causó el único candidato perdido (sección 3).',
- '<b>6 · Resultado.</b> Algo descarta → no candidato (el descarte gana aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
- '<b>7 · Salidas.</b> Ficha: el detalle por criterio, con la cita literal y quién decidió. Aviso: el resumen para el médico, solo si podría calificar. Lo que falta va al equipo científico (datos_faltantes.csv).',
- '<b>8 · Decide el médico.</b> Se registra si vio el aviso, si aceptó evaluar o si lo descartó.',
+ '<b>0 · Archivo del estudio.</b> Dice qué buscar, qué preguntar y con qué umbrales. Lo aprueba una persona con un hash: si cambia, hay que aprobarlo de nuevo. Cambia el estudio arriba: el resto del flujo no cambia.',
+ '<b>1 · La nota llega</b> en texto libre, sin formato fijo. El texto original nunca sale del equipo.',
+ '<b>2 · Se tapan los datos personales</b> con etiquetas como [NOMBRE]. Nombres con DeTars-PII, un modelo local; teléfonos, correos y RUT con expresiones regulares.',
+ '<b>3 · Se numeran las oraciones</b> (O01, O02…). Jev responde con un número de oración y el código copia el texto: una cita no se puede inventar (CA2).',
+ '<b>4 · Última barrera.</b> Antes de salir, el código revisa la solicitud completa: si aparece un teléfono, correo, RUT o un nombre detectado en la nota, no sale. Esa nota se evalúa con reglas en el equipo.',
+ '<b>5 · Jev responde</b> dos preguntas por criterio: qué oración trae el dato y qué dice, cada una con su probabilidad. <b>Reglas:</b> buscan términos, negaciones y números; solo deciden si no hay conexión o si la barrera bloqueó.',
+ '<b>6 · Decisión por criterio.</b> Si Jev supera el umbral (0,90 si su respuesta deja fuera a la persona, 0,80 si no), vale su respuesta; si no, «sin información». En los criterios con números o fechas, el código lee el valor en la oración elegida; si ese valor no alcanza para decidir (una fecha que cruza el límite), queda «sin información» aunque Jev esté seguro.',
+ '<b>7 · Resultado.</b> Algo descarta → no candidato (aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
+ '<b>8 · Salidas.</b> Ficha: por criterio, el estado, la cita literal y la probabilidad. Aviso: hasta 60 palabras, solo el código del paciente. Lo que falta va al equipo científico (datos_faltantes.csv).',
+ '<b>9 · Decide el médico.</b> Se registra si vio el aviso, si aceptó evaluar o si lo descartó.',
 ];
-let ej='NOTA-028', paso=0, todo=false;
-Object.entries(EJ).forEach(([k,v])=>{const b=el('button',{},v.tab);b.dataset.k=k;b.onclick=()=>{ej=k;pinta()};$('#ejemplos').appendChild(b)});
+const NODOS=['estudio','nota','mask','orac','barrera','modelo','reglas','fusion','res','ficha','aviso','persona'];
+let ej='NOTA-003', paso=0, todo=true, conFallas=false;
+function pintaEjemplos(){
+  $('#ejemplos').innerHTML='';
+  Object.entries(EJ).filter(([,v])=>v.est===EST).forEach(([k,v])=>{const b=el('button',{},`${v.tab}<small>${v.sub}</small>`);b.dataset.k=k;b.onclick=()=>{ej=k;pinta()};$('#ejemplos').appendChild(b)});
+}
 $('#prev').onclick=()=>{todo=false;paso=Math.max(0,paso-1);pinta()};
-$('#next').onclick=()=>{todo=false;paso=Math.min(PASOS.length-1,paso+1);pinta()};
+$('#next').onclick=()=>{if(todo){todo=false;paso=0}else paso=Math.min(PASOS.length-1,paso+1);pinta()};
 $('#todo').onclick=()=>{todo=!todo;pinta()};
-$$('.nodo').forEach(n=>n.onclick=()=>{todo=false;paso=+n.dataset.p;pinta()});
+$('#tFallas').onclick=()=>{conFallas=!conFallas;pinta()};
+$$('.nodo').forEach(n=>n.onclick=e=>{if(e.target.dataset.ej)return;todo=false;paso=+n.dataset.p;pinta()});
+NODOS.forEach(k=>{$('#f-'+k).innerHTML=(FALLAS[k]||[]).map(f=>f.startsWith('<span class="ok">')?`<div class="falla ok">${f.replace(/<\/?span[^>]*>/g,'')}</div>`:`<div class="falla">${f}</div>`).join('')});
+$$('.fallas a').forEach(a=>a.onclick=()=>{const k=a.dataset.ej;if(EST!==EJ[k].est)ponerEstudio(EJ[k].est);ej=k;pinta()});
 function pinta(){
   const d=EJ[ej];
   $$('#ejemplos button').forEach(b=>b.classList.toggle('on',b.dataset.k===ej));
-  ['estudio','nota','mask','orac','reglas','modelo','fusion','res','ficha','aviso','persona'].forEach(k=>$('#e-'+k).innerHTML=d[k]);
+  NODOS.forEach(k=>$('#e-'+k).innerHTML=d[k]);
+  $('#tEstudio').textContent=`Antes, una vez por estudio: el archivo ${d.est}.yaml`;
+  $('#resumenEj').innerHTML=`<b>${ej}.</b> ${d.resumen}`;
   $('#diagrama').classList.toggle('paso',!todo);
-  $$('.nodo').forEach(n=>{n.classList.toggle('on',+n.dataset.p===paso); n.classList.toggle('ref',[4,5,6].includes(paso)&&n.dataset.n==='estudio');});
+  $('#diagrama').classList.toggle('con-fallas',conFallas);
+  $('#tFallas').classList.toggle('on',conFallas);
+  $$('.nodo').forEach(n=>{n.classList.toggle('on',+n.dataset.p===paso); n.classList.toggle('ref',[5,6,7].includes(paso)&&n.dataset.n==='estudio'); n.classList.toggle('fuera',!d.camino.includes(n.dataset.n));});
   $('#pasoN').textContent= todo?'':`${paso} / ${PASOS.length-1}`;
   $('#todo').textContent= todo?'paso a paso':'ver todo';
-  $('#explica').innerHTML= todo?'Vista completa. Usa ◀ ▶ para recorrerla paso a paso.':PASOS[paso];
+  $('#explica').innerHTML= todo?'Vista completa: las flechas oscuras son el camino de esta nota. Usa ▶ para recorrerla paso a paso.':PASOS[paso];
   requestAnimationFrame(flechas);
 }
-const ARISTAS=[['nota','mask'],['mask','orac'],['orac','reglas'],['orac','modelo'],['reglas','fusion'],['modelo','fusion'],['fusion','res'],['res','ficha'],['res','aviso'],['aviso','persona'],['ficha','persona']];
+const ARISTAS=[['nota','mask'],['mask','orac'],['orac','barrera'],['barrera','modelo'],['barrera','reglas'],['modelo','fusion'],['reglas','fusion'],['fusion','res'],['res','ficha'],['res','aviso'],['aviso','persona'],['ficha','persona']];
 function flechas(){
   const base=$('#diagrama').getBoundingClientRect(), r=n=>$(`.nodo[data-n="${n}"]`).getBoundingClientRect();
-  let s='<defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7d8796"/></marker></defs>';
+  const cam=EJ[ej].camino;
+  let s='<defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"/></marker><marker id="pt2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c3c9d3"/></marker></defs>';
   ARISTAS.forEach(([a,b])=>{
-    const A=r(a),B=r(b);
+    const A=r(a),B=r(b), on=cam.includes(a)&&cam.includes(b);
     const x1=A.left+A.width/2-base.left, y1=A.bottom-base.top, x2=B.left+B.width/2-base.left, y2=B.top-base.top-2, ym=(y1+y2)/2;
-    s+=`<path d="M${x1},${y1} C${x1},${ym} ${x2},${ym} ${x2},${y2}" fill="none" stroke="#7d8796" stroke-width="1.6" marker-end="url(#pt)"/>`;
+    s+=`<path d="M${x1},${y1} C${x1},${ym} ${x2},${ym} ${x2},${y2}" fill="none" stroke="${on?'#1d2430':'#c3c9d3'}" stroke-width="${on?2:1.4}" ${on?'':'stroke-dasharray="4 4"'} marker-end="url(#${on?'pt':'pt2'})"/>`;
   });
   $('#flechas').innerHTML=s;
 }
 addEventListener('resize',flechas);
-pinta();
 
-/* ===== 2. estudio ===== */
-const CRIT=[
- {g:'Inclusión'},
- {t:'Edad de 40 a 75 años.',y:`id: <T>edad</T> · tipo: <T>inclusion</T>
-verificacion:
-  clase: rango_numerico
-  terminos: <T>[años]</T>  numero_antes: <T>true</T>
-  minimo: <T>40</T>   maximo: <T>75</T>
-ejemplos:
-  - <E>"paciente de 58 años" → cumple</E>`},
- {t:'Diabetes tipo 2 diagnosticada hace 1 año o más.',y:`id: <T>diagnostico</T> · tipo: <T>inclusion</T>
-verificacion:
-  clase: antiguedad
-  terminos: <T>[diabetes mellitus tipo 2]</T>
-  minimo_meses: <T>12</T>
-sinonimos: <P>[DM2]</P>
-equivalentes:
-  no_cumple: <P>[diabetes tipo 1, DM1]</P>
-ejemplos:
-  - <E>"…diagnosticada en marzo de 2020" → cumple</E>`},
- {t:'HbA1c entre 7,5 % y 10,0 %.',y:`id: <T>hba1c</T> · tipo: <T>inclusion</T>
-verificacion:
-  clase: rango_numerico
-  terminos: <T>[HbA1c, hemoglobina glicosilada]</T>
-  minimo: <T>7.5</T>   maximo: <T>10.0</T>
-sinonimos: <P>[A1c, Hb glicada]</P>
-ejemplos:
-  - <E>"HbA1c 8,4 %" → cumple</E>`},
- {g:'Exclusión'},
- {t:'Embarazo. No aplica a hombres ni a mayores de 50.',y:`id: <T>embarazo</T> · tipo: <T>exclusion</T>
-aplica_si: <T>{sexo_biologico: ["2"], edad_maxima: 50, edad_segun: edad}</T>  <C># 2 = Mujer (N°231)</C>
-verificacion:
-  clase: presencia
-  terminos: <T>[embarazo]</T>
-equivalentes:
-  no_cumple: <P>[histerectomía, menopausia]</P>
-pregunta: <P>¿Está embarazada actualmente?</P>`},
- {t:'Insuficiencia renal grave (VFG menor de 30 mL/min).',y:`id: <T>renal</T> · tipo: <T>exclusion</T>
-verificacion:
-  clase: rango_numerico
-  terminos: <T>[VFG]</T>
-  maximo: <T>30</T>  incluye_limites: <T>false</T>  <C># 30 no excluye</C>
-equivalentes:
-  cumple: <P>[ERC etapa 4, ERC etapa 5, diálisis]</P>
-ejemplos:
-  - <E>"VFG estimada 72 mL/min" → no_cumple</E>`},
- {t:'Uso de insulina.',y:`id: <T>insulina</T> · tipo: <T>exclusion</T>
-verificacion:
-  clase: presencia
-  terminos: <T>[insulina]</T>
-sinonimos: <P>[glargina, Lantus, NPH]</P>
-pregunta: <P>¿Usa insulina actualmente?</P>
-aclaraciones: <P>[No cuenta la de familiares.]</P>
-ejemplos:
-  - <E>"No usa insulina" → no_cumple</E>`},
- {t:'Otro estudio clínico en los últimos 6 meses.',y:`id: <T>otro_estudio</T> · tipo: <T>exclusion</T>
-verificacion:
-  clase: presencia
-  terminos: <T>[estudio clínico]</T> <P>[estudio, ensayo]</P>
-  ventana_meses: <T>6</T>
-no_cuentan: <P>[estudio del sueño]</P>
-contexto: <P>[particip, ingres, enrol]</P>  <C># «estudio de orina» no cuenta</C>
-ejemplos:
-  - <E>"No participa en otros estudios clínicos" → no_cumple</E>`},
-];
-const pintaY=s=>s.replace(/<T>(.*?)<\/T>/g,'<span class="o-texto">$1</span>').replace(/<P>(.*?)<\/P>/g,'<span class="o-persona">$1</span>').replace(/<E>(.*?)<\/E>/g,'<span class="o-ejemplo">$1</span>').replace(/<C>(.*?)<\/C>/g,'<span class="yc">$1</span>');
-CRIT.forEach(c=>{
-  if(c.g){$('#crit').appendChild(el('div',{class:'g'},c.g));return;}
-  const d=el('div',{},c.t); d.onclick=()=>{$$('#crit div').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');$('#yaml').innerHTML=pintaY(c.y)};
-  $('#crit').appendChild(d); if(c.t.startsWith('Uso de insulina'))d.click();
-});
-
-/* ===== 3. decisión ===== */
-const S={tipo:'exclusion',modelo:'cumple',p:1.0,g:0.80,d:0.90,conj:'prueba',frase:''};
-const OPC={cTipo:[['inclusion','inclusión'],['exclusion','exclusión']],
- cModelo:[['cumple','cumple'],['no_cumple','no cumple'],['sin_dato','no lo dice']],
- cConj:[['oficial','oficiales (30)'],['ajuste','ajuste (12)'],['prueba','prueba (28) · post hoc'],['todas','todas (70)']]};
-const KEY={cTipo:'tipo',cModelo:'modelo',cConj:'conj'};
-for(const id in OPC) OPC[id].forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>{S[KEY[id]]=v;if(id!=='cConj'){S.frase='';$$('#presets button').forEach(x=>x.classList.remove('on'))}sim()};$('#'+id).appendChild(b)});
-[['cP','p'],['cG','g'],['cD','d']].forEach(([id,k])=>$('#'+id).oninput=e=>{S[k]=+e.target.value;if(k==='p'){S.frase='';$$('#presets button').forEach(x=>x.classList.remove('on'))}sim()});
-$('#uEst').onclick=()=>{S.g=.8;S.d=.9;sim()};
-// Casos reales: probabilidades de las respuestas guardadas de Jev.
-const PRE=[
- ['NOTA-028: insulina en la lista',{tipo:'exclusion',modelo:'cumple',p:1.0,frase:'«Medicamentos: metformina…, insulina glargina 20 UI cada noche…»'}],
- ['PRU-02: la insulina es de la esposa',{tipo:'exclusion',modelo:'no_cumple',p:0.97,frase:'«Viene con su señora, usuaria de insulina glargina…»'}],
- ['PRU-20: estudio terminado en junio',{tipo:'exclusion',modelo:'no_cumple',p:0.53,frase:'«…su última visita del estudio fue en junio de 2026.» ¿Antes o después del 16-06?'}],
- ['NOTA-009: HbA1c 6,8 %',{tipo:'inclusion',modelo:'no_cumple',p:1.0,frase:'«Exámenes recientes: HbA1c 6,8 %…» (el número lo lee el código)'}],
- ['NOTA-025: sin HbA1c',{tipo:'inclusion',modelo:'sin_dato',p:1.0,frase:'Ninguna oración informa la HbA1c.'}],
-];
-PRE.forEach(([t,v],i)=>{const b=el('button',{},t);b.onclick=()=>{Object.assign(S,v);$$('#presets button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sim()};$('#presets').appendChild(b);if(i===1){b.classList.add('on');Object.assign(S,v)}});
-const ET={cumple:'cumple',no_cumple:'no cumple',sin_info:'sin información',no_aplica:'no aplica'};
-const efecto=(tipo,e)=> e==='sin_info'?'falta': e==='no_aplica'?'na': ((tipo==='inclusion')===(e==='cumple')?'favor':'descarta');
-const descartaE=(tipo,e)=>efecto(tipo,e)==='descarta';
-const RES={candidato:['favor','Posible candidato'],no_candidato:['descarta','No candidato'],revisar:['falta','Revisar']};
-function decide(tipo,e,p){ if(e==='sin_info'||e==='sin_dato') return 'sin_info'; const u=descartaE(tipo,e)?S.d:S.g; return p>=u?e:'sin_info'; }
-function resultadoNota(n){
-  const est=DATOS_UMBRAL.criterios.map((c,i)=>{const x=n.c[i]; return 'fijo' in x? x.fijo : decide(c.tipo,x.e,x.p)});
-  const ef=DATOS_UMBRAL.criterios.map((c,i)=>efecto(c.tipo,est[i]));
-  return {est, res: ef.includes('descarta')?'no_candidato': ef.includes('falta')?'revisar':'candidato'};
+/* ===== estudio compartido entre secciones 1 y 2 ===== */
+function ponerEstudio(e){
+  EST=e;
+  $$('.seg.est button').forEach(b=>b.classList.toggle('on',b.dataset.v===e));
+  pintaEjemplos();
+  if(EJ[ej].est!==e) ej=Object.keys(EJ).find(k=>EJ[k].est===e);
+  pinta(); pintaCrit();
 }
+['#sEst1','#sEst2'].forEach(id=>[['EST-01','EST-01 · diabetes tipo 2'],['EST-02','EST-02 · enfermedad renal']].forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>ponerEstudio(v);$(id).appendChild(b)}));
+
+/* ===== 2. archivo del estudio ===== */
+const B=DATOS_MEDICION.borradores;
+const FUENTES=['A mano (aprobado)','GPT-6 Luna · prompt v1','GPT-6 Luna · prompt v2','MedGemma 2 · prompt v1'];
+let fuente=FUENTES[0], critSel={'EST-01':'insulina','EST-02':'expectativa_vida'};
+const NOTAS_B={
+ 'EST-01|insulina|GPT-6 Luna · prompt v1':'Agregó «usa insulina» como frase equivalente a usarla. El motor busca los equivalentes tal como están, sin mirar negaciones: la encuentra dentro de «No usa insulina» y descarta. Con este borrador sin revisar se pierden 3 candidatos (NOTA-006, NOTA-035, NOTA-051). La comparación por campos no lo ve; la validación sí.',
+ 'EST-01|edad|GPT-6 Luna · prompt v1':'«años» está, pero con numero_antes: false: la regla busca el número después de «años» y no lo encuentra. La edad queda sin dato en casi todas las notas.',
+ 'EST-01|edad|MedGemma 2 · prompt v1':'Busca la palabra «Edad», que las notas no usan («58 años»). Además puso la edad máxima como si fuera un «aplica_si».',
+ 'EST-01|otro_estudio|GPT-6 Luna · prompt v1':'«En los últimos 6 meses» quedó bien como ventana, pero agregó un minimo_meses sobrante.',
+ 'EST-01|otro_estudio|MedGemma 2 · prompt v1':'Leyó «en los últimos 6 meses» como antigüedad mínima: un estudio de hace años contaría como actual.',
+ 'EST-01|otro_estudio|A mano (aprobado)':'«estudio» y «ensayo» con contexto [particip…] no están en el texto: se agregaron al ver que las notas dicen «participó en un estudio». Eso no lo puede saber un borrador hecho solo con el texto.',
+ 'EST-02|expectativa_vida|GPT-6 Luna · prompt v1':'Clasificó un juicio clínico como número («menos de 1 año»). Las reglas no lo pueden leer y la pregunta a Jev quedaría como un rango.',
+ 'EST-02|expectativa_vida|GPT-6 Luna · prompt v2':'Con el prompt v2 (post hoc) sale «abierto»: lo decide el modelo. El pendiente es un falso aviso: un ejemplo de un criterio abierto no se puede probar con reglas.',
+ 'EST-02|dialisis_trasplante|GPT-6 Luna · prompt v1':'«está en diálisis» como equivalente aparece dentro de «no está en diálisis»: el mismo error que con la insulina.',
+ 'EST-02|aine|A mano (aprobado)':'La segunda aclaración se agregó después de la corrida única de EST-02 (post hoc): sin ella, Jev dudaba ante una lista de medicamentos sin AINE.',
+};
+FUENTES.forEach(f=>{const b=el('button',{},f.replace(' (aprobado)',''));b.dataset.v=f;b.onclick=()=>{fuente=f;pintaCrit()};$('#sFuente').appendChild(b)});
+const fmt=v=>Array.isArray(v)?'['+v.join(', ')+']':(typeof v==='object'&&v!==null)?'{'+Object.entries(v).map(([k,x])=>`${k}: ${Array.isArray(x)?'['+x.join(', ')+']':x}`).join(', ')+'}':String(v);
+function pintaCrit(){
+  $$('#sFuente button').forEach(b=>b.classList.toggle('on',b.dataset.v===fuente));
+  const D=B[EST];
+  $('#crit').innerHTML='';
+  ['inclusion','exclusion'].forEach(tipo=>{
+    $('#crit').appendChild(el('div',{class:'g'},tipo==='inclusion'?'Inclusión':'Exclusión'));
+    D.criterios.filter(c=>c.fuentes['A mano (aprobado)'].lineas[0][1]===tipo).forEach(c=>{
+      const f=c.fuentes[fuente], malo=f.lineas.some(l=>l[3])||f.pendientes.length;
+      const d=el('div',{},`${c.texto}${fuente!==FUENTES[0]&&malo?'<span class="marca">'+(f.lineas.some(l=>l[3])?'≠ ':'')+(f.pendientes.length?'pendiente':'')+'</span>':''}`);
+      if(c.id===critSel[EST]) d.classList.add('sel');
+      d.onclick=()=>{critSel[EST]=c.id;pintaCrit()};
+      $('#crit').appendChild(d);
+    });
+  });
+  const c=D.criterios.find(x=>x.id===critSel[EST]), f=c.fuentes[fuente];
+  $('#critTexto').innerHTML=`Texto: «${c.texto}»${f.id&&f.id!==c.id?` · id en el borrador: <code>${f.id}</code>`:''}`;
+  $('#yaml').innerHTML=f.lineas.length?f.lineas.map(([k,v,t,x])=>`<div class="${t?'t':'p'} ${x?'x':''}"><span class="k">${k}:</span> ${fmt(v)}</div>`).join(''):'<div class="p">El borrador no trae este criterio.</div>';
+  $('#pend').innerHTML= fuente===FUENTES[0]?'': f.pendientes.length? `<div class="pend"><b>La validación lo detecta:</b><br>${f.pendientes.map(p=>'· '+p).join('<br>')}</div>`:`<div class="pend ok">La validación no encontró problemas en este criterio.</div>`;
+  const n=NOTAS_B[`${EST}|${c.id}|${fuente}`];
+  $('#notaB').innerHTML=n?`<div class="nota-b">${n}</div>`:'';
+  const R=D.resumen;
+  $('#resumenB').innerHTML= fuente===FUENTES[0]
+    ? `<div class="tile"><b>7</b><span>criterios en ${EST}</span></div><div class="tile"><b>aprobado</b><span>por el autor, con hash</span></div>`+(EST==='EST-01'?'<div class="tile"><b>30/30</b><span>30 oficiales, solo reglas</span></div>':'<div class="tile"><b>8/10</b><span>prueba de EST-02 (post hoc)</span></div>')
+    : `<div class="tile"><b>${R[fuente].campos}</b><span>campos iguales al archivo a mano</span></div><div class="tile ${R[fuente].pendientes?'malo':''}"><b>${R[fuente].pendientes}</b><span>pendientes: no se puede usar</span></div>`+
+      (EST==='EST-01'?`<div class="tile"><b>${R[fuente].s2}</b><span>30 oficiales sin revisar</span></div><div class="tile ${R[fuente].perdidos?'malo':''}"><b>${R[fuente].perdidos}</b><span>candidatos perdidos</span></div>`:'<div class="tile"><b>—</b><span>sin notas oficiales en EST-02</span></div>');
+}
+
+/* ===== 3. medición ===== */
+const N=DATOS_MEDICION.notas;
+let SIS='A', MOM='unica', FOCO=null, CUR=null;
+const SISTEMAS=[['S1','Palabras clave (S1)'],['S2','Reglas (S2)'],['A','Asistente']];
+const MOMENTOS=[['unica','Corrida única (congelada)'],['hoy','Código actual (post hoc en prueba)']];
+SISTEMAS.forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>{SIS=v;med()};$('#sSis').appendChild(b)});
+MOMENTOS.forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>{MOM=v;med()};$('#sMom').appendChild(b)});
+const FILAS=[['EST-01','oficial','EST-01 · oficiales','30 notas de plantilla: cumplimiento'],['EST-01','ajuste','EST-01 · ajuste','12 difíciles, vistas al desarrollar'],null,['EST-01','prueba','EST-01 · prueba','28 difíciles, escritas aparte'],['EST-02','prueba','EST-02 · prueba','10 de otro estudio, escritas aparte']];
+const CLASES=[['ok','correcta'],['ev','revisión evitable'],['pe','candidato perdido'],['rc','«revisar» → candidato'],['rn','«revisar» → no candidato'],['ot','otro error']];
+const RES={candidato:['favor','posible candidato'],no_candidato:['descarta','no candidato'],revisar:['falta','revisar']};
 function clase(real,pred){
   if(real===pred) return 'ok';
   if(real==='candidato'&&pred==='no_candidato') return 'pe';
@@ -499,48 +551,46 @@ function clase(real,pred){
   if(pred==='revisar') return 'ev';
   return 'ot';
 }
-function sim(){
-  for(const id in OPC) $$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[KEY[id]]));
-  $('#cP').value=S.p;$('#cG').value=S.g;$('#cD').value=S.d;
-  $('#pV').textContent=S.p.toFixed(2);$('#gV').textContent=S.g.toFixed(2);$('#dV').textContent=S.d.toFixed(2);
-  $('#cP').disabled=S.modelo==='sin_dato';
-  // Un criterio
-  $('#frase').innerHTML=S.frase||'<span class="small">Caso libre.</span>';
-  const estado=decide(S.tipo,S.modelo,S.p);
-  if(S.modelo==='sin_dato'){ $('#barra').innerHTML='<div class="small" style="margin-top:10px">Jev dice que la nota no lo menciona: no hay umbral que mirar.</div>'; }
-  else{ const desc=descartaE(S.tipo,S.modelo), u=desc?S.d:S.g;
-    $('#barra').innerHTML=`<div class="small" style="margin-top:10px">se usa el umbral <b>${desc?'descarta':'general'}</b>${desc?' (esta respuesta dejaría fuera a la persona)':''}</div><div class="barra"><div class="fill" style="width:${(S.p-.5)/.5*100}%"></div><div class="u" style="left:${(u-.5)/.5*100}%"><span>${u.toFixed(2)}</span></div></div>`; }
-  const ef=efecto(S.tipo,estado);
-  $('#oE').innerHTML=chip(ef,ET[estado]);
-  $('#oP').innerHTML= ef==='descarta'?chip('descarta','No candidato'): ef==='falta'?chip('falta','Revisar'):chip('favor','Posible candidato (si los demás también)');
-  // Las 70 notas
-  const notas=DATOS_UMBRAL.notas.filter(n=>S.conj==='todas'||n.conjunto===S.conj);
-  const r=notas.map(n=>({n,...resultadoNota(n)}));
-  const cuenta=k=>r.filter(x=>clase(x.n.real,x.res)===k).length;
-  const T=[['Resultados correctos',`${cuenta('ok')}/${notas.length}`,false],['Candidatos perdidos',cuenta('pe'),cuenta('pe')>0],['«Revisar» → candidato',cuenta('rc'),cuenta('rc')>0],['Revisiones evitables',cuenta('ev'),false],['«Revisar» → no candidato',cuenta('rn'),cuenta('rn')>0],['Otros errores',cuenta('ot'),cuenta('ot')>0]];
-  $('#tiles').innerHTML=T.map(([t,v,m])=>`<div class="tile ${m?'malo':''}"><b>${v}</b><span>${t}</span></div>`).join('');
-  $('#notas').innerHTML='';
-  r.forEach(x=>{const i=el('i',{class:clase(x.n.real,x.res)});i.title=x.n.id;
-    i.onmouseenter=()=>{$$('#notas i').forEach(y=>y.classList.remove('sel'));i.classList.add('sel');
-      $('#detNota').innerHTML=`<b>${x.n.id}</b> · esperado ${chip(...RES[x.n.real])} · obtenido ${chip(...RES[x.res])}<br>`+
-        DATOS_UMBRAL.criterios.map((c,k)=>{const d=x.n.c[k]; const p='fijo' in d?'':` (${d.e==='sin_info'?'no lo dice':ET[d.e]}, ${d.p.toFixed(2)})`; return `${c.corto}: ${chip(efecto(c.tipo,x.est[k]),ET[x.est[k]])}${p}`}).join(' · ');};
-    $('#notas').appendChild(i)});
+CLASES.forEach(([c,t])=>{const b=el('button',{class:c},t);b.dataset.v=c;b.onclick=()=>{FOCO=FOCO===c?null:c;med()};$('#ley').appendChild(b)});
+function det(n){
+  const m=n[MOM]?MOM:'hoy', [r,mal]=n[m][SIS];
+  return `<b>${n.id}</b> · ${n.est} ${n.conj}${n.cat?' · '+n.cat.replace('_',' '):''}${m!==MOM?' · <span class="small">sin corrida única: se muestra el código actual</span>':''}<br>esperado ${chip(...RES[n.real])} · obtenido ${chip(...RES[r])}${mal.length?' · criterios errados: '+mal.join(', '):' · todos los criterios bien'}`;
 }
-sim();
+function med(){
+  $$('#sSis button').forEach(b=>b.classList.toggle('on',b.dataset.v===SIS));
+  $$('#sMom button').forEach(b=>b.classList.toggle('on',b.dataset.v===MOM));
+  $$('#ley button').forEach(b=>b.classList.toggle('on',b.dataset.v===FOCO));
+  $('#filas').innerHTML='';
+  FILAS.forEach(f=>{
+    if(!f){$('#filas').appendChild(el('div',{class:'congelar'},'se congela todo en un commit · una sola corrida'));return;}
+    const [est,conj,nom,desc]=f, ns=N.filter(n=>n.est===est&&n.conj===conj);
+    const cl=ns.map(n=>clase(n.real,(n[MOM]||n.hoy)[SIS][0]));
+    const cnt=k=>cl.filter(x=>x===k).length;
+    const sinUnica=MOM==='unica'&&!ns[0].unica;
+    $('#filas').appendChild(el('div',{class:'nom'},`<b>${nom}</b><span>${desc}${sinUnica?' · sin corrida única':''}</span>`));
+    const p=el('div',{class:'puntos'+(FOCO?' foco':'')});
+    ns.forEach((n,i)=>{const d=el('i',{class:cl[i]+(cl[i]===FOCO?' f':'')+(CUR===n.id?' sel':'')});d.title=n.id;d.onmouseenter=()=>{CUR=n.id;$$('.puntos i').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');$('#detNota').innerHTML=det(n)};p.appendChild(d)});
+    $('#filas').appendChild(p);
+    const pel=cnt('pe')+cnt('rc');
+    $('#filas').appendChild(el('div',{class:'cifra'},`<b>${cnt('ok')}/${ns.length}</b> correctas<br>${pel?`<span class="m">${pel} peligroso${pel>1?'s':''}</span>`:'0 peligrosos'} · ${cnt('ev')} evitable${cnt('ev')===1?'':'s'}`));
+  });
+  $('#honestoMed').textContent= MOM==='unica'
+    ? 'Corrida única: en EST-01 el asistente era aún la fusión de reglas y modelo (commit 5f8296f); en EST-02, Jev con umbral, antes de corregir las fechas y agregar las aclaraciones (c965c4b).'
+    : 'Código actual: Jev decide con umbral, las fechas que cruzan el límite van a revisión y EST-02 tiene sus aclaraciones. En las notas de prueba es post hoc: los cambios se hicieron después de verlas.';
+}
 
-/* ===== 4. medición ===== */
-const CONJ=[['Oficial etiquetado',30,'#d6dbe3','cumplimiento'],['Oficial sin etiqueta',30,'#d6dbe3','cumplimiento'],['Difícil · ajuste',12,'#a9b8c9','se mira al desarrollar'],null,['Difícil · prueba',28,'var(--accent)','evaluación principal'],['EST-02 · prueba',10,'var(--a-model)','otro estudio']];
-$('#conjuntos').innerHTML=CONJ.map(c=>!c?'<div class="congelar">se congela todo en un commit</div>':`<div class="conj"><div><b>${c[0]}</b><div class="small">${c[3]}</div></div><div class="puntos" style="--c:${c[2]}">${'<i></i>'.repeat(c[1])}</div></div>`).join('');
-
-/* ===== 5. fases ===== */
-const FASES=[['0','Repositorio','min','git init con identidad neutra y repositorio en GitHub.'],
+/* ===== 4. fases ===== */
+const FASES=[['0','Repositorio','min','git init con identidad neutra.'],
  ['1','Mínimo con reglas','min','Archivo EST-01 a mano y motor con reglas. CA1–CA6 pasan sin modelo.'],
- ['2','Notas difíciles','min','12 de ajuste; 28 de prueba en sesión aparte.'],
- ['3','Enmascarador','min','Listo: DeTars-PII filtró cero nombres en 72 notas.'],
- ['4','Modelo de decisión','min','exp-01: Jev (nube, solo texto enmascarado) elegido porque funciona mejor; integrado en procesar, con respaldo a solo reglas. GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 descartado: toma lo no mencionado como «no».'],
- ['5','Evaluación final','min','exp-02 en las 28 notas de prueba, una corrida con el sistema congelado: S3 23/28 resultados frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (igual que S2) por una regla firme: la insulina era de la esposa. Después, Jev decide sin reglas: 24/28 y 0 candidatos perdidos (post hoc).'],
- ['6','Otros estudios','gen','EST-02 en 10 notas ciegas, una corrida: el asistente acierta 6/10 frente a 3/10 de las reglas, sin perder candidatos, pero un «revisar» sale como candidato (una fecha parcial que el modelo resolvió). Corregido después: una lectura indecidible ya no la resuelve el modelo (7/10 post hoc, sin cambios en EST-01); con las aclaraciones de AINE y embarazo en el archivo, 8/10 sin errores peligrosos (post hoc). exp-03: GPT-6 Luna propone el archivo desde el texto; con el prompt v1 perdía 3 candidatos, que la validación detectó; con el v2 (post hoc), 25/30 sin perder candidatos. Siempre lo aprueba una persona.']];
-FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});
+ ['2','Notas difíciles','min','12 de ajuste; 28 de prueba escritas en una sesión aparte y revisadas por 4 revisores.'],
+ ['3','Enmascarador','min','DeTars-PII filtró cero nombres en 72 notas.'],
+ ['4','Modelo de decisión','min','exp-01: Jev (nube, solo texto enmascarado) elegido porque funciona mejor; GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 descartado: toma lo no mencionado como «no».'],
+ ['5','Evaluación final','min','exp-02 en las 28 notas de prueba, una corrida congelada: S3 23/28 frente a 13/28 de las reglas y 12/28 de palabras clave. Pierde un candidato (PRU-02) por una regla firme. Después, Jev decide sin reglas: 24/28 y 0 perdidos (post hoc).'],
+ ['6','Otro estudio y borrador','gen','EST-02 en 10 notas ciegas, una corrida: 6/10 frente a 3/10 de las reglas, sin perder candidatos, pero un «revisar» salió candidato (E2P-10). Después (post hoc): las fechas que cruzan el límite van a revisión y el archivo trae dos aclaraciones → 8/10 sin errores peligrosos. exp-03: GPT-6 Luna propone el archivo desde el texto; con el prompt v1 perdía 3 candidatos y la validación lo detectó; con el v2 (post hoc), 152/154 campos y 25/30 sin perder candidatos.']];
+FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===6)d.click()});
+
+ponerEstudio('EST-01');
+med();
 </script>
 </body>
 </html>
