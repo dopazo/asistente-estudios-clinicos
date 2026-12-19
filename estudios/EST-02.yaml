@@ -8,7 +8,7 @@ cie10:
   N18: [enfermedad renal crónica, ERC]
 umbrales: {general: 0.80, descarta: 0.90}
 estado: aprobado
-aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "d1173dc9fc9b781115992904b19aae4349d7ca149fbfe0ea59a117542969aa74"}
+aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "d9782a5647128bfc81d366c7d33476f0c04c59cdb536fe675d98ffa4f4a12c92"}
 pendientes: []
 
 criterios:
@@ -66,7 +66,7 @@ criterios:
     verificacion: {clase: presencia, terminos: [embarazo, embarazada, gestación]}
     equivalentes: {no_cumple: [histerectomía, menopausia]}
     pregunta: ¿La paciente está embarazada actualmente?
-    aclaraciones: [No cuentan los embarazos anteriores ni un atraso menstrual sin test.]
+    aclaraciones: [No cuentan los embarazos anteriores ni un atraso menstrual sin test., Una histerectomía o la menopausia descartan el embarazo.]
 
   - id: aine
     tipo: exclusion
@@ -75,7 +75,7 @@ criterios:
     texto_original: "Uso crónico de antiinflamatorios no esteroidales (AINE)."
     verificacion: {clase: presencia, terminos: [AINE, antiinflamatorio no esteroidal, antiinflamatorios no esteroidales, ibuprofeno, naproxeno, diclofenaco, ketoprofeno, ketorolaco, meloxicam, celecoxib, nimesulida], lista_de_medicamentos: true}
     pregunta: ¿El paciente usa AINE de forma habitual (diaria o casi diaria)?
-    aclaraciones: [No cuentan el uso ocasional por unos días ni los AINE ya suspendidos.]
+    aclaraciones: [No cuentan el uso ocasional por unos días ni los AINE ya suspendidos., Si la nota trae la lista de medicamentos actuales y no hay ningún AINE en ella, no los usa.]
     ejemplos:
       - {frase: "no usa AINE", estado: no_cumple}
 
