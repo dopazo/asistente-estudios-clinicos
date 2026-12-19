@@ -44,6 +44,7 @@ Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y c
 |---|---|---|---|
 | Candidatos perdidos (meta 0) | 5 | 1 | 1 |
 | «Revisar» → candidato (meta 0) | 1 | 0 | 0 |
+| «Revisar» → no candidato | 3 | 1 | 1 |
 | Avisos equivocados | 2 | 4 | 1 |
 | Revisiones evitables | 6 | 13 | 3 |
 | Macro-F1 del resultado | 0,353 | 0,389 | **0,819** |
@@ -55,13 +56,14 @@ Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y c
   - S3 no tiene más errores peligrosos que S2.
   - Baja las revisiones evitables de 13 a 3.
   - Acierta 10 resultados más.
+- **Reglas, umbral y modelo:** el modelo solo, sin reglas ni umbral, también acierta 23 de 28 y no pierde a PRU-02. En cambio, convierte un «revisar» en candidato (PRU-20): respondió con 0,53, y en S3 el umbral de 0,80 lo frena. En esta prueba las reglas causaron un error peligroso y no evitaron ninguno del modelo; el umbral evitó uno. Por eso hay que revisar la fusión: hoy una regla firme descarta aunque el modelo discrepe con confianza.
 - **Las reglas solas fallan por exceso de prudencia:** mandan a revisión 9 de los 10 candidatos. El modelo resuelve lo que las reglas dejan en duda: abreviaturas, «nunca ha participado en estudios», fechas escritas de otra forma.
 - **Costo y privacidad:** USD 0,00023 por nota. Los 43 datos personales de las notas se taparon antes de salir del equipo, y no hubo citas no literales ni avisos largos.
 - **Margen de error:** con 28 notas, un acierto del 82 % tiene un intervalo de confianza del 95 % que va aproximadamente del 64 % al 92 %.
 
 ### Tres errores explicados
 
-**1. PRU-02: se pierde un candidato porque la insulina es de la esposa.** La nota dice «Viene con su señora, usuaria de insulina glargina…». La regla vio «insulina» sin negación, la leyó como firme y descartó al paciente. Sus señales de otra persona incluyen «madre» o «hija», pero no «señora». Ante una regla firme el asistente no consulta al modelo, que sí habría acertado. Es el error más grave: un descarte no lo revisa nadie. La misma nota responde a la pregunta de la defensa: el asistente leyó bien la palabra y se equivocó de persona, algo que el médico, que conoce al paciente, nota de inmediato. Por eso el asistente avisa, cita la frase y no decide.
+**1. PRU-02: se pierde un candidato porque la insulina es de la esposa.** La nota dice «Viene con su señora, usuaria de insulina glargina…». La regla vio «insulina» sin negación, la leyó como firme y descartó al paciente. Sus señales de otra persona incluyen madre, hijo o esposa, pero no «señora». Jev respondió bien, pero ante una regla firme la fusión descarta lo que dice el modelo. Es el error más grave: un descarte no lo revisa nadie. La misma nota responde a la pregunta de la defensa: el asistente leyó bien la palabra y se equivocó de persona, algo que el médico, que conoce al paciente, nota de inmediato. Por eso el asistente avisa, cita la frase y no decide.
 
 **2. PRU-15: la fecha del examen se lee como valor.** En «HbA1c del 18 de noviembre de 2026: 8,4 %» el lector de números tomó el 18 como valor de la HbA1c. Quedó fuera de rango y la persona salió como «no candidato», cuando debía ir a revisión. El modelo eligió la oración correcta, pero en los criterios numéricos el número lo lee el código. El lector ya ignora duraciones como «hace 10 años»; le falta ignorar las fechas.
 
@@ -116,7 +118,7 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 - **Elección (19-12):** el modelo del asistente es **Jev**, porque funciona mejor: con el asistente completo acierta 10 de 12 notas y 82 de 84 criterios, frente a 5 y 76 de GLiDE, sin perder candidatos. Los dos modelos locales cumplen la regla y quedan como alternativas probadas; el 18-12 se había elegido GLiDE-0.8B por ser el más liviano (1,5 GB).
 - **Costo y servicio externo:** Jev cuesta unos USD 0,00022 por nota (cobra por token de entrada; la salida es gratis). Es un servicio externo y pagado: sin conexión o clave el asistente baja a solo reglas. Quien necesite funcionar sin servicios pagados puede usar GLiDE-0.8B local, sin costo y con peor resultado.
 - **El modelo suma en los criterios, no todavía en el resultado por nota:** S3 acierta 4 de 12 resultados con los modelos locales, igual que las reglas. Con estas notas difíciles el asistente local manda todas a revisión y no identifica ningún candidato: basta un criterio sin confirmar para que la nota quede en revisión.
-- **Seguridad:** ningún candidato perdido con S3. El modelo solo sí los pierde (hasta 2 con d1-2B), por eso se usa junto con las reglas.
+- **Seguridad (en ajuste):** ningún candidato perdido con S3. El modelo solo sí los pierde (hasta 2 con d1-2B), y por eso se usa junto con las reglas. En la prueba ciega no se repitió: las reglas causaron un candidato perdido, y lo que frenó el único error peligroso del modelo fue el umbral (ver exp-02).
 - **MedGemma 2 4B** (6,6 GB, generativo médico vía Ollama), probado como otro enfoque: solo, acierta el 92,9 % de los criterios de ajuste, con ECE 0,028. Pero cuando un dato no se menciona responde «la nota dice que no» en vez de «no lo dice», y convierte casos de revisión en posibles candidatos. Por eso se descartó. Gemini Decision 2 queda como comparación opcional.
 
 ## Privacidad y costo
@@ -124,7 +126,7 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 - A Jev solo llega texto enmascarado: DeTars-PII, una heurística de mayúsculas y regex para teléfonos, correos y RUT. Antes de cada solicitud, `modelo_nube.revisar_solicitud` la bloquea si detecta un dato personal.
 - Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise).
 - La clave va en `.env` (`TYPESAFE_API_KEY`) y se carga con `uv run --env-file .env`.
-- Costo: unos USD 0,00022 por nota (USD 0,042 por millón de tokens de entrada; la salida es gratis). Tiempo: 1,2 s por nota.
+- Costo: USD 0,00022 por nota en ajuste (exp-01) y USD 0,00023 en la prueba (exp-02), a USD 0,042 por millón de tokens de entrada; la salida es gratis. Tiempo: 1,2 s por nota en exp-01, con el enmascarado incluido.
 - `--solo-reglas` no envía nada afuera y funciona sin internet.
 
 ## Resultado del enmascarador de nombres (72 notas, 12 nombres)

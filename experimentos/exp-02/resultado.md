@@ -17,7 +17,33 @@ Corrida única del 19-12-2026 sobre las 28 notas de prueba (`corridas/prueba-202
 | Revisiones evitables | 13 | 3 | Sí |
 | Resultados correctos | 13/28 | 23/28 | Sí: +10, el mínimo era +4 |
 
-El modelo no corrigió el error más grave: **los dos sistemas pierden al mismo candidato (PRU-02)**. El error está en una regla firme, y ante una regla firme el modelo no puede intervenir (ver error 1).
+El modelo no corrigió el error más grave: **los dos sistemas pierden al mismo candidato (PRU-02)**. Jev sí respondió bien, pero ante una regla firme la fusión descarta lo que dice el modelo (ver error 1).
+
+## ¿Qué aportan las reglas sobre el modelo solo?
+
+El modelo solo (sin reglas ni umbral) también acierta 23 de 28. S3 y el modelo solo difieren en dos notas, y cada uno gana una:
+
+| Nota | Esperado | S3 | Modelo solo | Qué decidió |
+|---|---|---|---|---|
+| PRU-02 | candidato | **no candidato** (candidato perdido) | candidato | Una regla firme equivocada se impuso al modelo |
+| PRU-20 | revisar | revisar | **candidato** («revisar» → candidato) | «Su última visita del estudio fue en junio de 2026»: no se sabe si fue antes o después del 16-06. El modelo respondió «no participó» con solo 0,53; en S3 **el umbral** (0,80) lo dejó en revisión |
+
+**Con la métrica principal (candidatos perdidos), en esta prueba S3 queda peor que el modelo solo.** En la segunda («revisar» → candidato) queda mejor. El balance es de un error peligroso por lado.
+
+Lo que separa a los dos sistemas son dos piezas distintas:
+
+- **Las reglas** causaron el candidato perdido y en esta prueba no evitaron ningún error del modelo.
+- **El umbral** evitó el «revisar» → candidato.
+
+Esto matiza lo que mostró exp-01 en ajuste, donde el modelo solo perdía candidatos y S3 no.
+
+El modelo solo, tal como se midió, no es una alternativa para usar:
+
+- Corre sin umbral.
+- Comparte con S3 el lector de números y la condición de edad (errores 2 y 3).
+- En los criterios numéricos, el modelo solo elige la oración y el código lee el número.
+
+Lo que sí sugiere el resultado es revisar la jerarquía de la fusión: que una regla firme no pueda descartar sin revisión cuando el modelo discrepa con alta confianza.
 
 ## Tabla completa
 
@@ -25,6 +51,7 @@ El modelo no corrigió el error más grave: **los dos sistemas pierden al mismo 
 |---|---|---|---|---|
 | Candidatos perdidos | 5 | 1 | 1 | 0 |
 | «Revisar» → candidato | 1 | 0 | 0 | 1 |
+| «Revisar» → no candidato (descarte sin revisión) | 3 | 1 | 1 | 1 |
 | Avisos equivocados | 2 | 4 | 1 | 1 |
 | Revisiones evitables | 6 | 13 | 3 | 3 |
 | Macro-F1 del resultado | 0,353 | 0,389 | 0,819 | 0,816 |
@@ -32,7 +59,7 @@ El modelo no corrigió el error más grave: **los dos sistemas pierden al mismo 
 | Criterios correctos | 119/196 | 128/196 | **190/196** | 191/196 |
 
 - **Operación de S3:**
-  - 0,26 s por nota (máximo 0,34) en Jev y la fusión. Esta medición **no incluye el enmascarado**: la comprobación previa de privacidad ya había corrido DeTars y el resultado quedó en caché. Con DeTars, que en la fase 3 tomó unos 1,4 s por nota, el total ronda 1,7 s.
+  - 0,26 s por nota (máximo 0,34) en Jev y la fusión. Esta medición **no incluye el enmascarado**: la comprobación previa de privacidad ya había corrido DeTars y el resultado quedó en caché. Con DeTars, que en la fase 3 tomó unos 1,4 s por nota, el total se **estima** en 1,7 s; no se midió de punta a punta.
   - USD 0,00023 por nota (153 633 tokens de entrada en total).
   - ECE del modelo solo: 0,009.
 - **Privacidad y aceptación:**
@@ -66,7 +93,7 @@ El modelo no corrigió el error más grave: **los dos sistemas pierden al mismo 
 | Criterios: S2 entre 70 % y 82 %, S3 entre 86 % y 94 % | S2 65 %, S3 97 % | **No**: S2 peor y S3 mejor |
 | Modelo solo: al menos un error peligroso | 1 «revisar» → candidato (PRU-20) | Sí |
 | ECE del modelo solo menor que 0,05 | 0,009 | Sí |
-| Menos de 2 s y unos USD 0,0002 por nota | ~1,7 s con el enmascarado; USD 0,00023 | Sí |
+| Menos de 2 s y unos USD 0,0002 por nota | ~1,7 s estimado con el enmascarado (no medido de punta a punta); USD 0,00023 | Sí, con el tiempo estimado |
 | CA2, CA3 y CA6 sin fallas, ninguna nota con fuga | 0 fallas, ninguna fuga | Sí |
 | Citas de S3: el 90 % o más apunta a la evidencia (cubre la mitad de sus palabras o más) | 138/159 (87 %) | **No**, pero la medida estaba mal definida (ver «Citas») |
 | S3 fallará sobre todo en `otra_persona` y `fechas` | fechas 2/4 y otra_persona 3/4, con el error más grave; también abreviadas 2/4, no previsto | En parte |
@@ -82,7 +109,8 @@ Todos los errores de S3 vienen del código y no del modelo. Cuatro de las cinco 
 > «Viene con su señora, usuaria de insulina glargina, que también se controla en este CESFAM y aprovecha de pedir hora para ella.»
 
 - **Qué pasó:** la regla encontró «insulina» sin negación y la leyó como firme: «usa insulina». La exclusión quedó como `cumple` y el paciente como **no candidato**.
-- **Por qué el modelo no lo evitó:** su lista de señales de otra persona (familiar, madre, hija…) no incluye «señora». La fusión da prioridad a la regla firme, así que el modelo ni siquiera se consulta. El modelo solo acertó esta nota: habría marcado `no_cumple`.
+- **Por qué la regla fue firme:** sus señales de otra persona (`lector_reglas.py`) incluyen madre, padre, hermano, hijo, abuelo, familiar y esposo o esposa, pero no «señora».
+- **Por qué el modelo no lo evitó:** Jev se consultó y respondió `no_cumple`: el modelo solo acertó esta nota. Pero ante una regla firme la fusión descarta la respuesta del modelo.
 - **Lección:**
   - Una regla firme que se equivoca es peor que una dudosa, porque nadie la revisa.
   - Las señales de otra persona tendrían que cubrir más formas de nombrar a un familiar («señora», «esposa», «marido», «pareja»).
@@ -108,15 +136,16 @@ Todos los errores de S3 vienen del código y no del modelo. Cuatro de las cinco 
 
 - **Qué pasó:** el criterio de embarazo solo aplica a mujeres de 50 años o menos. Para saberlo, el motor usa el **valor** de la edad que leyó la regla. En las tres notas la regla no obtuvo un valor firme: por la abreviatura, por haber varios números en la oración o porque solo está el año de nacimiento. El modelo sí confirmó que la edad está en rango (edad 28/28), pero devuelve un estado, no un número. Sin valor, el motor deja el embarazo en `sin_info`.
 - **Consecuencia:** son las 3 revisiones evitables de S3. El error va en la dirección segura (R5), pero cuesta tres revisiones; dos de ellas son candidatas reales.
-- **Lección:** la condición de edad tendría que aceptar el estado que confirma el modelo. Por ejemplo, si confirma una edad en rango y la regla leyó un número, usar ese número aunque sea dudoso. También podría leer el año de nacimiento.
+- **Lección:** en las tres notas la regla no obtuvo ningún número de edad, así que no hay un valor dudoso que rescatar. La condición de edad necesita su propia lectura del número. Dos opciones:
+  - Leer abreviaturas como «41a» y calcular la edad desde el año de nacimiento.
+  - Hacerle al modelo una pregunta más: «¿tiene 50 años o menos?».
 
 ## Citas
 
 - **Cómo se midió:** la hipótesis fijó que una cita «apunta a la evidencia» si cubre la mitad de las palabras de la evidencia etiquetada o más. Esa medida contradice la convención acordada el 18-12, que cuenta la cita como correcta si la oración citada está **dentro** de la evidencia de referencia (como en PRU-06, donde la evidencia abarca dos oraciones).
 - **Por qué cambia el resultado:** S3 corta la oración en el «;», así que su cita suele ser un fragmento de la referencia. Por ejemplo, cita «Sin insulina.» cuando la referencia es «Tratamiento: metformina…, enalapril 10 mg. Sin insulina.». Además, la cita está enmascarada y la referencia no.
-- **Resultado con la convención del 18-12** (cita dentro de la referencia, con los nombres tapados; recuento *post hoc*): **158 de 159** apuntan a la evidencia.
-  - 155 están dentro de la referencia.
-  - 2 coinciden con ella salvo espacios.
+- **Resultado con la convención del 18-12** (recuento *post hoc* con [`scripts/recontar_citas_exp02.py`](../../scripts/recontar_citas_exp02.py), que reutiliza las respuestas guardadas): **158 de 159** apuntan a la evidencia.
+  - 157 están dentro de la referencia.
   - 1 la contiene y es más larga: en PRU-27, S3 cita dos oraciones que el divisor no separó.
   - La única cita equivocada es la de insulina en PRU-12. El estado es correcto (`no_cumple`), pero la cita es «Indicaciones: continuar tto, control con nefrología en marzo, eco renal.», que no menciona la insulina.
   - La causa es que la regla no reconoce «s/ insulinoterapia». Concluyó «no está en la lista de medicamentos» y citó la oración que dice «tto». Es un error de R2: la evidencia mostrada no respalda el estado.
