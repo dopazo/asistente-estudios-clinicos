@@ -1,0 +1,48 @@
+{
+  "commit": "8064201",
+  "estudio_hash": {
+    "EST-01": "7817b106eda21d23dce2429992aa18f9ea1279a189f0198097ab09496c530dde",
+    "EST-02": "6d8a3c479bd3bf6d5b571599195eeb172fc1aae0261e72add7bb26b1bfefe6d4"
+  },
+  "modelo": "typesafe/jev-1.16.0",
+  "prompt": "v3",
+  "notas": 80,
+  "tokens_entrada": 428096,
+  "costo_usd_por_nota": 0.000225,
+  "resumen": {
+    "EST-01 oficial": {
+      "resultados": "30/30",
+      "criterios": "210/210",
+      "perdidos": 0,
+      "revisar_a_candidato": 0,
+      "revisiones_evitables": 0,
+      "sin_modelo": []
+    },
+    "EST-01 ajuste": {
+      "resultados": "10/12",
+      "criterios": "82/84",
+      "perdidos": 0,
+      "revisar_a_candidato": 0,
+      "revisiones_evitables": 2,
+      "sin_modelo": []
+    },
+    "EST-01 prueba": {
+      "resultados": "24/28",
+      "criterios": "191/196",
+      "perdidos": 0,
+      "revisar_a_candidato": 0,
+      "revisiones_evitables": 3,
+      "sin_modelo": []
+    },
+    "EST-02 prueba": {
+      "resultados": "9/10",
+      "criterios": "64/70",
+      "perdidos": 0,
+      "revisar_a_candidato": 0,
+      "revisiones_evitables": 1,
+      "sin_modelo": [
+        "E2P-07"
+      ]
+    }
+  }
+}

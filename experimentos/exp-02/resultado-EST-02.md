@@ -139,6 +139,23 @@ Quedan tres errores, todos hacia «revisar» o sin efecto en el resultado:
 
 **Es post hoc.** Las aclaraciones se escribieron después de ver qué notas fallaban, así que el 8/10 no reemplaza al 6/10 de la corrida única. Lo que sí muestra es que las convenciones de etiquetado tienen que estar en el archivo, que es lo único que lee el modelo.
 
+### Aclaraciones leídas enteras (post hoc)
+
+Hasta `fa0b80a`, las aclaraciones del YAML eran listas en línea, y YAML las cortaba en cada coma: la pregunta llegaba a Jev con la frase partida y sin esas comas (por ejemplo, «…por ejemplo una enfermedad terminal o cuidados paliativos.» quedaba separada del resto). Se reescribieron como listas con comillas, el autor aprobó de nuevo los dos estudios y se volvió a consultar a Jev en las 80 notas etiquetadas ([`scripts/medir_aclaraciones.py`](../../scripts/medir_aclaraciones.py), [corrida](corridas/aclaraciones-20261219-200902)):
+
+| Conjunto | Antes (respuestas guardadas) | Aclaraciones enteras |
+|---|---|---|
+| EST-01 oficial | 30/30, 210/210 criterios | 30/30, 210/210 |
+| EST-01 ajuste | 10/12, 82/84 | 10/12, 82/84 |
+| EST-01 prueba | 24/28, 191/196 | 24/28, 191/196 |
+| EST-02 prueba | 8/10, 63/70 | **9/10, 64/70** |
+
+En ningún conjunto hay candidatos perdidos ni «revisar» → candidato. Costo: USD 0,00023 por nota.
+
+En EST-01 no cambia nada. En EST-02 cambia una nota, E2P-04: la expectativa de vida («pronóstico favorable») pasa de «no» con 0,78 a «no» con 0,82, sobre el umbral de 0,80, y la nota sale «posible candidato», como en la etiqueta. Es un cambio de 0,04 justo en el umbral, así que **no muestra que la frase entera sea mejor**: también podría ser variación del modelo. Lo que sí queda claro es que el arreglo no empeoró nada.
+
+Quedan dos errores en EST-02, ninguno peligroso: E2P-06 (la VFG con varios valores, va a revisión) y E2P-07 (el enmascarador tapa «AINE» y la nota se evalúa con reglas; el resultado sale correcto).
+
 ## Qué se aprende
 
 - **El motor sí es genérico.** Un estudio nuevo, con un criterio abierto y la VFG con el papel opuesto, corrió sin tocar el código. Y supera con amplitud a las reglas, con 6/10 frente a 3/10.
