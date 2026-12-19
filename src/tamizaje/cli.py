@@ -35,7 +35,7 @@ def procesar(
     estudio: Annotated[str, typer.Option(help="Id del estudio, por ejemplo EST-01")],
     nota: Annotated[str | None, typer.Option(help="Id de una nota")] = None,
     todas: Annotated[bool, typer.Option(help="Procesa todas las notas")] = False,
-    solo_reglas: Annotated[bool, typer.Option(help="Sin modelo de decisión: funciona sin GPU")] = False,
+    solo_reglas: Annotated[bool, typer.Option(help="Sin modelo de decisión: no envía nada afuera y funciona sin internet")] = False,
 ):
     """Evalúa notas y guarda fichas, avisos y datos faltantes en resultados/."""
     est, h = _cargar(estudio)
@@ -48,16 +48,13 @@ def procesar(
     elif not todas:
         typer.secho("Indique --nota o --todas", fg="red", err=True)
         raise typer.Exit(1)
-    if not solo_reglas:
-        typer.secho("Aún no hay modelo de decisión (fase 4): se usa solo reglas como respaldo.", fg="yellow", err=True)
+    lector = None if solo_reglas else _lector_jev()
 
     carpeta = SALIDA / "fichas" / est.id
     carpeta.mkdir(parents=True, exist_ok=True)
     faltantes = []
     for n in notas:
-        ficha = evaluar_nota(est, h, n)
-        if not solo_reglas:
-            ficha.lector = "reglas_respaldo"
+        ficha = _evaluar_con_respaldo(est, h, n, lector, solo_reglas)
         aviso = generar_aviso(est, ficha)
         (carpeta / f"{n.nota_id}.json").write_text(
             json.dumps({"ficha": ficha.model_dump(), "aviso": aviso}, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -73,6 +70,32 @@ def procesar(
         w.writerows(faltantes)
     if len(notas) > 1:
         typer.echo(f"{len(notas)} fichas en {carpeta}")
+
+
+def _lector_jev():
+    """Jev (Typesafe) con el prompt v3: el modelo de decisión del asistente (exp-01). Si no hay clave,
+    el asistente sigue con solo reglas y lo avisa."""
+    from tamizaje.lector_decision import LectorDecision
+    from tamizaje.modelo_nube import Jev
+
+    try:
+        return LectorDecision(Jev(), "v3")
+    except RuntimeError as e:
+        typer.secho(f"Sin modelo de decisión ({e}): se usa solo reglas como respaldo.", fg="yellow", err=True)
+        return None
+
+
+def _evaluar_con_respaldo(est, h, n, lector, solo_reglas):
+    """Si el modelo falla (sin conexión, error del servicio, tiempo agotado), esa nota se evalúa con solo reglas."""
+    if lector is not None:
+        try:
+            return evaluar_nota(est, h, n, lector_modelo=lector)
+        except Exception as e:  # noqa: BLE001: cualquier falla del servicio deja la nota en solo reglas
+            typer.secho(f"{n.nota_id}: el modelo falló ({type(e).__name__}); se usa solo reglas.", fg="yellow", err=True)
+    ficha = evaluar_nota(est, h, n)
+    if not solo_reglas:
+        ficha.lector = "reglas_respaldo"
+    return ficha
 
 
 def _mostrar(est, ficha, aviso):

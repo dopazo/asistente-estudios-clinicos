@@ -25,6 +25,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(tamizaje.estudio, "CARPETA_ESTUDIOS", estudios)
     monkeypatch.setattr(tamizaje.cli, "SALIDA", tmp_path / "resultados")
     monkeypatch.setattr(tamizaje.aviso, "REGISTRO", tmp_path / "resultados" / "registro.jsonl")
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)  # las pruebas no llaman al servicio: sin clave, respaldo
     return tmp_path / "resultados"
 
 
