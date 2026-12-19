@@ -4,7 +4,7 @@ Lee una nota clínica, la compara con los criterios de un estudio definido en un
 
 Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
 
-> **Estado (19-12-2026):** fases 0 a 4 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII y modelo de decisión Jev (Typesafe, en la nube), integrado en `tamizaje procesar` con respaldo a solo reglas. La evaluación principal con las 28 notas de prueba aún no se ejecuta, y la API llega en las fases siguientes. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
+> **Estado (19-12-2026):** fases 0 a 5 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` con respaldo a solo reglas, y evaluación principal con 28 notas de prueba ciegas. Falta la fase 6: EST-02, la API y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
 
 ## Uso
 
@@ -20,6 +20,7 @@ uv run tamizaje procesar --estudio EST-01 --todas --solo-reglas              # s
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
 uv run --env-file .env tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos necesitan dependencias extra: ver la spec, sección 8
+uv run --env-file .env tamizaje experimento exp-02 --conjunto prueba    # evaluación principal; se niega a correr con cambios sin commit
 uv run pytest
 ```
 
@@ -34,6 +35,39 @@ El motor rechaza un archivo de estudio en borrador, con pendientes o modificado 
 5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Si el modelo supera el umbral y discrepa de una regla dudosa, gana el modelo; ante una regla firme, gana la regla. Si no hay clave, no hay conexión, el servicio falla o tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
 6. **Resultado (R4):** si un criterio descarta, el resultado es no candidato; si falta alguno, revisar; si no, posible candidato.
 7. **Códigos de la Norma Técnica N°231:** el sexo biológico y el tipo de identificador se traducen con las listas oficiales. El diagnóstico se codifica con CIE-10 (E11).
+
+## Evaluación principal: exp-02 (28 notas de prueba ciegas)
+
+Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y cubren siete dificultades: abreviaturas, negaciones, números engañosos, fechas, datos de otra persona, datos faltantes y datos personales. Las revisaron 4 revisores independientes y no se leyeron hasta después de la corrida. El sistema se congeló en un commit con la [hipótesis](experimentos/exp-02/hipotesis.md) escrita antes de correr, y se corrió **una sola vez**. Detalle en [experimentos/exp-02](experimentos/exp-02/resultado.md).
+
+| Métrica | S1 palabras clave | S2 reglas | S3 asistente (reglas + Jev) |
+|---|---|---|---|
+| Candidatos perdidos (meta 0) | 5 | 1 | 1 |
+| «Revisar» → candidato (meta 0) | 1 | 0 | 0 |
+| Avisos equivocados | 2 | 4 | 1 |
+| Revisiones evitables | 6 | 13 | 3 |
+| Macro-F1 del resultado | 0,353 | 0,389 | **0,819** |
+| Resultados correctos | 12/28 | 13/28 | **23/28** |
+| Criterios correctos | 119/196 | 128/196 | **190/196** |
+
+- **Métrica principal:** candidatos perdidos, porque R5 dice que un candidato nunca puede quedar como «no candidato». Después, «revisar» convertido en candidato, porque daría por resuelto un dato que falta. El costo se mide en revisiones evitables. Se informa macro-F1 y no exactitud porque las clases están desbalanceadas.
+- **¿Vale la pena el modelo?** Sí, según las tres condiciones fijadas antes de correr:
+  - S3 no tiene más errores peligrosos que S2.
+  - Baja las revisiones evitables de 13 a 3.
+  - Acierta 10 resultados más.
+- **Las reglas solas fallan por exceso de prudencia:** mandan a revisión 9 de los 10 candidatos. El modelo resuelve lo que las reglas dejan en duda: abreviaturas, «nunca ha participado en estudios», fechas escritas de otra forma.
+- **Costo y privacidad:** USD 0,00023 por nota. Los 43 datos personales de las notas se taparon antes de salir del equipo, y no hubo citas no literales ni avisos largos.
+- **Margen de error:** con 28 notas, un acierto del 82 % tiene un intervalo de confianza del 95 % que va aproximadamente del 64 % al 92 %.
+
+### Tres errores explicados
+
+**1. PRU-02: se pierde un candidato porque la insulina es de la esposa.** La nota dice «Viene con su señora, usuaria de insulina glargina…». La regla vio «insulina» sin negación, la leyó como firme y descartó al paciente. Sus señales de otra persona incluyen «madre» o «hija», pero no «señora». Ante una regla firme el asistente no consulta al modelo, que sí habría acertado. Es el error más grave: un descarte no lo revisa nadie. La misma nota responde a la pregunta de la defensa: el asistente leyó bien la palabra y se equivocó de persona, algo que el médico, que conoce al paciente, nota de inmediato. Por eso el asistente avisa, cita la frase y no decide.
+
+**2. PRU-15: la fecha del examen se lee como valor.** En «HbA1c del 18 de noviembre de 2026: 8,4 %» el lector de números tomó el 18 como valor de la HbA1c. Quedó fuera de rango y la persona salió como «no candidato», cuando debía ir a revisión. El modelo eligió la oración correcta, pero en los criterios numéricos el número lo lee el código. El lector ya ignora duraciones como «hace 10 años»; le falta ignorar las fechas.
+
+**3. PRU-11, PRU-12 y PRU-22: la edad que confirma el modelo no llega al criterio de embarazo.** Ese criterio solo aplica a mujeres de 50 años o menos, y el motor usa el número de edad que leyó la regla. Con «Pcte 41a», «nacida en 1953» o una oración con varios números, la regla no obtiene un valor firme. El modelo confirma que la edad está en rango, pero no entrega el número, así que embarazo queda «sin información» y la nota va a revisión. Por eso hay 3 revisiones evitables, entre ellas una paciente embarazada (PRU-11) que debía salir «no candidato». El error va en la dirección segura, pero cuesta tiempo del equipo.
+
+Ninguno de los tres se corrigió: arreglarlos y medir de nuevo con estas notas daría una cifra inflada. Las correcciones propuestas están en el [resultado](experimentos/exp-02/resultado.md).
 
 ## Resultados preliminares (fase 1, solo reglas)
 
@@ -65,7 +99,7 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 | Segundos por nota | 1,2 | 3,1 |
 | Costo por nota | USD 0,00022 | USD 0 |
 
-**Cautela:** las correcciones del prompt y de la fusión se hallaron mirando estas 12 notas, así que estas cifras están infladas. La medición principal será con las 28 notas de prueba, aún no ejecutada.
+**Cautela:** las correcciones del prompt y de la fusión se hallaron mirando estas 12 notas, así que estas cifras podían estar infladas. En la prueba ciega (exp-02) el asistente acertó 23 de 28 (82 %), casi igual que en ajuste (83 %).
 
 **Primera comparación, con el prompt v1 (modelo solo y S3):**
 
@@ -107,8 +141,13 @@ Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). 
 
 - **Dependencia de un servicio externo y pagado:** el modelo de decisión está en la nube y tiene un costo por nota. La alternativa sin costo es GLiDE-0.8B local, con peor resultado (5 de 12 en ajuste).
 - Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital.
+- **Las reglas firmes mandan sobre el modelo:** si una regla firme se equivoca, como en PRU-02, el modelo no la corrige y nadie la revisa. Es el riesgo principal que queda.
+- **El lector de números confunde fechas con valores** («HbA1c del 18 de noviembre»).
+- 28 notas de prueba dan un intervalo amplio: el acierto real podría estar entre el 64 % y el 92 %.
 - La decisión final es de las personas: el asistente solo ve lo escrito y puede equivocarse con confianza.
 
 ## Qué falta medir
 
-Las 60 notas oficiales salen de una plantilla: sirven para comprobar los criterios de aceptación, no para medir calidad. La evaluación principal usa las 28 notas difíciles de prueba, escritas aparte y que aún no se ejecutan: se congelarán motor, archivo del estudio, prompt y modelo antes de correrlas.
+- **Si el motor sirve para otro estudio:** EST-02, en la fase 6.
+- **Las correcciones de los tres errores.** Ya no se pueden medir con las 28 notas de prueba, que dejaron de ser ciegas: harían falta notas nuevas, escritas aparte.
+- **El rendimiento con notas reales:** las notas propias son inventadas.

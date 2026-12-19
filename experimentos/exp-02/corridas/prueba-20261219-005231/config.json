@@ -1,0 +1,16 @@
+{
+  "experimento": "exp-02",
+  "conjunto": "prueba",
+  "modelo": "typesafe/jev-1.16.0",
+  "prompt": "v3",
+  "estudio": "EST-01",
+  "estudio_hash": "b2ae5132ff88424a70d49998cb8d4842fd868ee94de4d91252a93b021f71758a",
+  "umbrales": {
+    "general": 0.8,
+    "descarta": 0.9
+  },
+  "commit": "5f8296f",
+  "arbol_limpio": true,
+  "inicio": "2026-12-19T00:52:31",
+  "reintentos": 3
+}

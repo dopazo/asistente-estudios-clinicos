@@ -298,7 +298,7 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 | Experimento | Pregunta |
 |---|---|
 | exp-01 Modelo de decisión | ¿Qué modelo se usa? (regla de la sección 5). Resultado: Jev; los modelos locales quedan como alternativas; MedGemma 2 4B se probó como otro enfoque y se descartó; Gemini Decision 2 es opcional |
-| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02 |
+| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02. Resultado en EST-01: sí vale la pena; mismos errores peligrosos que S2 (1), 3 revisiones evitables frente a 13 y 10 resultados correctos más |
 | exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
 
 Cada corrida queda en `experimentos/<exp>/corridas/<nombre>/` con `config.json` (modelo, hash del estudio, umbrales, commit), `respuestas.jsonl`, `metricas.json` y `errores.csv`. Se guardan los fracasos, no se sobrescriben corridas y las métricas se recalculan sin volver a ejecutar el modelo.
@@ -359,7 +359,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
-| 5 | Congelar, exp-02, errores y README | CA7 | ⏳ Pendiente |
+| 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)) |
 | 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
 
 ## 10. Criterios de aceptación
