@@ -321,7 +321,7 @@ uv run pytest
 | 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas | ✅ Lista. Los nombres se ocultan con una heurística hasta la fase 3 |
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
-| 4 | Modelos de decisión locales y Gemini (exp-01); MedGemma 2 solo si ninguno cumple | Un modelo cumple la regla, o solo reglas | ⏳ Pendiente: requiere descargas y la clave de Gemini en `.env` |
+| 4 | Modelos de decisión locales y Gemini (exp-01); MedGemma 2 solo si ninguno cumple | Un modelo cumple la regla, o solo reglas | 🟡 En curso. d1-2B cumple la regla y se elige; GLiDE-0.8B también cumple ([resultado](../experimentos/exp-01/resultado.md)). Falta la fila de Gemini y usar el modelo en `procesar` |
 | 5 | Congelar, exp-02, errores y README | CA7 | ⏳ Pendiente |
 | 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
 
