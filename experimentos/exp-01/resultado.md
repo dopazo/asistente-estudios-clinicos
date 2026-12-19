@@ -74,3 +74,33 @@ Por decisión del autor, después de ver MedGemma: **ningún «revisar» puede s
 | ¿Cumple la regla? | ✅ | ✅ | ✅ | ❌ |
 
 La elección no cambia: GLiDE-0.8B.
+
+## Prompt v2 con Jev (corrida `jev-v2-20261219-002037`, 19-12-2026)
+
+| Notas de ajuste, asistente completo | Jev v1 | Jev v2 |
+|---|---|---|
+| Criterios correctos | 77/84 | **78/84** |
+| Resultados correctos | 5/12 | **6/12** |
+| Avisos equivocados | 4 | 3 |
+| Revisiones evitables | 7 | 6 |
+| Candidatos perdidos / «revisar» → candidato | 0 / 0 | 0 / 0 |
+| ECE del modelo solo | 0,009 | 0,005 |
+| Costo por nota | USD 0,00015 | USD 0,00018 (el prompt es más largo) |
+
+**Predicciones:** se cumplieron las cuatro.
+- AJU-07 («hasta agosto de este año») pasó de 0,66 a 0,91 en «sí». Ahora supera el umbral de 0,90, y la nota pasa de «revisar» a «no candidato», que es lo correcto.
+- AJU-03 y AJU-04 no cambian: Jev responde bien con 0,98 y 0,99, pero la fusión los manda a revisión por el desacuerdo con una regla dudosa.
+
+**Efecto lateral:** el modelo solo dejó de acertar el diagnóstico de NOTA-014, que dice «diabetes mellitus tipo 1». La pregunta v2 nombra solo los términos de «tipo 2», y el modelo ya no eligió esa oración. Dentro del asistente no cambia nada, porque la regla lo resuelve con un equivalente firme. Aun así, conviene incluir también los `equivalentes` del archivo en la pregunta.
+
+**Lectura:** la mejora es de 1 criterio y 1 nota, en la dirección prevista y por la razón prevista: el modelo no conocía la fecha. Con 12 notas no se distingue del azar. El prompt v2 es más correcto en su diseño, pero el resultado no lo demuestra.
+
+## ¿La regla de fusión ayudó?
+
+Análisis con `scripts/analizar_fusion.py` sobre las respuestas guardadas de v1. Se miran los criterios donde las reglas no son firmes, en las 42 notas.
+
+- **Cuando la regla dudosa y el modelo coinciden sobre el umbral** (10 casos con GLiDE, 11 con Jev), ambos aciertan siempre.
+- **Cuando no coinciden** (6 casos con GLiDE, 5 con Jev), la regla dudosa estaba equivocada en 5 de 6 y en 5 de 5.
+  - Haberle creído a la regla habría perdido un candidato con GLiDE: AJU-03.
+  - Mandar esos casos a revisión le costó a Jev 2 aciertos, AJU-03 y AJU-04, que tenían probabilidad de 1,0.
+- **Conclusión:** la fusión evita errores reales. Dejar que el modelo gane un desacuerdo cuando supera el umbral recuperaría esos 2 aciertos de Jev sin errores nuevos en estas notas, pero son solo 2 casos.
