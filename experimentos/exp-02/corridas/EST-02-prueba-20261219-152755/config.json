@@ -1,0 +1,18 @@
+{
+  "experimento": "exp-02",
+  "conjunto": "prueba",
+  "datos": "estudios_ficticios\\EST-02\\prueba",
+  "sistema_principal": "asistente: Jev con los umbrales del estudio, sin reglas",
+  "modelo": "typesafe/jev-1.16.0",
+  "prompt": "v3",
+  "estudio": "EST-02",
+  "estudio_hash": "d1173dc9fc9b781115992904b19aae4349d7ca149fbfe0ea59a117542969aa74",
+  "umbrales": {
+    "general": 0.8,
+    "descarta": 0.9
+  },
+  "commit": "c965c4b",
+  "arbol_limpio": true,
+  "inicio": "2026-12-19T15:27:55",
+  "reintentos": 3
+}

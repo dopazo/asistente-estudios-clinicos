@@ -1,0 +1,510 @@
+{
+  "estudio": "EST-02",
+  "conjunto": "prueba",
+  "sistemas": {
+    "asistente": {
+      "notas": 10,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 1,
+      "macro_f1_resultado": 0.624,
+      "revisiones_evitables": 3,
+      "revisar_a_candidato": 1,
+      "macro_f1_criterio": 0.566,
+      "aciertos_criterio": 58,
+      "total_criterio": 70,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 2,
+          "no_candidato": 0,
+          "revisar": 2
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 2,
+          "revisar": 1
+        },
+        "revisar": {
+          "candidato": 1,
+          "no_candidato": 0,
+          "revisar": 2
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 9,
+          "total": 10,
+          "macro_f1": 0.474
+        },
+        "diagnostico": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.444
+        },
+        "vfg": {
+          "aciertos": 9,
+          "total": 10,
+          "macro_f1": 0.556
+        },
+        "dialisis_trasplante": {
+          "aciertos": 9,
+          "total": 10,
+          "macro_f1": 0.647
+        },
+        "embarazo": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.478
+        },
+        "aine": {
+          "aciertos": 7,
+          "total": 10,
+          "macro_f1": 0.6
+        },
+        "expectativa_vida": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.762
+        }
+      }
+    },
+    "S1_palabras_clave": {
+      "notas": 10,
+      "candidatos_perdidos": 3,
+      "avisos_equivocados": 2,
+      "macro_f1_resultado": 0.169,
+      "revisiones_evitables": 3,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.332,
+      "aciertos_criterio": 37,
+      "total_criterio": 70,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 0,
+          "no_candidato": 3,
+          "revisar": 1
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 1,
+          "revisar": 2
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 2,
+          "revisar": 1
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.444
+        },
+        "diagnostico": {
+          "aciertos": 2,
+          "total": 10,
+          "macro_f1": 0.167
+        },
+        "vfg": {
+          "aciertos": 6,
+          "total": 10,
+          "macro_f1": 0.267
+        },
+        "dialisis_trasplante": {
+          "aciertos": 4,
+          "total": 10,
+          "macro_f1": 0.205
+        },
+        "embarazo": {
+          "aciertos": 5,
+          "total": 10,
+          "macro_f1": 0.179
+        },
+        "aine": {
+          "aciertos": 4,
+          "total": 10,
+          "macro_f1": 0.3
+        },
+        "expectativa_vida": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.762
+        }
+      }
+    },
+    "S2_reglas": {
+      "notas": 10,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 2,
+      "macro_f1_resultado": 0.255,
+      "revisiones_evitables": 6,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.339,
+      "aciertos_criterio": 37,
+      "total_criterio": 70,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 0,
+          "no_candidato": 0,
+          "revisar": 4
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 1,
+          "revisar": 2
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 1,
+          "revisar": 2
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 5,
+          "total": 10,
+          "macro_f1": 0.333
+        },
+        "diagnostico": {
+          "aciertos": 2,
+          "total": 10,
+          "macro_f1": 0.2
+        },
+        "vfg": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.478
+        },
+        "dialisis_trasplante": {
+          "aciertos": 4,
+          "total": 10,
+          "macro_f1": 0.205
+        },
+        "embarazo": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.478
+        },
+        "aine": {
+          "aciertos": 8,
+          "total": 10,
+          "macro_f1": 0.514
+        },
+        "expectativa_vida": {
+          "aciertos": 2,
+          "total": 10,
+          "macro_f1": 0.167
+        }
+      }
+    },
+    "S3_fusion": {
+      "notas": 9,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 1,
+      "macro_f1_resultado": 0.556,
+      "revisiones_evitables": 3,
+      "revisar_a_candidato": 0,
+      "macro_f1_criterio": 0.691,
+      "aciertos_criterio": 57,
+      "total_criterio": 63,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 2,
+          "no_candidato": 0,
+          "revisar": 2
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 1,
+          "revisar": 1
+        },
+        "revisar": {
+          "candidato": 0,
+          "no_candidato": 1,
+          "revisar": 2
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 9,
+          "total": 9,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 8,
+          "total": 9,
+          "macro_f1": 0.471
+        },
+        "vfg": {
+          "aciertos": 8,
+          "total": 9,
+          "macro_f1": 0.556
+        },
+        "dialisis_trasplante": {
+          "aciertos": 9,
+          "total": 9,
+          "macro_f1": 1.0
+        },
+        "embarazo": {
+          "aciertos": 7,
+          "total": 9,
+          "macro_f1": 0.474
+        },
+        "aine": {
+          "aciertos": 8,
+          "total": 9,
+          "macro_f1": 0.471
+        },
+        "expectativa_vida": {
+          "aciertos": 8,
+          "total": 9,
+          "macro_f1": 0.862
+        }
+      }
+    },
+    "modelo_solo": {
+      "notas": 9,
+      "candidatos_perdidos": 0,
+      "avisos_equivocados": 1,
+      "macro_f1_resultado": 0.579,
+      "revisiones_evitables": 3,
+      "revisar_a_candidato": 1,
+      "macro_f1_criterio": 0.718,
+      "aciertos_criterio": 57,
+      "total_criterio": 63,
+      "confusion_resultado": {
+        "candidato": {
+          "candidato": 2,
+          "no_candidato": 0,
+          "revisar": 2
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "no_candidato": 1,
+          "revisar": 1
+        },
+        "revisar": {
+          "candidato": 1,
+          "no_candidato": 0,
+          "revisar": 2
+        }
+      },
+      "por_criterio": {
+        "edad": {
+          "aciertos": 9,
+          "total": 9,
+          "macro_f1": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 8,
+          "total": 9,
+          "macro_f1": 0.471
+        },
+        "vfg": {
+          "aciertos": 8,
+          "total": 9,
+          "macro_f1": 0.644
+        },
+        "dialisis_trasplante": {
+          "aciertos": 9,
+          "total": 9,
+          "macro_f1": 1.0
+        },
+        "embarazo": {
+          "aciertos": 7,
+          "total": 9,
+          "macro_f1": 0.474
+        },
+        "aine": {
+          "aciertos": 7,
+          "total": 9,
+          "macro_f1": 0.438
+        },
+        "expectativa_vida": {
+          "aciertos": 9,
+          "total": 9,
+          "macro_f1": 1.0
+        }
+      }
+    }
+  },
+  "por_categoria": {
+    "abreviadas": {
+      "asistente": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "S1_palabras_clave": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "modelo_solo": {
+        "notas": 2,
+        "resultados_ok": 2
+      }
+    },
+    "dato_faltante": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 1
+      }
+    },
+    "datos_personales": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 1
+      }
+    },
+    "fechas": {
+      "asistente": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S1_palabras_clave": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 2,
+        "resultados_ok": 0
+      },
+      "modelo_solo": {
+        "notas": 2,
+        "resultados_ok": 0
+      }
+    },
+    "negaciones": {
+      "asistente": {
+        "notas": 2,
+        "resultados_ok": 2
+      },
+      "S1_palabras_clave": {
+        "notas": 2,
+        "resultados_ok": 1
+      },
+      "S2_reglas": {
+        "notas": 2,
+        "resultados_ok": 1
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 1
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 1
+      }
+    },
+    "numeros_enganosos": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 0
+      }
+    },
+    "otra_persona": {
+      "asistente": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S1_palabras_clave": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S2_reglas": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "S3_fusion": {
+        "notas": 1,
+        "resultados_ok": 0
+      },
+      "modelo_solo": {
+        "notas": 1,
+        "resultados_ok": 0
+      }
+    }
+  },
+  "operacion": {
+    "segundos_por_nota_media": 1.45,
+    "segundos_por_nota_max": 12.02,
+    "tokens_entrada": 49907,
+    "usd_por_nota": 0.00021,
+    "ece_modelo_solo": 0.027
+  },
+  "ca": {
+    "citas_no_literales": 0,
+    "datos_filtrados": 0,
+    "avisos_largos": 0,
+    "notas_con_fuga": [],
+    "respaldo_reglas": [
+      {
+        "nota_id": "E2P-07",
+        "causa": "DatosPersonalesEnSolicitud"
+      }
+    ]
+  },
+  "citas": {
+    "con_evidencia": 47,
+    "apuntan_a_evidencia": 43
+  }
+}
