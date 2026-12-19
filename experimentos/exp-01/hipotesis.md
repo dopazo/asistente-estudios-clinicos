@@ -87,3 +87,11 @@ Aprobadas por el autor después de revisar los 6 errores de ajuste de Jev v2. La
 - Siguen en 0 los candidatos perdidos y los «revisar» convertidos en candidato.
 - Las notas oficiales siguen en 210/210.
 - Riesgo: con la corrección 1, un modelo seguro y equivocado podría descartar a alguien. Con Jev, en estas notas, no se espera.
+
+## GLiDE-0.8B con v3 y la nueva fusión (hipótesis previa, 19-12-2026)
+
+Mismo sistema que Jev v3, para ver cuánto de la mejora llega al modelo local.
+
+**Predicciones:**
+- Mejora menos que Jev: entre 6 y 8 de 12 resultados en ajuste. Sus respuestas tienen menos confianza (ECE 0,050 y probabilidades más repartidas), así que pocas superan los umbrales de 0,80 y 0,90.
+- Riesgo: con la nueva fusión, una respuesta segura y equivocada podría descartar a alguien. Se espera 0, pero es el modelo con más candidatos perdidos cuando se usa solo (1 en v1).
