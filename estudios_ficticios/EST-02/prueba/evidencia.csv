@@ -1,0 +1,57 @@
+nota_id,criterio,cita
+E2P-01,edad,"Pcte masc 67a, HTA hace 15 años, DM2 en tto oral, ex TBQ."
+E2P-01,diagnostico,ERC etapa 3b dg en 2022 x nefrólogo.
+E2P-01,vfg,"TFG 38 ml/min (nov 2026), RAC 120 mg/g."
+E2P-01,dialisis_trasplante,"No HD ni PD, sin Tx renal."
+E2P-01,aine,"Fármacos: losartán 50 mg c/12h, metformina 850 c/12h, atorvastatina 20 mg/noche, omeprazol 20. Niega AINE."
+E2P-01,expectativa_vida,Sin patología q limite expectativa de vida.
+E2P-02,edad,"Paciente de 58 años, consulta por control de ERC."
+E2P-02,diagnostico,"Diagnóstico de enfermedad renal crónica en marzo de 2020, secundaria a nefroesclerosis hipertensiva."
+E2P-02,vfg,VFG 51 mL/min en el último examen.
+E2P-02,dialisis_trasplante,"No está en diálisis y no ha recibido trasplante renal, tampoco se ha planteado por ahora."
+E2P-02,aine,Dejó el ibuprofeno hace un año por indicación médica; actualmente no usa AINE.
+E2P-02,expectativa_vida,Sin enfermedades que limiten su expectativa de vida a corto plazo.
+E2P-03,edad,"Sra. Rosa Quintanilla Ferrada, 49 años, viene acompañada de su hija Camila, que cursa embarazo de 22 semanas y pregunta si la enfermedad es hereditaria."
+E2P-03,diagnostico,"Paciente con ERC desde 2018 por riñones poliquísticos, VFG 44 mL/min (sept 2026)."
+E2P-03,vfg,"Paciente con ERC desde 2018 por riñones poliquísticos, VFG 44 mL/min (sept 2026)."
+E2P-03,dialisis_trasplante,Ella no se dializa ni esta trasplantada.
+E2P-03,embarazo,Antecedente de histerectomía total en 2019 por miomas.
+E2P-03,aine,"Fármacos: enalapril 10 mg c/12h, amlodipino 5 mg, paracetamol SOS."
+E2P-03,expectativa_vida,Pronóstico renal y vital favorable a mediano plazo.
+E2P-04,edad,"Varón de 80 años, cumplidos el mes pasado."
+E2P-04,diagnostico,ERC etapa 3 diagnosticada en 2019.
+E2P-04,vfg,"Exámenes 28/11/2026: creatinina 2,1 mg/dL, VFG 30 mL/min/1,73m2, potasio 5,4, Hb 11,2, proteinuria 0,6 g/24h, HbA1c 5,9 %."
+E2P-04,dialisis_trasplante,Sin terapia de reemplazo renal.
+E2P-04,aine,"Medicamentos: amlodipino 10 mg, alopurinol 100 mg, furosemida 40 mg, bicarbonato de sodio 1 g c/8h."
+E2P-04,expectativa_vida,"Funcionalidad conservada, camina 3 km diarios; pronóstico favorable."
+E2P-05,edad,"Pcte fem 63a, nefropatía IgA, TxR donante vivo (hermano) 2015."
+E2P-05,diagnostico,"Actualmente ERC del injerto etapa 3a, dg 02/2021."
+E2P-05,vfg,VFG 48 ml/min.
+E2P-05,dialisis_trasplante,"Pcte fem 63a, nefropatía IgA, TxR donante vivo (hermano) 2015."
+E2P-05,aine,Sin AINE.
+E2P-06,edad,"Hombre de 55 años, DM2 y HTA."
+E2P-06,diagnostico,ERC diagnosticada en 2023 por nefrología.
+E2P-06,vfg,"Control 17/11/2026: VFG 63 mL/min, RAC 45 mg/g, tras corregir deshidratación y suspender hidroclorotiazida."
+E2P-06,dialisis_trasplante,No está en diálisis ni trasplantado.
+E2P-06,aine,No usa AINE.
+E2P-07,edad,"Paciente de 70 años, gonartrosis bilateral, HTA."
+E2P-07,diagnostico,ERC etapa 3a conocida desde 2017.
+E2P-07,vfg,TFG 52 ml/min en control de octubre.
+E2P-07,aine,"Al preguntarle por AINE dice que no toma «ningún antiinflamatorio», pero en la bolsa de remedios trae naproxeno 550 mg y reconoce que lo toma casi todos los días para la rodilla desde hace años, porque «no es remedio, es para el dolor»."
+E2P-07,expectativa_vida,No hay enfermedades que limiten su expectativa de vida.
+E2P-08,edad,"Hombre 61 años, HTA de larga data, dislipidemia."
+E2P-08,diagnostico,Enfermedad renal crónica diagnosticada en 2020 por ecografía y examenes alterados.
+E2P-08,dialisis_trasplante,No ha requerido diálisis y no es trasplantado.
+E2P-08,aine,"Medicamentos: losartán 100 mg/día, atorvastatina 40 mg, alopurinol 100 mg."
+E2P-08,expectativa_vida,No tiene enfermedades que limiten su expectativa de vida.
+E2P-09,edad,"Alex Riquelme Fuentes, RUT 14.582.337-K, 47 años, correo alex.riquelme@correo-ficticio.cl, teléfono +56 9 5550 9172."
+E2P-09,diagnostico,"ERC etapa 3b diagnosticada en enero de 2021, secundaria a nefropatía diabética."
+E2P-09,vfg,VFG 36 mL/min el 10/12/2026.
+E2P-09,dialisis_trasplante,Sin diálisis ni trasplante renal.
+E2P-09,aine,No usa AINE.
+E2P-09,expectativa_vida,Sin enfermedades que limiten su expectativa de vida.
+E2P-10,edad,"Paciente masculino nacido en 1960, derivado desde CESFAM."
+E2P-10,vfg,VFG 45 mL/min el 03/12/2026.
+E2P-10,dialisis_trasplante,Sin terapia de reemplazo renal.
+E2P-10,aine,"Usó ibuprofeno 4 días en octubre por lumbago, ya no lo toma."
+E2P-10,expectativa_vida,No hay enfermedades que limiten su expectativa de vida.

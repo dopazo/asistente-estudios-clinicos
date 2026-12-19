@@ -7,6 +7,8 @@ fecha_referencia: 2026-12-16
 cie10:
   N18: [enfermedad renal crónica, ERC]
 umbrales: {general: 0.80, descarta: 0.90}
+estado: aprobado
+aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "d1173dc9fc9b781115992904b19aae4349d7ca149fbfe0ea59a117542969aa74"}
 pendientes: []
 
 criterios:
