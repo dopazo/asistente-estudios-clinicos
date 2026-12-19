@@ -104,3 +104,25 @@ Análisis con `scripts/analizar_fusion.py` sobre las respuestas guardadas de v1.
   - Haberle creído a la regla habría perdido un candidato con GLiDE: AJU-03.
   - Mandar esos casos a revisión le costó a Jev 2 aciertos, AJU-03 y AJU-04, que tenían probabilidad de 1,0.
 - **Conclusión:** la fusión evita errores reales. Dejar que el modelo gane un desacuerdo cuando supera el umbral recuperaría esos 2 aciertos de Jev sin errores nuevos en estas notas, pero son solo 2 casos.
+
+## Tres correcciones y prompt v3 con Jev (corrida `jev-v3-20261219-002739`, 19-12-2026)
+
+| Notas de ajuste, asistente completo | Jev v1 | Jev v2 | Jev v3 + fusión |
+|---|---|---|---|
+| Resultados correctos | 5/12 | 6/12 | **10/12** |
+| Criterios correctos | 77/84 | 78/84 | **82/84** |
+| Avisos equivocados | 4 | 3 | 1 |
+| Revisiones evitables | 7 | 6 | 2 |
+| Candidatos perdidos / «revisar» → candidato | 0 / 0 | 0 / 0 | 0 / 0 |
+| Costo por nota | USD 0,00015 | USD 0,00018 | USD 0,00022 |
+
+Las notas oficiales siguen en 210/210, y el modelo solo también. ECE 0,005. 1,2 s por nota.
+
+**Predicciones:**
+- Se recuperaron AJU-03 y AJU-04 (fusión), y AJU-05 y AJU-06 (estado en criterios numéricos).
+- No se recuperaron dos notas:
+  - **AJU-02** («ERC et. 4, sin VFG reciente»): Jev responde «sin dato» con 0,85. Es razonable: el criterio está definido por la VFG, y que la ERC etapa 4 equivale a una VFG menor de 30 lo sabe el archivo del estudio (`equivalentes`), no la pregunta. Una mejora general sería poner en la pregunta las equivalencias del archivo.
+  - **AJU-08** («madre usuaria de insulina» y lista sin insulina): Jev duda, con 0,54 en «sin dato» y 0,46 en «no».
+- Resultado: 10 de 12, dentro del rango previsto.
+
+**Cautela:** las tres correcciones se encontraron mirando estas 12 notas, así que este 10 de 12 está inflado. Lo que sí muestra es que los mecanismos funcionan como se diseñaron y que no agregaron errores peligrosos. La medición honesta será la de las 28 notas de prueba, con el sistema congelado.
