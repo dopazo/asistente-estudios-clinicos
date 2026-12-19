@@ -46,7 +46,8 @@ El costo de Jev sale de 150 692 tokens de entrada en las 42 notas, a USD 0,042 p
 | ECE del modelo solo | 0,028 |
 | Criterios de ajuste: S2 → S3 | 65 → 75 de 84 |
 | Masa válida del primer token (media / mínimo) | 0,99 / 0,16 |
-| ¿Cumple la regla? | ✅, pero pesa 6,6 GB: no reemplaza a GLiDE |
+| «Revisar» convertidos en candidato (oficiales / ajuste) | 3 / 3 |
+| ¿Cumple la regla? | ❌ con la condición agregada el 18-12 («revisar» → candidato = 0). Antes la cumplía, pero igual no reemplazaba a GLiDE por peso |
 
 **Contra la hipótesis:**
 - La calibración fue buena (ECE 0,028), no mala.
@@ -62,3 +63,14 @@ En las tres, MedGemma responde «no» con alta probabilidad. Como las reglas no 
 Las métricas de la regla no lo detectan:
 - «Avisos equivocados» cuenta solo los «no candidatos».
 - CA4 prueba un criterio numérico.
+
+## Condición agregada a la regla (18-12-2026)
+
+Por decisión del autor, después de ver MedGemma: **ningún «revisar» puede salir como «posible candidato»**, ni en las notas oficiales ni en las de ajuste. Las otras condiciones protegen contra descartar a quien califica; esta protege contra lo contrario, avisar que alguien es candidato cuando falta un dato (R5). Recalculado con las matrices de confusión guardadas, sin volver a correr los modelos:
+
+| | GLiDE-0.8B | d1-2B | Jev | MedGemma 2 4B |
+|---|---|---|---|---|
+| «Revisar» → candidato (oficiales / ajuste) | 0 / 0 | 0 / 0 | 0 / 0 | 3 / 3 |
+| ¿Cumple la regla? | ✅ | ✅ | ✅ | ❌ |
+
+La elección no cambia: GLiDE-0.8B.

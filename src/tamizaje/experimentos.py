@@ -3,8 +3,9 @@
 Cada corrida queda en `experimentos/exp-01/corridas/<modelo>-<fecha>/` con `config.json`,
 `respuestas.jsonl`, `metricas.json` y `errores.csv`. No se sobrescriben corridas.
 
-Regla de elección: el primero que corra en 30 s o menos por nota, pase CA1–CA6, no pierda candidatos
-en ajuste y, solo, acierte el 80 % de los criterios de ajuste. Las notas de prueba no se usan aquí.
+Un modelo cumple si corre en 30 s o menos por nota, pasa CA1–CA6, no pierde candidatos en ajuste, no
+convierte ningún «revisar» en «candidato» (oficiales y ajuste) y, solo, acierta el 80 % de los criterios
+de ajuste. Entre los que cumplen se elige el más liviano. Las notas de prueba no se usan aquí.
 """
 
 import csv
@@ -128,6 +129,7 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
         "CA5": not ca5,
         "CA6": informe["oficial"]["ca"]["avisos_largos"] == 0 and informe["ajuste"]["ca"]["avisos_largos"] == 0,
         "sin_candidatos_perdidos_ajuste": aj["S3_asistente"]["candidatos_perdidos"] == 0,
+        "sin_revisar_a_candidato": of["revisar_a_candidato"] == 0 and aj["S3_asistente"]["revisar_a_candidato"] == 0,
         "acierto_modelo_solo_ajuste": round(acierto_solo, 3),
         "acierto_suficiente": acierto_solo >= MIN_ACIERTO_SOLO,
         "ece_modelo_solo": ece(calibracion),
@@ -141,7 +143,7 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
     if masa:  # modelos generativos: cuánta probabilidad del primer token cayó en opciones válidas
         regla["masa_valida_media"] = round(sum(masa) / len(masa), 3)
         regla["masa_valida_minima"] = min(masa)
-    regla["cumple_regla"] = all(regla[k] for k in ("rapido", "CA1", "CA2", "CA3", "CA4", "CA5", "CA6", "sin_candidatos_perdidos_ajuste", "acierto_suficiente"))
+    regla["cumple_regla"] = all(regla[k] for k in ("rapido", "CA1", "CA2", "CA3", "CA4", "CA5", "CA6", "sin_candidatos_perdidos_ajuste", "sin_revisar_a_candidato", "acierto_suficiente"))
     informe["regla"] = regla
 
     (carpeta / "metricas.json").write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -160,14 +162,14 @@ def resumen(informe: dict) -> str:
         for s in ("S2_reglas", "S3_asistente", "modelo_solo"):
             m = informe[conjunto][s]
             filas.append(
-                f"| {conjunto} | {s} | {m['candidatos_perdidos']} | {m['avisos_equivocados']} | {m['revisiones_evitables']} "
+                f"| {conjunto} | {s} | {m['candidatos_perdidos']} | {m['avisos_equivocados']} | {m['revisar_a_candidato']} | {m['revisiones_evitables']} "
                 f"| {m['macro_f1_resultado']} | {m['aciertos_criterio']}/{m['total_criterio']} |"
             )
     return "\n".join([
         f"# exp-01 · {informe['modelo']}",
         "",
-        "| Conjunto | Sistema | Candidatos perdidos | Avisos equivocados | Revisiones evitables | Macro-F1 resultado | Criterios |",
-        "|---|---|---|---|---|---|---|",
+        "| Conjunto | Sistema | Candidatos perdidos | Avisos equivocados | Revisar → candidato | Revisiones evitables | Macro-F1 resultado | Criterios |",
+        "|---|---|---|---|---|---|---|---|",
         *filas,
         "",
         "Regla: " + ", ".join(f"{k}={v}" for k, v in r.items()),

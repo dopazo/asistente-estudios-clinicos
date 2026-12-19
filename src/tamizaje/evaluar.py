@@ -48,6 +48,8 @@ def metricas(estudio: Estudio, filas: list[dict]) -> dict:
         "avisos_equivocados": sum(r == "no_candidato" and p != "no_candidato" for r, p in zip(reales, pred)),
         "macro_f1_resultado": round(macro_f1(reales, pred, CLASES_RESULTADO), 3),
         "revisiones_evitables": sum(p == "revisar" and r != "revisar" for r, p in zip(reales, pred)),
+        # R5: falta un dato, pero se informa «posible candidato» (el dato faltante se dio por resuelto).
+        "revisar_a_candidato": confusion["revisar"]["candidato"],
         "macro_f1_criterio": round(sum(v["macro_f1"] for v in por_criterio.values()) / len(ids), 3),
         "aciertos_criterio": sum(v["aciertos"] for v in por_criterio.values()),
         "total_criterio": sum(v["total"] for v in por_criterio.values()),

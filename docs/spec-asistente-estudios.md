@@ -196,7 +196,7 @@ criterios:
 | 5 | [Jev-Style 0.8B v3](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3) | 1,5 GB | 12,5 | 0,084 | Apache 2.0 |
 | Comparación | [Jev 1.16](https://docs.typesafe.ai/models), vía la API de Typesafe | En la nube | — | — | Servicio pagado por uso |
 
-Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierde candidatos en ajuste y, solo, acierta el 80 % de los criterios de ajuste. Entre los que cumplen se elige **el más liviano**: con 12 notas de ajuste, las diferencias de acierto entre ellos serían en parte azar, mientras que el peso sí cambia dónde puede correr el asistente. Si ninguno cumple, se entrega solo con reglas.
+Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierde candidatos en ajuste, no convierte ningún «revisar» en «posible candidato» (en las notas oficiales ni en las de ajuste: un dato que falta no se da por resuelto, R5) y, solo, acierta el 80 % de los criterios de ajuste. Entre los que cumplen se elige **el más liviano**: con 12 notas de ajuste, las diferencias de acierto entre ellos serían en parte azar, mientras que el peso sí cambia dónde puede correr el asistente. Si ninguno cumple, se entrega solo con reglas.
 
 **Resultado de exp-01 (18-12):** cumplieron GLiDE-0.8B y d1-2B. **Elegido: GLiDE-0.8B**, por ser más liviano (1,5 GB frente a 3,9 GB) ([resultado](../experimentos/exp-01/resultado.md)). Jev-Style 2B, Laya y Jev-Style 0.8B no se probaron.
 
@@ -282,7 +282,7 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 
 **Sistemas:** S1 palabras clave (la regla simple de R8: términos del archivo y una negación delante, sin leer números ni fechas; en una exclusión numérica, ver el término solo dice que se midió y se da por no cumplida salvo un `equivalente` de `cumple`), S2 reglas, S3 asistente (reglas y modelo) y el modelo solo.
 
-**Métricas, en orden:** candidatos perdidos (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Jev, el costo por nota calculado con los tokens medidos.
+**Métricas, en orden:** candidatos perdidos (meta 0), «revisar» convertidos en candidato (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Jev, el costo por nota calculado con los tokens medidos.
 
 **Experimentos**, con la hipótesis en un commit antes de ejecutar:
 
