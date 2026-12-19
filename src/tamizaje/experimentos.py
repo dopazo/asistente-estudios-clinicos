@@ -26,6 +26,7 @@ CARPETA = RAIZ / "experimentos" / "exp-01" / "corridas"
 AJUSTE = RAIZ / "datos_dificiles" / "ajuste"
 MAX_SEGUNDOS = 30
 MIN_ACIERTO_SOLO = 0.80
+PRECIO_USD_POR_MILLON = 0.042  # Jev, tarifa estándar por millón de tokens de entrada (docs.typesafe.ai/models)
 
 
 def _commit() -> str:
@@ -131,6 +132,11 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
         "acierto_suficiente": acierto_solo >= MIN_ACIERTO_SOLO,
         "ece_modelo_solo": ece(calibracion),
     }
+    tokens = getattr(getattr(lector, "backend", None), "tokens_entrada", None)
+    if tokens is not None:  # modelos en la nube: costo medido con los tokens de entrada (la salida es gratis)
+        notas_total = informe["oficial"]["S3_asistente"]["notas"] + informe["ajuste"]["S3_asistente"]["notas"]
+        regla["tokens_entrada"] = tokens
+        regla["usd_por_nota"] = round(tokens * PRECIO_USD_POR_MILLON / 1e6 / notas_total, 6)
     regla["cumple_regla"] = all(regla[k] for k in ("rapido", "CA1", "CA2", "CA3", "CA4", "CA5", "CA6", "sin_candidatos_perdidos_ajuste", "acierto_suficiente"))
     informe["regla"] = regla
 

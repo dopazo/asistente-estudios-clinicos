@@ -7,7 +7,7 @@
 Un asistente que lee una nota clínica, revisa los criterios de **un estudio definido en un archivo** y clasifica a la persona como «posible candidato», «no candidato» o «revisar». Cada criterio lleva la cita literal que lo respalda y, si decidió el modelo, su probabilidad. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico.
 
 - **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, comprueba que sirve para otros.
-- **Local:** el asistente corre en el equipo, sin enviar notas afuera, sin claves y sin costo por uso. Gemini Decision 2 se prueba solo como comparación en exp-01, con texto enmascarado.
+- **Local:** el asistente corre en el equipo, sin enviar notas afuera, sin claves y sin costo por uso. Jev, de Typesafe, se prueba solo como comparación en exp-01, con texto enmascarado.
 - **La persona decide:** el equipo científico aprueba el archivo del estudio y el médico decide sobre cada paciente.
 
 | Parte | Hace | No hace |
@@ -185,22 +185,24 @@ criterios:
 
 ## 5. Modelos locales
 
-**Modelo de decisión.** Se prueban en este orden, tomado del tablero [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) (12-12-2026), que ordena la búsqueda pero no mide español ni notas clínicas:
+**Modelo de decisión.** Candidatos tomados del tablero [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) (12-12-2026), que sirve para elegirlos pero no mide español ni notas clínicas:
 
-| Orden | Modelo | Peso | Puntaje | ECE | Licencia |
+| # | Modelo | Peso | Puntaje | ECE | Licencia |
 |---|---|---|---|---|---|
 | 1 | [Liquid d1-2B](https://huggingface.co/LiquidAI/d1-2B) | ~3,8 GB | 34,4 | 0,012 | LFM 1.0 |
 | 2 | [GLiDE-0.8B](https://huggingface.co/fastino/GLiDE-0.8B) | 1,5 GB | 35,9 | 0,076 | Fastino Community |
 | 3 | [Jev-Style 2B v4.2](https://huggingface.co/chaoliangUNSW/Jev-Style-2B-Decision-v4.2) | ~4,4 GB | 35,1 | 0,123 | Apache 2.0 |
 | 4 | [Laya](https://github.com/NandhaKishorM/laya), motor nuevo | — | sin medir | sin medir | Apache 2.0 |
 | 5 | [Jev-Style 0.8B v3](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3) | 1,5 GB | 12,5 | 0,084 | Apache 2.0 |
-| Comparación | [Gemini Decision 2](https://aistudio.google.com/docs/decisions-api), vía Google AI Studio | En la nube | — | — | Servicio pagado por uso |
+| Comparación | [Jev 1.16](https://docs.typesafe.ai/models), vía la API de Typesafe | En la nube | — | — | Servicio pagado por uso |
 
-Se usa el primero que: corra en 30 s o menos por nota, pase CA1–CA6, no pierda candidatos en ajuste y acierte solo el 80 % de los criterios de ajuste. Con 12 notas, elegir «el mejor» sería en parte azar. Si ninguno cumple, se prueba el plan B; si tampoco cumple, se entrega solo con reglas.
+Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierde candidatos en ajuste y, solo, acierta el 80 % de los criterios de ajuste. Entre los que cumplen se elige **el más liviano**: con 12 notas de ajuste, las diferencias de acierto entre ellos serían en parte azar, mientras que el peso sí cambia dónde puede correr el asistente. Si ninguno cumple, se prueba el plan B; si tampoco cumple, se entrega solo con reglas.
 
-**Plan B: [MedGemma 2 4B](https://ollama.com/library/medgemma2)**, solo si ninguno de los cinco cumple la regla. Es otro enfoque: un modelo generativo médico (Gemma 4, 3-12-2026, 6,6 GB en Q4 vía Ollama) cuyo vocabulario clínico podría resolver abreviaturas y sinónimos donde fallan las reglas. No es un modelo de decisión, así que las probabilidades se arman con salida estructurada (`format` con un `enum` de opciones) y los `top_logprobs` del token donde empieza la respuesta, renormalizados entre las opciones válidas. Antes de usarlo: comprobar con un script si esos logprobs vienen antes o después de la gramática, medir su ECE (un generativo suele ser demasiado confiado, y eso afecta los umbrales), leer sus términos de uso (Health AI Developer Foundations) y usar etiquetas de opción de un solo token (letras), porque `O01`…`O12` comparten el primer token.
+**Plan B: [MedGemma 2 4B](https://ollama.com/library/medgemma2)**, solo si ningún candidato cumple la regla. Es otro enfoque: un modelo generativo médico (Gemma 4, 3-12-2026, 6,6 GB en Q4 vía Ollama) cuyo vocabulario clínico podría resolver abreviaturas y sinónimos donde fallan las reglas. No es un modelo de decisión, así que las probabilidades se arman con salida estructurada (`format` con un `enum` de opciones) y los `top_logprobs` del token donde empieza la respuesta, renormalizados entre las opciones válidas. Antes de usarlo: comprobar con un script si esos logprobs vienen antes o después de la gramática, medir su ECE (un generativo suele ser demasiado confiado, y eso afecta los umbrales), leer sus términos de uso (Health AI Developer Foundations) y usar etiquetas de opción de un solo token (letras), porque `O01`…`O12` comparten el primer token.
 
-**Gemini Decision 2** recibe las mismas preguntas, solo con texto enmascarado, y sus resultados van en la misma tabla. No se elige como modelo del asistente: sirve para saber cuánto se pierde o se gana por usar un modelo local. Su nivel gratuito permite a Google usar los datos para mejorar sus productos; aquí son ficticios y enmascarados, pero con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
+**Jev** (`jev-1.16.0`, versión con soporte garantizado hasta el 16-12-2028) es el modelo de decisión de Typesafe, en la nube y con el mismo formato de preguntas (System One). Recibe las mismas preguntas, solo con texto enmascarado, y sus resultados van en la misma tabla. No se elige como modelo del asistente: sirve para saber cuánto se pierde o se gana por usar un modelo local. Cobra por token de entrada (USD 0,042 por millón; la salida es gratis) y declara que no entrena con las solicitudes de sus clientes. Aun así, con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad.
+
+**Opcional: [Gemini Decision 2](https://aistudio.google.com/docs/decisions-api)**, otra comparación en la nube con el mismo formato de preguntas, si se quiere una segunda referencia. Se usaría con las mismas condiciones que Jev: solo texto enmascarado y sin elegirlo como modelo del asistente.
 
 **Enmascarador de nombres.** Se comparan [DeTars-PII](https://huggingface.co/DeTars/DeTars-PII-v1), [GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) y [BSC MEDDOCAN](https://huggingface.co/BSC-NLP4BIA/bsc-bio-ehr-es-meddocan): gana el que filtre cero nombres y, con empate, el que oculte menos texto de más. **Elegido: DeTars-PII** (fase 3), con la heurística de mayúsculas como segunda red.
 
@@ -278,13 +280,13 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 
 **Sistemas:** S1 palabras clave (la regla simple de R8: términos del archivo y una negación delante, sin leer números ni fechas; en una exclusión numérica, ver el término solo dice que se midió y se da por no cumplida salvo un `equivalente` de `cumple`), S2 reglas, S3 asistente (reglas y modelo) y el modelo solo.
 
-**Métricas, en orden:** candidatos perdidos (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Gemini, el costo por nota calculado con los tokens medidos.
+**Métricas, en orden:** candidatos perdidos (meta 0), avisos equivocados, macro-F1 del resultado, revisiones evitables, macro-F1 por criterio, ECE del modelo, citas literales (100 %), evidencia correcta (la oración citada está dentro de la evidencia de referencia, que puede abarcar varias oraciones) y datos filtrados (0). No se usa exactitud porque responder siempre «no usa insulina» acierta 27 de 30. Los resultados se muestran como conteos. También se informan la curva de umbrales, los segundos por nota y el costo: USD 0 en local y, para Jev, el costo por nota calculado con los tokens medidos.
 
 **Experimentos**, con la hipótesis en un commit antes de ejecutar:
 
 | Experimento | Pregunta |
 |---|---|
-| exp-01 Modelo local | ¿Cuál de los cinco se usa? (regla de la sección 5). Gemini Decision 2 entra en la tabla como referencia; MedGemma 2 4B solo si ninguno cumple |
+| exp-01 Modelo local | ¿Qué modelo se usa? (regla de la sección 5). Jev entra en la tabla como referencia; MedGemma 2 4B solo si ninguno cumple; Gemini Decision 2 es opcional |
 | exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02 |
 | exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
 
@@ -300,7 +302,7 @@ uv run tamizaje procesar --estudio EST-01 --todas [--solo-reglas]
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial|dificil [--curva-umbrales]
 uv run tamizaje evaluar --estudio EST-02 --conjunto prueba
 uv run tamizaje experimento exp-01 --modelo d1-2b
-uv run tamizaje experimento exp-01 --modelo gemini-decision-2   # necesita la clave en .env
+uv run --env-file .env tamizaje experimento exp-01 --modelo jev   # necesita TYPESAFE_API_KEY en .env
 uv run tamizaje estudio estructurar|validar|aprobar ...
 uv run tamizaje registrar PAC-303 visto
 uv run tamizaje servir                      # API local
@@ -309,9 +311,9 @@ uv run pytest
 
 **API local** (FastAPI): `GET /estudios`, `POST /estudios/{id}/evaluar` y `POST /avisos/{paciente_id}/eventos`. Recibe la nota original, así que escucha solo en `127.0.0.1`, no registra el cuerpo de las solicitudes y pasa la respuesta por la última barrera.
 
-**Estructura:** `src/tamizaje/` (`modelos`, `estudio`, `estructurar`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_gemini`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `cli`, `api`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
+**Estructura:** `src/tamizaje/` (`modelos`, `estudio`, `estructurar`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `cli`, `api`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
 
-**Dependencias:** `pydantic`, `pyyaml`, `typer`, `fastapi`, `uvicorn`, `google-genai` y `pytest` (desarrollo), con `uv add`; nunca `pip`. La clave de Gemini la crea el autor y queda en `.env`. Además, el modelo de decisión, el de nombres y el generativo del borrador.
+**Dependencias:** `pydantic`, `pyyaml`, `typer`, `fastapi`, `uvicorn` y `pytest` (desarrollo), con `uv add`; nunca `pip`. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Además, el modelo de decisión, el de nombres y el generativo del borrador.
 
 ## 9. Fases
 
@@ -321,7 +323,7 @@ uv run pytest
 | 1 | Esquema y `EST-01.yaml` a mano, regex de datos personales, reglas por clase, S1, resultado, aviso, registro, CLI y README inicial | CA1–CA6 con `--solo-reglas` y 210/210 etiquetas | ✅ Lista. Los nombres se ocultan con una heurística hasta la fase 3 |
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
-| 4 | Modelos de decisión locales y Gemini (exp-01); MedGemma 2 solo si ninguno cumple | Un modelo cumple la regla, o solo reglas | 🟡 En curso. d1-2B cumple la regla y se elige; GLiDE-0.8B también cumple ([resultado](../experimentos/exp-01/resultado.md)). Falta la fila de Gemini y usar el modelo en `procesar` |
+| 4 | Modelos de decisión locales y Jev (exp-01); MedGemma 2 solo si ninguno cumple | Un modelo cumple la regla, o solo reglas | 🟡 En curso. GLiDE-0.8B y d1-2B cumplen la regla; se elige GLiDE-0.8B, el más liviano ([resultado](../experimentos/exp-01/resultado.md)). Falta la fila de Jev y usar el modelo en `procesar` |
 | 5 | Congelar, exp-02, errores y README | CA7 | ⏳ Pendiente |
 | 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
 
@@ -343,8 +345,8 @@ uv run pytest
 - [ ] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [ ] EST-02 evaluado sin cambios de código después de ver sus notas.
 - [ ] La API devuelve la misma ficha que el CLI y no registra el cuerpo de las solicitudes.
-- [ ] El asistente funciona sin internet una vez descargados los modelos; el README informa costo y segundos por nota, también para Gemini.
-- [ ] A Gemini solo llega texto enmascarado: la última barrera revisa cada solicitud.
+- [ ] El asistente funciona sin internet una vez descargados los modelos; el README informa costo y segundos por nota, también para Jev.
+- [ ] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 
 ## 11. Límites y trabajo futuro
 

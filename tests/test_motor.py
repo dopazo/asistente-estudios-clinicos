@@ -223,3 +223,13 @@ def test_modelo_confirma_sinonimo_pero_no_lectura_dudosa(estudio_aprobado):
     lecturas = interpretar(est, oraciones, respuestas)
     assert lecturas["diagnostico"].estado == "cumple"  # sinónimo «DM2», confirmado por el modelo
     assert lecturas["hba1c"].estado == "sin_info"  # dos valores en la oración: no se confirma
+
+
+def test_solicitud_a_la_nube_sin_datos_personales():
+    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud, revisar_solicitud
+
+    revisar_solicitud({"state": "O01: Paciente [NOMBRE], 41 años. O02: Llamar al [TELEFONO]."}, ["Carolina Muñoz"])
+    with pytest.raises(DatosPersonalesEnSolicitud):
+        revisar_solicitud({"state": "O01: Llamar al +56 9 5550 7781."})
+    with pytest.raises(DatosPersonalesEnSolicitud):
+        revisar_solicitud({"state": "O01: Paciente Carolina Muñoz, 41 años."}, ["Carolina Muñoz"])

@@ -14,7 +14,7 @@ La hipótesis previa y los dos cambios al motor, con su motivo, están en [hipot
 | ECE del modelo solo | 0,086 | 0,050 |
 | ¿Cumple la regla? | ✅ | ✅ |
 
-**Elegido: d1-2B**, por la regla de la spec: se usa el primero del orden que cumpla. GLiDE-0.8B también cumple y queda como alternativa más liviana (1,5 GB y mejor calibración). Con 12 notas de ajuste, las diferencias entre los dos están dentro del azar. Los modelos 3 a 5 no se prueban.
+**Elegido: GLiDE-0.8B.** Los dos cumplen la regla. La hipótesis decía «el primero del orden», pero el autor cambió el criterio después de esta corrida: el orden de la lista se armó por intuición, no por evidencia. El nuevo criterio es elegir **el más liviano entre los que cumplen**. Con 12 notas de ajuste, las diferencias de acierto entre los dos están dentro del azar. El peso, en cambio, decide dónde puede correr el asistente: GLiDE pesa 1,5 GB y d1-2B 3,9 GB. GLiDE además tiene mejor calibración (ECE 0,050 frente a 0,086). Jev-Style 2B y Laya no se prueban. Jev-Style 0.8B pesa lo mismo que GLiDE, pero su puntaje en el Decision Index es mucho menor.
 
 ## Lo que muestra
 
@@ -27,5 +27,5 @@ La hipótesis previa y los dos cambios al motor, con su motivo, están en [hipot
 
 ## Pendiente
 
-- Fila de comparación con Gemini Decision 2, cuando haya clave.
+- Fila de comparación con Jev.
 - Usar d1-2B en `tamizaje procesar`. Hoy el comando sigue con el respaldo de solo reglas.

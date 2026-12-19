@@ -59,6 +59,8 @@ def evaluar_nota(
     reglas = leer_nota(estudio.criterios, oraciones, estudio.fecha_referencia)
     if not usar_reglas:  # «el modelo solo», para medirlo sin la ayuda de las reglas
         reglas = {k: Lectura(estado="sin_info", valor=v.valor) for k, v in reglas.items()}
+    if lector_modelo is not None and hasattr(lector_modelo, "fijar_datos_personales"):
+        lector_modelo.fijar_datos_personales(datos_personales)
     modelo = lector_modelo(estudio, oraciones) if lector_modelo else {}
 
     fusionados: dict[str, Fusionado] = {}

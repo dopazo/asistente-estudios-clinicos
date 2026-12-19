@@ -94,6 +94,11 @@ class LectorDecision:
         self.ultimas_respuestas: dict = {}
         self._memoria: dict[tuple, dict] = {}  # misma nota y estudio → mismas respuestas, sin repetir la llamada
 
+    def fijar_datos_personales(self, datos: list[str]) -> None:
+        """Los datos personales de la nota en curso, para que un modelo en la nube revise su solicitud."""
+        if hasattr(self.backend, "datos_de_la_nota"):
+            self.backend.datos_de_la_nota = datos
+
     def __call__(self, estudio: Estudio, oraciones: list[Oracion]) -> dict[str, LecturaModelo]:
         estado = _estado_texto(oraciones)
         clave = (estudio.id, estado)
