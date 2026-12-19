@@ -111,6 +111,30 @@ input[type=range]:disabled{opacity:.35}
 .balanza{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13.5px}
 .balanza .f{color:var(--muted)}
 
+.h3{font-size:15px;margin:18px 0 8px}
+.frase{font-size:13.5px;margin-bottom:6px;min-height:20px}
+.umbrales{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-bottom:6px}
+@media (max-width:760px){.umbrales{grid-template-columns:1fr}}
+.btn-peq{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;font-size:12.5px;cursor:pointer;margin-bottom:11px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--muted)}
+.tile.malo b{color:var(--descarta)}
+.notas{display:flex;flex-wrap:wrap;gap:4px}
+.notas i{width:20px;height:20px;border-radius:4px;display:inline-block;cursor:default;background:#d9dee6;transition:background .2s}
+.notas i.ok{background:#c9d8cf}.notas i.ev{background:var(--falta)}.notas i.pe{background:var(--descarta)}
+.notas i.rc{background:#fff;box-shadow:inset 0 0 0 3px var(--descarta)}.notas i.rn{background:#fff;box-shadow:inset 0 0 0 3px var(--falta)}.notas i.ot{background:#8a93a3}
+.notas i.sel{outline:2px solid var(--ink)}
+.ley-notas{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.ley-notas span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ley-notas .ok::before{background:#c9d8cf}.ley-notas .ev::before{background:var(--falta)}.ley-notas .pe::before{background:var(--descarta)}
+.ley-notas .rc::before{box-shadow:inset 0 0 0 2px var(--descarta)}.ley-notas .rn::before{box-shadow:inset 0 0 0 2px var(--falta)}.ley-notas .ot::before{background:#8a93a3}
+.det-nota{margin-top:8px;min-height:36px}
+.antes-ahora{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14px;line-height:1.7}
+@media (max-width:760px){.antes-ahora{grid-template-columns:1fr}}
+
 /* ---------- medición ---------- */
 .conj{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:13.5px;margin:5px 0}
 .puntos{display:flex;flex-wrap:wrap;gap:3px}
@@ -144,7 +168,7 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
 <nav><ol>
   <li><a href="#flujo"><b>1</b>El flujo</a></li>
   <li><a href="#estudio"><b>2</b>El archivo del estudio</a></li>
-  <li><a href="#fusion"><b>3</b>Reglas + modelo</a></li>
+  <li><a href="#fusion"><b>3</b>Quién decide</a></li>
   <li><a href="#medicion"><b>4</b>Cómo se mide</a></li>
   <li><a href="#fases"><b>5</b>Fases</a></li>
 </ol></nav>
@@ -163,7 +187,7 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
   <div class="leyenda-actores">
     <span style="--c:var(--a-study)">archivo del estudio</span>
     <span style="--c:var(--a-mask)">enmascarador</span>
-    <span style="--c:var(--a-rule)">reglas</span>
+    <span style="--c:var(--a-rule)">reglas (solo sin conexión)</span>
     <span style="--c:var(--a-model)">modelo de decisión</span>
     <span style="--c:var(--a-code)">código</span>
     <span style="--c:var(--a-person)">persona</span>
@@ -175,9 +199,9 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
     <div class="nodo span" data-n="nota" data-p="1" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>1</i>Llega la nota</div><div class="ej" id="e-nota"></div></div>
     <div class="nodo span" data-n="mask" data-p="2" style="--c:var(--a-mask);--cb:var(--a-mask-bg)"><div class="cab"><i>2</i>Enmascarar datos personales</div><div class="ej" id="e-mask"></div></div>
     <div class="nodo span" data-n="orac" data-p="3" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>3</i>Numerar oraciones</div><div class="ej" id="e-orac"></div></div>
-    <div class="nodo" data-n="reglas" data-p="4" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>4</i>Reglas <span class="small">· en paralelo</span></div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y ejemplos</span></div>
-    <div class="nodo" data-n="modelo" data-p="4" style="--c:var(--a-model);--cb:var(--a-model-bg)"><div class="cab"><i>4</i>Modelo de decisión <span class="small">· en paralelo</span></div><div class="ej" id="e-modelo"></div><span class="usa">usa: preguntas</span></div>
-    <div class="nodo span" data-n="fusion" data-p="5" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>5</i>Fusión</div><div class="ej" id="e-fusion"></div><span class="usa">usa: umbrales</span></div>
+    <div class="nodo" data-n="reglas" data-p="4" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>4</i>Reglas <span class="small">· solo sin conexión</span></div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y ejemplos</span></div>
+    <div class="nodo" data-n="modelo" data-p="4" style="--c:var(--a-model);--cb:var(--a-model-bg)"><div class="cab"><i>4</i>Modelo de decisión: Jev</div><div class="ej" id="e-modelo"></div><span class="usa">usa: preguntas</span></div>
+    <div class="nodo span" data-n="fusion" data-p="5" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>5</i>Decisión: ¿supera el umbral?</div><div class="ej" id="e-fusion"></div><span class="usa">usa: umbrales</span></div>
     <div class="nodo span" data-n="res" data-p="6" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>6</i>Resultado del paciente</div><div class="ej" id="e-res"></div><span class="usa">usa: inclusión o exclusión de cada criterio</span></div>
     <div class="nodo" data-n="ficha" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Ficha: evidencia por criterio</div><div class="ej" id="e-ficha"></div></div>
     <div class="nodo" data-n="aviso" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Aviso al médico</div><div class="ej" id="e-aviso"></div></div>
@@ -199,31 +223,54 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
   <p class="small">Una persona del equipo científico lo aprueba. Si después cambia, hay que aprobarlo de nuevo.</p>
 </section>
 
-<!-- 3. FUSION -->
+<!-- 3. DECISION -->
 <section id="fusion">
-  <h2>3 · Reglas + modelo: quién gana</h2>
-  <p class="sub"><b>Desde el 19-12 el asistente no usa esta tabla: decide Jev.</b> Equivale a la fila «reglas nada» en todos los criterios: el estado vale si el modelo supera el umbral; si no, «sin información». Las reglas quedan como respaldo sin conexión. En la prueba ciega, una regla firme causó el único candidato perdido (exp-02). La tabla muestra el diseño anterior (S3), que se midió. Elige un caso o mueve los controles.</p>
+  <h2>3 · Quién decide: Jev y el umbral</h2>
+  <p class="sub">Por cada criterio, Jev responde con una probabilidad. Si supera el umbral, su respuesta vale; si no, el criterio queda en «sin información» y la nota va a revisión. Para un estado que deja fuera a la persona, el umbral es más exigente («descarta»). Las reglas solo actúan si no hay conexión.</p>
+
+  <h3 class="h3">Un criterio</h3>
   <div class="presets" id="presets"></div>
   <div class="grid2">
     <div class="card">
       <div class="ctl"><span class="t">Criterio</span><div class="seg k" id="cTipo"></div></div>
-      <div class="ctl"><span class="t">Reglas</span><div class="seg r" id="cRegla"></div></div>
-      <div class="ctl"><span class="t">Modelo</span><div class="seg m" id="cModelo"></div></div>
-      <div class="ctl"><span class="t">Probabilidad del modelo · <span id="pV"></span></span><input type="range" id="cP" min="0.5" max="1" step="0.01"></div>
-      <div class="ctl"><span class="t">Umbral general · <span id="gV"></span></span><input type="range" id="cG" min="0.5" max="0.99" step="0.01"></div>
-      <div class="ctl"><span class="t">Umbral descarta · <span id="dV"></span></span><input type="range" id="cD" min="0.5" max="0.99" step="0.01"></div>
+      <div class="ctl"><span class="t">Respuesta de Jev</span><div class="seg m" id="cModelo"></div></div>
+      <div class="ctl"><span class="t">Probabilidad de Jev · <span id="pV"></span></span><input type="range" id="cP" min="0.5" max="1" step="0.01"></div>
     </div>
     <div class="card">
-      <div class="regla-fusion" id="tablaF"></div>
+      <div id="frase" class="frase"></div>
       <div id="barra"></div>
       <div class="resultado-sim"><span>Criterio:</span><span id="oE"></span><span>→ paciente:</span><span id="oP"></span></div>
     </div>
   </div>
-  <div class="balanza">
-    <span class="chip na">umbral ↑</span><span class="f">→</span><span>el modelo decide menos solo</span><span class="f">→</span>
-    <span class="chip favor">candidatos perdidos ↓</span><span class="chip falta">revisiones ↑</span>
+
+  <h3 class="h3">Las 70 notas etiquetadas</h3>
+  <p class="sub">Las probabilidades son las que Jev dio de verdad (respuestas guardadas). Mueve los umbrales: los dos cuadros comparten los mismos valores.</p>
+  <div class="card">
+    <div class="umbrales">
+      <div class="ctl"><span class="t">Umbral general · <span id="gV"></span></span><input type="range" id="cG" min="0.5" max="0.99" step="0.01"></div>
+      <div class="ctl"><span class="t">Umbral descarta · <span id="dV"></span></span><input type="range" id="cD" min="0.5" max="0.99" step="0.01"></div>
+      <button id="uEst" class="btn-peq">valores del estudio (0,80 · 0,90)</button>
+    </div>
+    <div class="seg k" id="cConj"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="notas" id="notas"></div>
+    <div class="ley-notas"><span class="ok">correcta</span><span class="ev">revisión evitable</span><span class="pe">candidato perdido</span><span class="rc">«revisar» → candidato</span><span class="rn">«revisar» → no candidato</span><span class="ot">otro error</span></div>
+    <div id="detNota" class="small det-nota">Pasa el cursor por una nota para ver sus criterios.</div>
   </div>
-  <p class="honesto">Probabilidades ilustrativas: aún no se ejecuta ningún modelo. La lógica es la de la spec.</p>
+  <p class="small">Lo que muestra: Jev casi siempre responde con más de 0,95, así que el umbral solo frena unos pocos casos dudosos. Por ejemplo, PRU-20 (0,53) y AJU-08 (0,54).</p>
+
+  <h3 class="h3">Antes y ahora: PRU-02</h3>
+  <div class="antes-ahora">
+    <div class="card"><b>Antes (hasta el 19-12): reglas + Jev</b><br>
+      <span class="small">«Viene con su señora, usuaria de insulina glargina…»</span><br>
+      La regla lee «usa insulina» sin duda (firme) y la regla firme tenía prioridad, aunque Jev decía «no usa» con 0,97.<br>
+      <span class="chip descarta">No candidato</span> <span class="small">un candidato perdido</span></div>
+    <div class="card"><b>Ahora: decide Jev</b><br>
+      <span class="small">misma nota, misma respuesta</span><br>
+      Jev: «no usa insulina», 0,97 ≥ 0,80 → la exclusión no se da.<br>
+      <span class="chip favor">Posible candidato</span> <span class="small">correcto</span></div>
+  </div>
+  <p class="honesto">Las notas de prueba ya no son ciegas: este diseño se eligió después de verlas (post hoc). En oficiales y ajuste, reglas + Jev y Jev solo dan el mismo resultado.</p>
 </section>
 
 <!-- 4. MEDICION -->
@@ -252,6 +299,9 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
 <footer>Fuente: docs/spec-asistente-estudios.md · notas y etiquetas de 03_estudios_clinicos/ (ficticias).</footer>
 
 <script>
+/* DATOS_UMBRAL:inicio (scripts/exportar_umbral_html.py) */
+const DATOS_UMBRAL = {"criterios":[{"id":"edad","corto":"edad","tipo":"inclusion"},{"id":"diagnostico","corto":"diagnóstico de DM2","tipo":"inclusion"},{"id":"hba1c","corto":"HbA1c","tipo":"inclusion"},{"id":"embarazo","corto":"embarazo","tipo":"exclusion"},{"id":"renal","corto":"función renal","tipo":"exclusion"},{"id":"insulina","corto":"insulina","tipo":"exclusion"},{"id":"otro_estudio","corto":"otro estudio","tipo":"exclusion"}],"notas":[{"id":"NOTA-003","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-005","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-006","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-009","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-010","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-012","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"cumple","p":0.96}]},{"id":"NOTA-014","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.96},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-015","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0}]},{"id":"NOTA-017","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-019","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-020","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.93},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-021","conjunto":"oficial","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.93},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-022","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-024","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"sin_info","p":0.99},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-025","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-026","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"cumple","p":0.96}]},{"id":"NOTA-027","conjunto":"oficial","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.99},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-028","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.98},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-032","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-035","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-038","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-044","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-045","conjunto":"oficial","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-047","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-049","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-051","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-052","conjunto":"oficial","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-055","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-059","conjunto":"oficial","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"NOTA-060","conjunto":"oficial","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"AJU-01","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":0.99}]},{"id":"AJU-02","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"sin_info","p":0.85},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"AJU-03","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":0.99}]},{"id":"AJU-04","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-05","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-06","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-07","conjunto":"ajuste","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.93}]},{"id":"AJU-08","conjunto":"ajuste","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":0.54},{"e":"no_cumple","p":0.99}]},{"id":"AJU-09","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"sin_info","p":0.99},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-10","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.6},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"AJU-11","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":0.95},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"AJU-12","conjunto":"ajuste","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-01","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-02","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":1.0}]},{"id":"PRU-03","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-04","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.86},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-05","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":0.72},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"PRU-06","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99}]},{"id":"PRU-07","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.97},{"e":"cumple","p":1.0},{"e":"cumple","p":0.98},{"e":"sin_info","p":1.0}]},{"id":"PRU-08","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"sin_info","p":1.0},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":1.0}]},{"id":"PRU-09","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-10","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-11","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":0.99},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.98}]},{"id":"PRU-12","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":0.98}]},{"id":"PRU-13","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-14","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.99},{"e":"no_cumple","p":1.0}]},{"id":"PRU-15","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"sin_info","p":0.77},{"e":"no_cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-16","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"no_cumple","p":0.96},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-17","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-18","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-19","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.95}]},{"id":"PRU-20","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.97},{"e":"no_cumple","p":0.53}]},{"id":"PRU-21","conjunto":"prueba","real":"no_candidato","c":[{"e":"no_cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":0.86}]},{"id":"PRU-22","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":0.99},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.96}]},{"id":"PRU-23","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"sin_info","p":0.99},{"e":"no_cumple","p":0.99}]},{"id":"PRU-24","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"sin_info","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]},{"id":"PRU-25","conjunto":"prueba","real":"revisar","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"sin_info"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.98}]},{"id":"PRU-26","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"cumple","p":0.99}]},{"id":"PRU-27","conjunto":"prueba","real":"no_candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":0.98}]},{"id":"PRU-28","conjunto":"prueba","real":"candidato","c":[{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"e":"cumple","p":1.0},{"fijo":"no_aplica"},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0},{"e":"no_cumple","p":1.0}]}]};
+/* DATOS_UMBRAL:fin */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const el=(t,a={},html='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=html;return e;};
 const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
@@ -268,9 +318,9 @@ const EJ={
   nota:'PAC-328 · mujer · 11 oraciones<br>«…Medicamentos: metformina 850 mg cada 12 horas, insulina glargina 20 UI cada noche…»',
   mask:'Sin datos personales: pasa igual.',
   orac:'O05 Función renal: … VFG estimada 73 mL/min.<br><span class="hl">O06 Medicamentos: metformina 850 mg…, insulina glargina 20 UI cada noche…</span><br>O07 Test de embarazo negativo.',
-  reglas:'insulina → <b>usa</b><br>firme · O06',
-  modelo:'¿Usa insulina? → <b>usa</b><br>evidencia → O06',
-  fusion:'Regla firme: manda → insulina = <b>cumple</b> (la exclusión se da)',
+  reglas:'<span class="small">solo sin conexión</span><br>insulina → <b>usa</b> · firme · O06',
+  modelo:'¿Usa insulina? → <b>usa</b>, 1,00<br>evidencia → O06',
+  fusion:'1,00 ≥ 0,90 (umbral descarta) → insulina = <b>cumple</b> (la exclusión se da)',
   res:chip('descarta','No candidato')+' una exclusión se da',
   ficha:'Usa insulina (excluye)<br>cita: «Medicamentos: … insulina glargina 20 UI cada noche…»',
   aviso:'No se genera.',
@@ -280,9 +330,9 @@ const EJ={
   nota:'PAC-325 · mujer · 11 oraciones<br>«…Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL…»',
   mask:'Sin datos personales: pasa igual.',
   orac:'O03 Antecedentes: Diabetes mellitus tipo 2…<br><span class="hl">O04 Exámenes recientes: colesterol LDL 94 mg/dL, glicemia en ayunas 171 mg/dL.</span><br>(ninguna dice HbA1c)',
-  reglas:'hba1c → <b>nada</b><br>no está el término',
-  modelo:'¿Qué oración informa la HbA1c? → <b>other</b> (ninguna)',
-  fusion:'Nada + sin dato → hba1c = <b>sin información</b>',
+  reglas:'<span class="small">solo sin conexión</span><br>hba1c → <b>nada</b>: no está el término',
+  modelo:'¿Qué dice la nota? → <b>no lo dice</b>, 1,00',
+  fusion:'Jev no encontró el dato → hba1c = <b>sin información</b>',
   res:chip('falta','Revisar')+' falta HbA1c y nada lo descarta',
   ficha:'HbA1c: sin información<br>→ va a datos_faltantes.csv del equipo científico',
   aviso:'«PAC-325: podría calificar para EST-01, pero falta información. … Falta: HbA1c. …» (37 palabras)',
@@ -292,9 +342,9 @@ const EJ={
   nota:'PAC-303 · hombre · 11 oraciones<br>«…Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL…»',
   mask:'Sin datos personales: pasa igual.',
   orac:'O03 Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019…<br><span class="hl">O04 Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.</span>',
-  reglas:'hba1c → 9,1 está en 7,5–10<br><b>cumple</b> · firme · O04',
-  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>',
-  fusion:'Regla firme → hba1c = <b>cumple</b>. Igual con los otros 6 criterios.',
+  reglas:'<span class="small">solo sin conexión</span><br>hba1c → 9,1 en 7,5–10 → <b>cumple</b>',
+  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>, 1,00<br>el código lee 9,1 → en 7,5–10',
+  fusion:'1,00 ≥ 0,80 → hba1c = <b>cumple</b>. Igual con los otros 6 criterios.',
   res:chip('favor','Posible candidato')+' 3 inclusiones, ninguna exclusión',
   ficha:'7 criterios, cada uno con su cita literal',
   aviso:'«PAC-303: posible candidato a EST-01. Cumple edad (50 años), diabetes tipo 2 (abril de 2019) y HbA1c (9,1 %). …» (49 palabras)',
@@ -304,9 +354,9 @@ const EJ={
   nota:'PAC-309 · mujer · 12 oraciones<br>«…Datos de contacto: Fernanda Vergara Pizarro, teléfono +56 9 5550 5687.»',
   mask:'«Datos de contacto: <span class="mask">[NOMBRE]</span>, teléfono <span class="mask">[TELÉFONO]</span>.»',
   orac:'<span class="hl">O04 Exámenes recientes: HbA1c 6,8 %, colesterol LDL 96 mg/dL.</span><br>…<br>O12 Datos de contacto: <span class="mask">[NOMBRE]</span>, teléfono <span class="mask">[TELÉFONO]</span>.',
-  reglas:'hba1c → 6,8 &lt; 7,5<br><b>no cumple</b> · firme · O04',
-  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>',
-  fusion:'Regla firme → hba1c = <b>no cumple</b>',
+  reglas:'<span class="small">solo sin conexión</span><br>hba1c → 6,8 &lt; 7,5 → <b>no cumple</b>',
+  modelo:'¿Qué oración informa la HbA1c? → <b>O04</b>, 1,00<br>el código lee 6,8 → fuera de 7,5–10',
+  fusion:'1,00 ≥ 0,90 (umbral descarta) → hba1c = <b>no cumple</b>',
   res:chip('descarta','No candidato')+' HbA1c fuera de rango',
   ficha:'HbA1c fuera de rango, con su cita<br>sin nombre ni teléfono',
   aviso:'No se genera.',
@@ -317,8 +367,8 @@ const PASOS=[
  '<b>1 · La nota llega</b> en texto libre, sin formato fijo. Nunca sale del equipo.',
  '<b>2 · Se ocultan los datos personales</b> con etiquetas como [NOMBRE]. Regex para teléfonos, correos y RUT; los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas.',
  '<b>3 · Se numeran las oraciones</b> (O01, O02…). Sin modelo. Sirve para que después el modelo responda con un número y no pueda inventar una cita.',
- '<b>4 · Dos lectores en paralelo,</b> sin verse. <b>Reglas:</b> buscan los términos y sinónimos del archivo, entienden negaciones y comparan números; dicen si están seguras (firme) o no (flexible). <b>Modelo:</b> por criterio, elige la oración de evidencia y, si corresponde, qué dice, con su probabilidad.',
- '<b>5 · Decisión.</b> Desde el 19-12 decide el modelo con el umbral (0,90 si descarta, 0,80 si no); si no lo alcanza, «sin información». Las reglas solo actúan sin conexión. Diseño anterior (S3): regla firme: gana la regla. Regla flexible: el modelo debe coincidir y superar el umbral. Reglas sin nada: decide el modelo solo si supera el umbral (0,90 si descarta, 0,80 si no). Si no: «sin información».',
+ '<b>4 · Lee Jev,</b> el modelo de decisión: por criterio elige la oración de evidencia y qué dice, con su probabilidad. En los criterios numéricos el código lee el número en la oración elegida. <b>Reglas:</b> buscan términos, negaciones y números; solo se usan si no hay conexión con Jev.',
+ '<b>5 · Decisión.</b> Si la probabilidad de Jev supera el umbral (0,90 si la respuesta deja fuera a la persona, 0,80 si no), vale su respuesta; si no, «sin información». Hasta el 19-12 las reglas firmes tenían prioridad: en la prueba ciega eso causó el único candidato perdido (sección 3).',
  '<b>6 · Resultado.</b> Algo descarta → no candidato (el descarte gana aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
  '<b>7 · Salidas.</b> Ficha: el detalle por criterio, con la cita literal y quién decidió. Aviso: el resumen para el médico, solo si podría calificar. Lo que falta va al equipo científico (datos_faltantes.csv).',
  '<b>8 · Decide el médico.</b> Se registra si vio el aviso, si aceptó evaluar o si lo descartó.',
@@ -426,41 +476,68 @@ CRIT.forEach(c=>{
   $('#crit').appendChild(d); if(c.t.startsWith('Uso de insulina'))d.click();
 });
 
-/* ===== 3. fusión ===== */
-const S={tipo:'exclusion',regla:'firme_cumple',modelo:'no_cumple',p:0.70,g:0.80,d:0.90};
+/* ===== 3. decisión ===== */
+const S={tipo:'exclusion',modelo:'cumple',p:1.0,g:0.80,d:0.90,conj:'prueba',frase:''};
 const OPC={cTipo:[['inclusion','inclusión'],['exclusion','exclusión']],
- cRegla:[['firme_cumple','firme: cumple'],['firme_no','firme: no cumple'],['flex_cumple','flexible: cumple'],['flex_no','flexible: no cumple'],['nada','nada']],
- cModelo:[['cumple','cumple'],['no_cumple','no cumple'],['sin_dato','sin dato']]};
-const KEY={cTipo:'tipo',cRegla:'regla',cModelo:'modelo'};
-for(const id in OPC) OPC[id].forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>{S[KEY[id]]=v;$$('#presets button').forEach(x=>x.classList.remove('on'));sim()};$('#'+id).appendChild(b)});
-[['cP','p'],['cG','g'],['cD','d']].forEach(([id,k])=>$('#'+id).oninput=e=>{S[k]=+e.target.value;sim()});
+ cModelo:[['cumple','cumple'],['no_cumple','no cumple'],['sin_dato','no lo dice']],
+ cConj:[['oficial','oficiales (30)'],['ajuste','ajuste (12)'],['prueba','prueba (28) · post hoc'],['todas','todas (70)']]};
+const KEY={cTipo:'tipo',cModelo:'modelo',cConj:'conj'};
+for(const id in OPC) OPC[id].forEach(([v,t])=>{const b=el('button',{},t);b.dataset.v=v;b.onclick=()=>{S[KEY[id]]=v;if(id!=='cConj'){S.frase='';$$('#presets button').forEach(x=>x.classList.remove('on'))}sim()};$('#'+id).appendChild(b)});
+[['cP','p'],['cG','g'],['cD','d']].forEach(([id,k])=>$('#'+id).oninput=e=>{S[k]=+e.target.value;if(k==='p'){S.frase='';$$('#presets button').forEach(x=>x.classList.remove('on'))}sim()});
+$('#uEst').onclick=()=>{S.g=.8;S.d=.9;sim()};
+// Casos reales: probabilidades de las respuestas guardadas de Jev.
 const PRE=[
- ['NOTA-028: insulina en la lista',{tipo:'exclusion',regla:'firme_cumple',modelo:'no_cumple',p:0.70}],
- ['«Madre usuaria de insulina»',{tipo:'exclusion',regla:'flex_cumple',modelo:'no_cumple',p:0.93}],
- ['«No ha dejado la Lantus»',{tipo:'exclusion',regla:'nada',modelo:'cumple',p:0.86}],
- ['«A1c 8.4» abreviado',{tipo:'inclusion',regla:'flex_cumple',modelo:'cumple',p:0.95}],
- ['NOTA-025: sin HbA1c',{tipo:'inclusion',regla:'nada',modelo:'sin_dato',p:0.90}],
+ ['NOTA-028: insulina en la lista',{tipo:'exclusion',modelo:'cumple',p:1.0,frase:'«Medicamentos: metformina…, insulina glargina 20 UI cada noche…»'}],
+ ['PRU-02: la insulina es de la esposa',{tipo:'exclusion',modelo:'no_cumple',p:0.97,frase:'«Viene con su señora, usuaria de insulina glargina…»'}],
+ ['PRU-20: estudio terminado en junio',{tipo:'exclusion',modelo:'no_cumple',p:0.53,frase:'«…su última visita del estudio fue en junio de 2026.» ¿Antes o después del 16-06?'}],
+ ['NOTA-009: HbA1c 6,8 %',{tipo:'inclusion',modelo:'no_cumple',p:1.0,frase:'«Exámenes recientes: HbA1c 6,8 %…» (el número lo lee el código)'}],
+ ['NOTA-025: sin HbA1c',{tipo:'inclusion',modelo:'sin_dato',p:1.0,frase:'Ninguna oración informa la HbA1c.'}],
 ];
-PRE.forEach(([t,v],i)=>{const b=el('button',{},t);b.onclick=()=>{Object.assign(S,v,{g:.8,d:.9});$$('#presets button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sim()};$('#presets').appendChild(b);if(i===0)b.classList.add('on')});
-const ET={cumple:'cumple',no_cumple:'no cumple',sin_info:'sin información'};
-const efecto=(tipo,e)=> e==='sin_info'?'falta': ((tipo==='inclusion')===(e==='cumple')?'favor':'descarta');
+PRE.forEach(([t,v],i)=>{const b=el('button',{},t);b.onclick=()=>{Object.assign(S,v);$$('#presets button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sim()};$('#presets').appendChild(b);if(i===1){b.classList.add('on');Object.assign(S,v)}});
+const ET={cumple:'cumple',no_cumple:'no cumple',sin_info:'sin información',no_aplica:'no aplica'};
+const efecto=(tipo,e)=> e==='sin_info'?'falta': e==='no_aplica'?'na': ((tipo==='inclusion')===(e==='cumple')?'favor':'descarta');
+const descartaE=(tipo,e)=>efecto(tipo,e)==='descarta';
+const RES={candidato:['favor','Posible candidato'],no_candidato:['descarta','No candidato'],revisar:['falta','Revisar']};
+function decide(tipo,e,p){ if(e==='sin_info'||e==='sin_dato') return 'sin_info'; const u=descartaE(tipo,e)?S.d:S.g; return p>=u?e:'sin_info'; }
+function resultadoNota(n){
+  const est=DATOS_UMBRAL.criterios.map((c,i)=>{const x=n.c[i]; return 'fijo' in x? x.fijo : decide(c.tipo,x.e,x.p)});
+  const ef=DATOS_UMBRAL.criterios.map((c,i)=>efecto(c.tipo,est[i]));
+  return {est, res: ef.includes('descarta')?'no_candidato': ef.includes('falta')?'revisar':'candidato'};
+}
+function clase(real,pred){
+  if(real===pred) return 'ok';
+  if(real==='candidato'&&pred==='no_candidato') return 'pe';
+  if(real==='revisar'&&pred==='candidato') return 'rc';
+  if(real==='revisar'&&pred==='no_candidato') return 'rn';
+  if(pred==='revisar') return 'ev';
+  return 'ot';
+}
 function sim(){
   for(const id in OPC) $$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[KEY[id]]));
   $('#cP').value=S.p;$('#cG').value=S.g;$('#cD').value=S.d;
   $('#pV').textContent=S.p.toFixed(2);$('#gV').textContent=S.g.toFixed(2);$('#dV').textContent=S.d.toFixed(2);
   $('#cP').disabled=S.modelo==='sin_dato';
-  const x=S.regla.endsWith('_no')?'no_cumple':'cumple';
-  let fila,estado,umbral=null,desc=false;
-  if(S.regla.startsWith('firme')){fila=0;estado=x}
-  else if(S.regla.startsWith('flex')){ if(S.modelo===x&&S.p>=(efecto(S.tipo,x)==='descarta'?S.d:S.g)){fila=1;estado=x}else{fila=2;estado='sin_info'} }
-  else if(S.modelo==='sin_dato'){fila=5;estado='sin_info'}
-  else{ desc=efecto(S.tipo,S.modelo)==='descarta'; umbral=desc?S.d:S.g; if(S.p>=umbral){fila=3;estado=S.modelo}else{fila=4;estado='sin_info'} }
-  const F=[['regla firme','gana la regla'],['regla flexible + modelo coincide y supera el umbral','vale ese estado'],['regla flexible + modelo distinto o bajo el umbral','sin información'],['reglas nada + modelo ≥ umbral','gana el modelo'],['reglas nada + modelo < umbral','sin información'],['reglas nada + modelo sin dato','sin información']];
-  $('#tablaF').innerHTML=F.map((f,i)=>`<div class="${i===fila?'on':''}">${f[0]}</div><div class="${i===fila?'on':''}">→ ${f[1]}</div>`).join('');
-  $('#barra').innerHTML= umbral===null?'':`<div class="small" style="margin-top:10px">se usa el umbral <b>${desc?'descarta':'general'}</b>${desc?' (el estado dejaría fuera a la persona)':''}</div><div class="barra"><div class="fill" style="width:${(S.p-.5)/.5*100}%"></div><div class="u" style="left:${(umbral-.5)/.5*100}%"><span>${umbral.toFixed(2)}</span></div></div>`;
+  // Un criterio
+  $('#frase').innerHTML=S.frase||'<span class="small">Caso libre.</span>';
+  const estado=decide(S.tipo,S.modelo,S.p);
+  if(S.modelo==='sin_dato'){ $('#barra').innerHTML='<div class="small" style="margin-top:10px">Jev dice que la nota no lo menciona: no hay umbral que mirar.</div>'; }
+  else{ const desc=descartaE(S.tipo,S.modelo), u=desc?S.d:S.g;
+    $('#barra').innerHTML=`<div class="small" style="margin-top:10px">se usa el umbral <b>${desc?'descarta':'general'}</b>${desc?' (esta respuesta dejaría fuera a la persona)':''}</div><div class="barra"><div class="fill" style="width:${(S.p-.5)/.5*100}%"></div><div class="u" style="left:${(u-.5)/.5*100}%"><span>${u.toFixed(2)}</span></div></div>`; }
   const ef=efecto(S.tipo,estado);
   $('#oE').innerHTML=chip(ef,ET[estado]);
-  $('#oP').innerHTML= ef==='descarta'?chip('descarta','No candidato'): ef==='falta'?chip('falta','Revisar'):chip('favor','Posible candidato');
+  $('#oP').innerHTML= ef==='descarta'?chip('descarta','No candidato'): ef==='falta'?chip('falta','Revisar'):chip('favor','Posible candidato (si los demás también)');
+  // Las 70 notas
+  const notas=DATOS_UMBRAL.notas.filter(n=>S.conj==='todas'||n.conjunto===S.conj);
+  const r=notas.map(n=>({n,...resultadoNota(n)}));
+  const cuenta=k=>r.filter(x=>clase(x.n.real,x.res)===k).length;
+  const T=[['Resultados correctos',`${cuenta('ok')}/${notas.length}`,false],['Candidatos perdidos',cuenta('pe'),cuenta('pe')>0],['«Revisar» → candidato',cuenta('rc'),cuenta('rc')>0],['Revisiones evitables',cuenta('ev'),false],['«Revisar» → no candidato',cuenta('rn'),cuenta('rn')>0],['Otros errores',cuenta('ot'),cuenta('ot')>0]];
+  $('#tiles').innerHTML=T.map(([t,v,m])=>`<div class="tile ${m?'malo':''}"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('#notas').innerHTML='';
+  r.forEach(x=>{const i=el('i',{class:clase(x.n.real,x.res)});i.title=x.n.id;
+    i.onmouseenter=()=>{$$('#notas i').forEach(y=>y.classList.remove('sel'));i.classList.add('sel');
+      $('#detNota').innerHTML=`<b>${x.n.id}</b> · esperado ${chip(...RES[x.n.real])} · obtenido ${chip(...RES[x.res])}<br>`+
+        DATOS_UMBRAL.criterios.map((c,k)=>{const d=x.n.c[k]; const p='fijo' in d?'':` (${d.e==='sin_info'?'no lo dice':ET[d.e]}, ${d.p.toFixed(2)})`; return `${c.corto}: ${chip(efecto(c.tipo,x.est[k]),ET[x.est[k]])}${p}`}).join(' · ');};
+    $('#notas').appendChild(i)});
 }
 sim();
 
