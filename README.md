@@ -64,9 +64,9 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 
 - **Elección:** los dos modelos locales cumplen la regla (rápidos, sin perder candidatos y con 80 % de acierto o más). Se elige GLiDE-0.8B por ser el más liviano: con 12 notas las diferencias de acierto son azar, y el peso decide dónde puede correr el asistente sin enviar notas afuera.
 - **Jev** acierta más, pero es un servicio externo y pagado, y solo recibe texto enmascarado. Se usa como referencia, no como modelo del asistente.
-- **El modelo suma en los criterios, no todavía en el resultado por nota:** S3 acierta 4 de 12 resultados con los modelos locales, igual que las reglas, porque basta un criterio sin confirmar para que la nota quede en revisión.
+- **El modelo suma en los criterios, no todavía en el resultado por nota:** S3 acierta 4 de 12 resultados con los modelos locales, igual que las reglas. Con estas notas difíciles el asistente local manda todas a revisión y no identifica ningún candidato: basta un criterio sin confirmar para que la nota quede en revisión.
 - **Seguridad:** ningún candidato perdido con S3. El modelo solo sí los pierde (hasta 2 con d1-2B), por eso se usa junto con las reglas.
-- Aún no hay resultados de MedGemma 2 4B.
+- **MedGemma 2 4B** (6,6 GB, generativo médico vía Ollama), probado como otro enfoque: solo, acierta el 92,9 % de los criterios de ajuste, con ECE 0,028. Pero cuando un dato no se menciona responde «la nota dice que no» en vez de «no lo dice», y convierte casos de revisión en posibles candidatos. Por eso no se usa.
 
 ## Resultado del enmascarador de nombres (72 notas, 12 nombres)
 
