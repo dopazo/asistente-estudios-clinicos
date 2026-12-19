@@ -112,8 +112,35 @@ Se midió con las respuestas de Jev ya guardadas, sin llamar de nuevo al modelo 
 
 Solo cambia E2P-10, que ahora va a «revisar». Con este cambio, EST-02 cumpliría las tres condiciones, pero **es post hoc**: la corrección se hizo después de ver la nota que falla, así que esto no reemplaza el resultado de la corrida única. Para medirlo sin sesgo harían falta notas nuevas.
 
+## Después de la corrida: aclaraciones de AINE y embarazo (post hoc)
+
+El autor agregó dos aclaraciones al archivo del estudio y lo aprobó de nuevo (commit `e315108`):
+
+- **AINE:** una lista de medicamentos actuales sin AINE quiere decir que no los usa.
+- **Embarazo:** una histerectomía o la menopausia descartan el embarazo.
+
+Como el texto de las preguntas cambió, se volvió a consultar a Jev en las 10 notas, con el mismo corredor: [`corridas/EST-02-prueba-20261219-161124`](corridas/EST-02-prueba-20261219-161124). Incluye también la corrección de las lecturas indecidibles.
+
+| Métrica | Corrida única | Indecidibles (guardadas) | + aclaraciones |
+|---|---|---|---|
+| Resultados correctos | 6/10 | 7/10 | **8/10** |
+| Criterios correctos | 58/70 | 59/70 | **63/70** |
+| Candidatos perdidos | 0 | 0 | 0 |
+| «Revisar» → candidato | 1 | 0 | 0 |
+| Revisiones evitables | 3 | 3 | 2 |
+
+Con las aclaraciones, Jev responde «no» con 1,00 en el AINE de E2P-03, E2P-04 y E2P-08, y también en el embarazo de E2P-03, donde antes respondía «sin dato». E2P-03 pasa a ser «posible candidato».
+
+Quedan tres errores, todos hacia «revisar» o sin efecto en el resultado:
+
+- **E2P-04:** «pronóstico favorable», que Jev lee con 0,78, bajo el umbral de 0,80.
+- **E2P-06:** la VFG, con varios valores en la nota.
+- **E2P-07:** el enmascarador tapa «AINE». La nota se evaluó con reglas y el resultado salió correcto.
+
+**Es post hoc.** Las aclaraciones se escribieron después de ver qué notas fallaban, así que el 8/10 no reemplaza al 6/10 de la corrida única. Lo que sí muestra es que las convenciones de etiquetado tienen que estar en el archivo, que es lo único que lee el modelo.
+
 ## Qué se aprende
 
 - **El motor sí es genérico.** Un estudio nuevo, con un criterio abierto y la VFG con el papel opuesto, corrió sin tocar el código. Y supera con amplitud a las reglas, con 6/10 frente a 3/10.
 - **El error peligroso viene del diseño, no de EST-02.** Una fecha parcial que cruza el límite también puede aparecer en EST-01. Se corrigió después (sección anterior): una lectura indecidible del código ya no la resuelve el modelo.
-- **Las convenciones tienen que llegar al archivo.** Lo que el equipo científico decide al etiquetar (que una lista sin AINE cuenta como no) debe estar en las `aclaraciones`, porque es lo único que el modelo lee.
+- **Las convenciones tienen que llegar al archivo.** Lo que el equipo científico decide al etiquetar (que una lista sin AINE cuenta como no) debe estar en las `aclaraciones`, porque es lo único que el modelo lee. Agregarlas llevó el resultado a 8/10 (post hoc).

@@ -105,6 +105,7 @@ El motor corrió sin cambios de código y supera con amplitud a las reglas, pero
   - Una lista de medicamentos sin AINE. La convención de que cuenta como «no» quedó en la spec y no llegó a las `aclaraciones`, que es lo que lee el modelo.
   - Una histerectomía, que el modelo no tomó como «no embarazada».
   - Un «pronóstico favorable» que leyó con 0,77, bajo el umbral.
+- **Aclaraciones agregadas después (post hoc).** El archivo pasó a decir que una lista sin AINE quiere decir que no los usa, y que una histerectomía descarta el embarazo. Con esas aclaraciones, Jev responde «no» con 1,00 donde antes dudaba. Volviendo a consultarlo en las mismas notas, junto con la corrección de las fechas, el resultado sube a **8/10 sin errores peligrosos** ([corrida](experimentos/exp-02/corridas/EST-02-prueba-20261219-161124)).
 - **Una nota quedó sin modelo.** El enmascarador tomó «AINE» por un nombre de persona. La última barrera bloqueó el envío y la nota se evaluó con reglas, con el resultado correcto.
 
 ## Del texto al archivo: exp-03
