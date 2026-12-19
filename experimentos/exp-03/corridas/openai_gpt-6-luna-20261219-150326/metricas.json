@@ -1,0 +1,214 @@
+{
+  "modelo": "openai/gpt-6-luna",
+  "estudios": {
+    "EST-01": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 5,
+      "campos_correctos": 74,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": false,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "edad: el ejemplo «paciente de 58 años» da sin_info, se esperaba cumple",
+        "uso_insulina: el ejemplo «No usa insulina» da cumple, se esperaba no_cumple",
+        "uso_insulina: el ejemplo «una lista de medicamentos con o sin insulina» da no_cumple, se esperaba sin_info"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad",
+            "numero_antes"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            },
+            "numero_antes": {
+              "manual": true,
+              "borrador": false
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "diabetes_tipo_2_antiguedad",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.75
+        },
+        {
+          "criterio": "hba1c",
+          "id_borrador": "hba1c",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.33
+        },
+        {
+          "criterio": "renal",
+          "id_borrador": "insuficiencia_renal_grave",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "insulina",
+          "id_borrador": "uso_insulina",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.2
+        },
+        {
+          "criterio": "otro_estudio",
+          "id_borrador": "participacion_otro_estudio",
+          "emparejado": "texto_original",
+          "fallas": [
+            "minimo_meses"
+          ],
+          "detalle": {
+            "minimo_meses": {
+              "manual": null,
+              "borrador": 6
+            }
+          },
+          "cobertura_terminos": 0.5
+        }
+      ],
+      "segundos": 10.0,
+      "s2_oficial_con_borrador": {
+        "candidatos_perdidos": 3,
+        "revisar_a_candidato": 0,
+        "avisos_equivocados": 6,
+        "revisiones_evitables": 13,
+        "aciertos_criterio": 152,
+        "total_criterio": 210,
+        "resultados_ok": 13
+      }
+    },
+    "EST-02": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 5,
+      "campos_correctos": 71,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": true,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "edad: el ejemplo «paciente de 63 años» da sin_info, se esperaba cumple",
+        "dialisis_trasplante_renal: el ejemplo «no está en diálisis» da cumple, se esperaba no_cumple"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad",
+            "numero_antes"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            },
+            "numero_antes": {
+              "manual": true,
+              "borrador": false
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "erc_antiguedad",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "vfg",
+          "id_borrador": "vfg",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        },
+        {
+          "criterio": "dialisis_trasplante",
+          "id_borrador": "dialisis_trasplante_renal",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.33
+        },
+        {
+          "criterio": "aine",
+          "id_borrador": "uso_cronico_aine",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.18
+        },
+        {
+          "criterio": "expectativa_vida",
+          "id_borrador": "expectativa_vida_menor_un_ano",
+          "emparejado": "texto_original",
+          "fallas": [
+            "clase",
+            "maximo",
+            "incluye_limites",
+            "unidad"
+          ],
+          "detalle": {
+            "clase": {
+              "manual": "abierto",
+              "borrador": "rango_numerico"
+            },
+            "maximo": {
+              "manual": null,
+              "borrador": 1.0
+            },
+            "incluye_limites": {
+              "manual": null,
+              "borrador": false
+            },
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            }
+          },
+          "cobertura_terminos": 0.25
+        }
+      ],
+      "segundos": 10.2
+    }
+  }
+}

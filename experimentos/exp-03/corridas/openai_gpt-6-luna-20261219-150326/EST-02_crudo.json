@@ -1,0 +1,319 @@
+{
+  "cie10": [
+    {
+      "codigo": "N18",
+      "terminos": [
+        "enfermedad renal crónica",
+        "ERC"
+      ]
+    }
+  ],
+  "criterios": [
+    {
+      "id": "edad",
+      "tipo": "inclusion",
+      "nombre": "Edad de 45 a 80 años",
+      "corto": "Edad",
+      "texto_original": "Edad de 45 a 80 años.",
+      "clase": "rango_numerico",
+      "terminos": [
+        "edad",
+        "años"
+      ],
+      "unidad": "años",
+      "minimo": 45,
+      "maximo": 80,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "paciente de 63 años",
+          "estado": "cumple"
+        }
+      ]
+    },
+    {
+      "id": "erc_antiguedad",
+      "tipo": "inclusion",
+      "nombre": "Antigüedad de ERC",
+      "corto": "Antigüedad ERC",
+      "texto_original": "Enfermedad renal crónica diagnosticada hace 6 meses o más.",
+      "clase": "antiguedad",
+      "terminos": [
+        "enfermedad renal crónica",
+        "ERC"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": 6,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [
+        "enfermedad renal crónica",
+        "ERC"
+      ],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [
+        "La fecha de referencia es 16-12-2026."
+      ],
+      "ejemplos": [
+        {
+          "frase": "enfermedad renal crónica diagnosticada en 2021",
+          "estado": "cumple"
+        },
+        {
+          "frase": "ERC etapa 3b desde 2021",
+          "estado": "cumple"
+        }
+      ]
+    },
+    {
+      "id": "vfg",
+      "tipo": "inclusion",
+      "nombre": "VFG entre 30 y 59 mL/min",
+      "corto": "VFG",
+      "texto_original": "VFG entre 30 y 59 mL/min.",
+      "clase": "rango_numerico",
+      "terminos": [
+        "VFG",
+        "filtrado glomerular"
+      ],
+      "unidad": "mL/min",
+      "minimo": 30,
+      "maximo": 59,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [
+        "tasa de filtración glomerular"
+      ],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [
+        "Los límites 30 y 59 cuentan.",
+        "Si hay varias mediciones con fecha, vale la más reciente."
+      ],
+      "ejemplos": [
+        {
+          "frase": "VFG 42 mL/min",
+          "estado": "cumple"
+        }
+      ]
+    },
+    {
+      "id": "dialisis_trasplante_renal",
+      "tipo": "exclusion",
+      "nombre": "Diálisis o trasplante (excluye)",
+      "corto": "Diálisis/trasplante",
+      "texto_original": "Diálisis o trasplante renal.",
+      "clase": "presencia",
+      "terminos": [
+        "diálisis",
+        "trasplante renal"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [
+        "hemodiálisis",
+        "peritoneodiálisis",
+        "trasplante de riñón"
+      ],
+      "equivalentes_cumple": [
+        "está en diálisis",
+        "recibió un trasplante de riñón"
+      ],
+      "equivalentes_no_cumple": [
+        "solo se conversa, se evalúa o se prepara para el futuro"
+      ],
+      "pregunta": "¿La persona está en diálisis o recibió un trasplante de riñón?",
+      "aclaraciones": [
+        "Cuenta si está en hemodiálisis o peritoneodiálisis, o si recibió un trasplante de riñón.",
+        "No cuenta si solo se conversa, se evalúa o se prepara para el futuro."
+      ],
+      "ejemplos": [
+        {
+          "frase": "no está en diálisis",
+          "estado": "no_cumple"
+        },
+        {
+          "frase": "sin trasplante renal",
+          "estado": "no_cumple"
+        }
+      ]
+    },
+    {
+      "id": "embarazo",
+      "tipo": "exclusion",
+      "nombre": "Embarazo (excluye)",
+      "corto": "Embarazo",
+      "texto_original": "Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica.",
+      "clase": "presencia",
+      "terminos": [
+        "embarazo"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": true,
+      "edad_maxima": 50,
+      "sinonimos": [],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": "¿La persona está embarazada?",
+      "aclaraciones": [
+        "No aplica a hombres ni a personas mayores de 50 años."
+      ],
+      "ejemplos": []
+    },
+    {
+      "id": "uso_cronico_aine",
+      "tipo": "exclusion",
+      "nombre": "Uso crónico de AINE (excluye)",
+      "corto": "Uso crónico AINE",
+      "texto_original": "Uso crónico de antiinflamatorios no esteroidales (AINE).",
+      "clase": "presencia",
+      "terminos": [
+        "antiinflamatorios no esteroidales",
+        "AINE"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": true,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [
+        "antiinflamatorios no esteroideos",
+        "NSAID"
+      ],
+      "equivalentes_cumple": [
+        "uso habitual de AINE",
+        "uso diario de AINE",
+        "uso casi diario de AINE"
+      ],
+      "equivalentes_no_cumple": [
+        "uso ocasional por unos días",
+        "AINE ya suspendidos"
+      ],
+      "pregunta": "¿La persona usa AINE de forma habitual, diaria o casi diaria?",
+      "aclaraciones": [
+        "Cuenta el uso habitual, diario o casi diario.",
+        "No cuentan el uso ocasional por unos días ni los AINE ya suspendidos."
+      ],
+      "ejemplos": [
+        {
+          "frase": "no usa AINE",
+          "estado": "no_cumple"
+        },
+        {
+          "frase": "ibuprofeno",
+          "estado": "sin_info"
+        },
+        {
+          "frase": "naproxeno",
+          "estado": "sin_info"
+        },
+        {
+          "frase": "diclofenaco",
+          "estado": "sin_info"
+        }
+      ]
+    },
+    {
+      "id": "expectativa_vida_menor_un_ano",
+      "tipo": "exclusion",
+      "nombre": "Expectativa de vida menor a 1 año (excluye)",
+      "corto": "Expectativa de vida",
+      "texto_original": "Expectativa de vida menor a 1 año.",
+      "clase": "rango_numerico",
+      "terminos": [
+        "expectativa de vida",
+        "pronóstico de vida"
+      ],
+      "unidad": "años",
+      "minimo": null,
+      "maximo": 1,
+      "incluye_limites": false,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [
+        "enfermedad terminal",
+        "cuidados paliativos"
+      ],
+      "equivalentes_no_cumple": [
+        "sin enfermedades que limiten su expectativa de vida a corto plazo"
+      ],
+      "pregunta": null,
+      "aclaraciones": [
+        "La estima el médico tratante y debe estar escrita en la nota.",
+        "Si la nota no dice nada al respecto, queda sin información."
+      ],
+      "ejemplos": [
+        {
+          "frase": "sin enfermedades que limiten su expectativa de vida a corto plazo",
+          "estado": "no_cumple"
+        }
+      ]
+    }
+  ],
+  "_uso": {
+    "prompt_tokens": 2013,
+    "completion_tokens": 1747,
+    "total_tokens": 3760,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2010,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  }
+}

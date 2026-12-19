@@ -1,0 +1,10 @@
+{
+  "experimento": "exp-03",
+  "modelo": "openai/gpt-6-luna",
+  "estudios": {
+    "EST-01": "03_estudios_clinicos/criterios_EST-01.md",
+    "EST-02": "estudios_ficticios/EST-02/criterios_EST-02.md"
+  },
+  "commit": "fe0a94d",
+  "inicio": "2026-12-19T15:03:26"
+}

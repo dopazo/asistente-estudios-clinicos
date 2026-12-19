@@ -51,3 +51,45 @@ Por eso el borrador lo aprueba una persona. La validación ya lo avisaba: el eje
 - No se ajustó el prompt después de ver los borradores. Agregar al ejemplo un criterio de edad probablemente corregiría el error principal, pero sería post hoc.
 - No se probó otro modelo generativo. Un modelo más grande o un servicio externo podría acertar más; el texto de criterios no trae datos de pacientes, así que enviarlo afuera no tiene problema de privacidad.
 - Ningún borrador se aprobó.
+
+## Segunda corrida: GPT-6 Luna (OpenAI)
+
+Pedida por el autor después de ver MedGemma. Se usaron el mismo prompt, el mismo esquema y la misma comparación, sin razonamiento y con temperatura 0. Hipótesis previa en [hipotesis-gpt-6-luna.md](hipotesis-gpt-6-luna.md), commit `fe0a94d`. Corrida en [`corridas/openai_gpt-6-luna-20261219-150326`](corridas/openai_gpt-6-luna-20261219-150326).
+
+| Estudio | Modelo | Criterios sin fallas | Campos correctos | Pendientes | Segundos | USD |
+|---|---|---|---|---|---|---|
+| EST-01 | MedGemma 2 4B | 4/7 | 73/77 (94,8 %) | 3 | 34 | 0 (local) |
+| EST-01 | GPT-6 Luna | 5/7 | 74/77 (96,1 %) | 3 | 10 | 0,0010 |
+| EST-02 | MedGemma 2 4B | 5/7 | 71/77 (92,2 %) | 5 | 36 | 0 (local) |
+| EST-02 | GPT-6 Luna | 5/7 | 71/77 (92,2 %) | 2 | 10 | 0,0011 |
+
+El costo sale de los tokens que informa la API (1830 de entrada y 1557 de salida en EST-01) y del precio publicado: USD 0,10 por millón de tokens de entrada y USD 0,50 por millón de salida.
+
+**Efecto en pacientes (EST-01, solo reglas, 30 notas oficiales):**
+
+| Archivo | Resultados correctos | Candidatos perdidos | Revisiones evitables |
+|---|---|---|---|
+| A mano | 30/30 | 0 | 0 |
+| Borrador de MedGemma | 14/30 | 0 | 16 |
+| Borrador de GPT-6 Luna | 13/30 | **3** | 13 |
+
+**GPT-6 Luna acierta más campos, pero su borrador es más peligroso.** La comparación por campos no lo detecta. La validación sí lo avisa.
+
+- **Pierde 3 candidatos (NOTA-006, NOTA-035 y NOTA-051).** Agregó «usa insulina» como frase equivalente a usar insulina. El motor confía en los equivalentes tal como están escritos y no mira la negación, así que encuentra «usa insulina» dentro de «No usa insulina» y descarta al paciente.
+  - Ninguno de los 11 campos comparados lo registra, porque los equivalentes no están entre ellos.
+  - La validación sí lo detecta: el ejemplo «No usa insulina» da `cumple` y queda en `pendientes`, así que el borrador no se puede usar sin revisión.
+  - En EST-02 pasó lo mismo con la diálisis: el ejemplo «no está en diálisis» da `cumple`.
+- **La edad también se pierde,** pero por otra causa. Esta vez el modelo sí puso «años» entre los términos, pero marcó `numero_antes: false`. Así, la regla busca el número después de «años» y no lo encuentra.
+- **«En los últimos 6 meses»:** quedó bien como ventana (`ventana_meses: 6`), pero el modelo agregó además `minimo_meses: 6`. La comparación lo cuenta como falla; en la clase `presencia` ese campo no se usa.
+- **Expectativa de vida:** repitió el error de MedGemma y la clasificó como `rango_numerico` con máximo de 1 año, no como `abierto`.
+
+| Predicción | Resultado |
+|---|---|
+| Del 95 % al 100 % de los campos | EST-01 sí (96,1 %); EST-02 no (92,2 %) |
+| Expectativa de vida como `abierto` | ❌ salió `rango_numerico` |
+| «En los últimos 6 meses» como ventana | ✅, con un `minimo_meses` sobrante |
+| El error de la edad puede repetirse | ✅, por `numero_antes` |
+| S2 acierta 25 o más de las 30 oficiales | ❌ 13 de 30, con 3 candidatos perdidos |
+| Menos de USD 0,01 por estudio | ✅ unos USD 0,001 |
+
+**Conclusión:** un modelo más capaz no evita la revisión humana. Lo que protege a los pacientes es que la validación pruebe el borrador con los ejemplos del propio texto y que el archivo no se pueda usar con pendientes. El porcentaje de campos correctos no basta como medida: los errores peligrosos estaban en campos que esa medida no compara.
