@@ -152,6 +152,7 @@ def experimento(
     modelo: Annotated[str, typer.Option(help="glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev (nube, comparación)")],
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
+    prompt: Annotated[str, typer.Option(help="Versión de las preguntas: v1 o v2")] = "v1",
 ):
     """Corre un experimento y guarda la corrida en experimentos/<nombre>/corridas/."""
     if nombre != "exp-01":
@@ -168,5 +169,6 @@ def experimento(
         from tamizaje.modelo_local import cargar
 
         backend = cargar(modelo, dispositivo)
-    lector = LectorDecision(backend)
-    typer.echo(resumen(correr_exp01(est, h, lector, modelo)))
+    lector = LectorDecision(backend, prompt)
+    nombre_corrida = modelo if prompt == "v1" else f"{modelo}-{prompt}"
+    typer.echo(resumen(correr_exp01(est, h, lector, nombre_corrida)))

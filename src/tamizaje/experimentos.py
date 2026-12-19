@@ -69,6 +69,7 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
         "estudio": estudio.id, "estudio_hash": estudio_hash, "umbrales": estudio.umbrales,
         "commit": _commit(), "inicio": datetime.now().isoformat(timespec="seconds"),
         "dispositivo": getattr(getattr(lector, "backend", None), "dispositivo", None),
+        "prompt": getattr(lector, "version", "v1"),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     informe: dict = {"modelo": nombre_modelo}

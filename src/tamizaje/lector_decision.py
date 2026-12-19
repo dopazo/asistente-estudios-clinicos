@@ -9,7 +9,7 @@ from typing import Protocol
 
 from tamizaje.estudio import Criterio, Estudio
 from tamizaje.fusion import LecturaModelo
-from tamizaje.lector_reglas import leer_criterio
+from tamizaje.lector_reglas import leer_criterio, restar_meses
 from tamizaje.modelos import Oracion
 
 OTRA = "other"
@@ -41,8 +41,35 @@ def _instrucciones(c: Criterio) -> str:
     return " ".join(partes)
 
 
-def preguntas(estudio: Estudio, oraciones: list[Oracion]) -> dict:
-    """Dos preguntas por criterio: evidencia (siempre) y estado (presencia y abierto)."""
+ESTADOS_V2 = {
+    "si": "Sí: la nota lo afirma para el paciente y dentro del plazo indicado.",
+    "no": "No: la nota lo niega o lo descarta explícitamente para el paciente.",
+    "sin_dato": "Sin dato: la nota no lo menciona, lo dice de otra persona o no permite decidir. "
+    "Si la nota no lo menciona, elige esta opción, aunque lo más probable sea que no.",
+}
+
+
+def _contexto_v2(estudio: Estudio, c: Criterio) -> str:
+    """Fecha de referencia y plazos ya calculados, todo desde el archivo del estudio."""
+    ref = estudio.fecha_referencia
+    v = c.verificacion
+    partes = [f"Fecha de referencia (hoy): {ref:%d-%m-%Y}.", f"Criterio del estudio: {c.texto_original}"]
+    if v.minimo_meses:
+        partes.append(f"Cumple si ocurrió el {restar_meses(ref, v.minimo_meses):%d-%m-%Y} o antes.")
+    if v.ventana_meses:
+        partes.append(f"Cuenta solo si ocurre o terminó después del {restar_meses(ref, v.ventana_meses):%d-%m-%Y}.")
+    if c.aclaraciones:
+        partes.append("Aclaraciones: " + " ".join(c.aclaraciones))
+    return " ".join(partes)
+
+
+def preguntas(estudio: Estudio, oraciones: list[Oracion], version: str = "v1") -> dict:
+    """Dos preguntas por criterio: evidencia (siempre) y estado (presencia y abierto).
+
+    v2 agrega la fecha de referencia y los plazos calculados, nombra los términos que buscar
+    (pueden venir abreviados) y describe «sin dato» como la opción cuando la nota no lo menciona."""
+    if version == "v2":
+        return _preguntas_v2(estudio, oraciones)
     opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio."}
     q = {}
     for c in estudio.criterios:
@@ -58,6 +85,24 @@ def preguntas(estudio: Estudio, oraciones: list[Oracion]) -> dict:
                 "instructions": f"{_instrucciones(c)} {pregunta}",
                 "criteria": {k: d for k, (_, d) in ESTADOS.items()},
             }
+    return q
+
+
+def _preguntas_v2(estudio: Estudio, oraciones: list[Oracion]) -> dict:
+    opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio del paciente."}
+    q = {}
+    for c in estudio.criterios:
+        terminos = ", ".join(c.verificacion.terminos + c.sinonimos)
+        contexto = _contexto_v2(estudio, c)
+        q[f"{c.id}__oracion"] = {
+            "type": "choice",
+            "instructions": f"{contexto} ¿Qué oración trae la información del paciente para decidir este criterio? "
+            f"Puede aparecer como: {terminos}, o abreviado. Si ninguna oración lo trata, elige {OTRA}.",
+            "criteria": opciones,
+        }
+        if c.verificacion.clase in ("presencia", "abierto"):
+            pregunta = c.pregunta or f"¿Se cumple «{c.texto_original}» para el paciente?"
+            q[f"{c.id}__estado"] = {"type": "choice", "instructions": f"{contexto} {pregunta}", "criteria": dict(ESTADOS_V2)}
     return q
 
 
@@ -88,8 +133,9 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
 class LectorDecision:
     """Callable que `nucleo.evaluar_nota` usa como `lector_modelo`."""
 
-    def __init__(self, backend: Backend):
+    def __init__(self, backend: Backend, version: str = "v1"):
         self.backend = backend
+        self.version = version
         self.nombre = backend.nombre
         self.ultimas_respuestas: dict = {}
         self._memoria: dict[tuple, dict] = {}  # misma nota y estudio → mismas respuestas, sin repetir la llamada
@@ -101,8 +147,8 @@ class LectorDecision:
 
     def __call__(self, estudio: Estudio, oraciones: list[Oracion]) -> dict[str, LecturaModelo]:
         estado = _estado_texto(oraciones)
-        clave = (estudio.id, estado)
+        clave = (estudio.id, self.version, estado)
         if clave not in self._memoria:
-            self._memoria[clave] = self.backend.decidir(estado, preguntas(estudio, oraciones))
+            self._memoria[clave] = self.backend.decidir(estado, preguntas(estudio, oraciones, self.version))
         self.ultimas_respuestas = self._memoria[clave]
         return interpretar(estudio, oraciones, self.ultimas_respuestas)

@@ -58,3 +58,18 @@ Pedido por el autor después de ver los resultados de GLiDE, d1-2B y Jev. Escrit
   3. Con «DM2», «TFG» y «Lantus», el modelo solo acierta más criterios de ajuste que GLiDE (83 %), por su vocabulario clínico.
   4. Por esa mala calibración, el riesgo de perder candidatos con S3 es mayor que con GLiDE.
 - **Aunque cumpla la regla, no reemplaza a GLiDE:** pesa 6,6 GB y se elige el más liviano.
+
+## Prompt v2 con Jev (hipótesis previa, 19-12-2026)
+
+Pedido por el autor tras ver que la ventaja de Jev casi no llega al resultado. Reabre en forma acotada el experimento de redacción de preguntas que la spec había dejado fuera: una sola versión nueva, comparada con la actual, y solo con Jev.
+
+- **Qué cambia en v2** (todo sale del archivo del estudio; nada específico de EST-01 en el código):
+  1. La fecha de referencia y los plazos ya calculados, por ejemplo «cuenta solo si terminó después del 16-06-2026».
+  2. La pregunta de evidencia nombra los términos y sinónimos y dice que pueden venir abreviados.
+  3. «Sin dato» se describe como la opción cuando la nota no lo menciona.
+- **Predicciones:**
+  1. AJU-07 («hasta agosto de este año») pasa de 0,66 a una probabilidad de al menos 0,90 en «sí», y el criterio se resuelve.
+  2. AJU-03 y AJU-04 no cambian: los frena la fusión (desacuerdo con una regla dudosa), no la pregunta.
+  3. Sin candidatos perdidos y sin «revisar» convertidos en candidato.
+  4. El asistente acierta como máximo un resultado de ajuste más (6 de 12).
+- **Riesgo:** con 12 notas de ajuste, una mejora de uno o dos criterios no se distingue del azar. Solo las notas de prueba dirán si generaliza.
