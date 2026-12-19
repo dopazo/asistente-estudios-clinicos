@@ -46,6 +46,8 @@ def main(corrida: Path) -> None:
             if r.estado != "sin_info":  # regla dudosa
                 if m.estado == r.estado:
                     tipo = "acuerdo, sobre umbral" if m.probabilidad >= umbral else "acuerdo, bajo umbral → revisar"
+                elif m.estado != "sin_info" and m.probabilidad >= umbral:
+                    tipo = "desacuerdo, modelo sobre umbral → modelo"  # fusión desde el 19-12
                 else:
                     tipo = "desacuerdo → revisar"
             else:  # las reglas no encontraron nada

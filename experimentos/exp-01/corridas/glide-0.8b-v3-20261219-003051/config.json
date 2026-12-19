@@ -1,0 +1,15 @@
+{
+  "experimento": "exp-01",
+  "modelo": "glide-0.8b-v3",
+  "backend": "fastino/GLiDE-0.8B",
+  "estudio": "EST-01",
+  "estudio_hash": "b2ae5132ff88424a70d49998cb8d4842fd868ee94de4d91252a93b021f71758a",
+  "umbrales": {
+    "general": 0.8,
+    "descarta": 0.9
+  },
+  "commit": "14e90de",
+  "inicio": "2026-12-19T00:30:51",
+  "dispositivo": "cuda",
+  "prompt": "v3"
+}

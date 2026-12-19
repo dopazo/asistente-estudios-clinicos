@@ -126,3 +126,22 @@ Las notas oficiales siguen en 210/210, y el modelo solo también. ECE 0,005. 1,2
 - Resultado: 10 de 12, dentro del rango previsto.
 
 **Cautela:** las tres correcciones se encontraron mirando estas 12 notas, así que este 10 de 12 está inflado. Lo que sí muestra es que los mecanismos funcionan como se diseñaron y que no agregaron errores peligrosos. La medición honesta será la de las 28 notas de prueba, con el sistema congelado.
+
+## GLiDE-0.8B con v3 y la nueva fusión (corrida `glide-0.8b-v3-20261219-003051`, 19-12-2026)
+
+| Notas de ajuste, asistente completo | GLiDE v1 | GLiDE v3 + fusión | Jev v3 + fusión |
+|---|---|---|---|
+| Resultados correctos | 4/12 | 5/12 | 10/12 |
+| Criterios correctos | 75/84 | 76/84 | 82/84 |
+| Avisos equivocados | 4 | 4 | 1 |
+| Candidatos perdidos / «revisar» → candidato | 0 / 0 | 0 / 0 | 0 / 0 |
+| Segundos por nota | 2,2 | 3,1 | 1,2 |
+
+**Predicción:** GLiDE mejoró menos de lo previsto. Fueron 5 de 12, no entre 6 y 8. Recuperó AJU-05, porque ganó el desacuerdo con 0,96. Pero en el resto sus respuestas correctas se quedan bajo los umbrales:
+- AJU-04: 0,46.
+- AJU-07: 0,66.
+- AJU-03, AJU-08 y AJU-01: responde «sin dato» con 0,86 a 0,93, donde Jev respondía bien.
+
+**Un error nuevo, del tipo que la regla todavía no mide:** en AJU-06 (HbA1c 8,8 % en marzo y 7,1 % en noviembre), GLiDE respondió «sí, en rango», y la nota, que es «no candidato», salió como «posible candidato». No es un candidato perdido ni un «revisar» convertido en candidato. Es un aviso equivocado más, con un criterio mal confirmado. La pregunta de estado en criterios numéricos depende de que el modelo aplique la convención del valor más reciente, y GLiDE no lo hizo.
+
+**Lectura:** la nueva fusión y v3 sirven sobre todo a un modelo seguro y bien calibrado, como Jev. Con GLiDE la mejora es de una nota y aparece un aviso equivocado. La brecha entre el modelo local y el de la nube creció: con v1 era de 1 nota (4 frente a 5); con v3 es de 5 notas (5 frente a 10).
