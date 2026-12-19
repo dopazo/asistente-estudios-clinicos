@@ -150,6 +150,30 @@ Todos los errores de S3 vienen del código y no del modelo. Cuatro de las cinco 
   - La única cita equivocada es la de insulina en PRU-12. El estado es correcto (`no_cumple`), pero la cita es «Indicaciones: continuar tto, control con nefrología en marzo, eco renal.», que no menciona la insulina.
   - La causa es que la regla no reconoce «s/ insulinoterapia». Concluyó «no está en la lista de medicamentos» y citó la oración que dice «tto». Es un error de R2: la evidencia mostrada no respalda el estado.
 
+## Después de la corrida: decide Jev, sin reglas (post hoc, 19-12)
+
+Esta sección es *post hoc*: se escribió después de ver la prueba. Las cifras se recalcularon con las respuestas de Jev guardadas, sin llamar al modelo, usando [`scripts/medir_con_respuestas_guardadas.py`](../../scripts/medir_con_respuestas_guardadas.py).
+
+1. **Parches a las reglas, descartados.** Primero se corrigieron los tres errores con cambios a las reglas:
+   - Más señales de otra persona («su señora», «pareja»…).
+   - Fechas tapadas antes de leer un valor.
+   - «Pcte 41a» y «nacida en 1953» leídos como edad.
+   - «Tto actual:» como lista de medicamentos.
+   - Un descarte firme contradicho por el modelo pasa a revisión.
+
+   La prueba subió a 28/28. Pero ese resultado es sobreajuste: cada cambio salió de mirar estas notas, y uno de ellos leyó «ERC etapa 3a» como 3 años, hasta que se acotó. El autor pidió no sobreajustar las reglas, y los cambios se descartaron.
+2. **Cambio de diseño.** Con el código congelado (`5f8296f`), se midió una tercera variante: Jev decide con los umbrales del estudio y sin reglas.
+
+   | Conjunto | S2 reglas | S3 reglas + Jev | Jev decide, sin reglas |
+   |---|---|---|---|
+   | Oficial (30) | 30/30 | 30/30 | 30/30 (210/210 criterios) |
+   | Ajuste (12) | 4/12 | 10/12 | 10/12 (82/84) |
+   | Prueba (28) | 13/28 | 23/28, 1 perdido | **24/28 (191/196), 0 perdidos, 0 «revisar» → candidato** |
+
+   En oficiales y ajuste, las reglas no cambian nada cuando está Jev. En la prueba, su único efecto fue el candidato perdido de PRU-02. **Desde el 19-12 el asistente usa «decide Jev»**: `procesar` llama a `evaluar_nota(..., usar_reglas=False)`. Las reglas siguen como respaldo sin conexión (`--solo-reglas`) y para el 210/210 con solo reglas. Se comprobó de punta a punta con Jev en NOTA-025 (CA4: `hba1c` sin información y revisar) y NOTA-028 (CA5: insulina cumple y no candidato).
+3. **Lo que sigue igual.** El código sigue leyendo el número en la oración que elige el modelo y la edad que usa el criterio de embarazo, así que los errores 2 (PRU-15) y 3 (PRU-11, PRU-12 y PRU-22) siguen ahí. Quedan como límites conocidos, sin corregir.
+4. **Cautela.** El 24/28 es *post hoc*: la elección entre S3 y «Jev decide» se hizo viendo la prueba, aunque la diferencia es de una sola nota. Medir este diseño sin sesgo requiere notas nuevas.
+
 ## Qué no se hizo
 
 - No se corrigió ningún error ni se volvió a correr. Las lecciones de arriba quedan como propuestas. Si se aplican, la medición sobre estas notas deja de ser ciega y habría que marcarla *post hoc*. Para medir de nuevo sin sesgo harían falta notas nuevas.

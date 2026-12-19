@@ -32,7 +32,7 @@ El motor rechaza un archivo de estudio en borrador, con pendientes o modificado 
 2. **Datos personales:** correos, teléfonos y RUT se detectan con expresiones regulares, sin validar el dígito verificador. Los nombres se detectan con DeTars-PII, un modelo local que corre en CPU, más una heurística de mayúsculas como segunda red. Se eligió entre tres modelos porque no filtró ningún nombre ni tapó texto clínico ([comparación](experimentos/enmascarador/resultado.md)). Una última barrera revisa toda salida.
 3. **Oraciones numeradas:** la cita se copia por posición desde la nota enmascarada, así que es literal por construcción y no trae datos personales.
 4. **Reglas por clase:** negaciones, números, fechas como intervalos y listas de medicamentos. Si una lectura es dudosa, queda en «sin información» y el caso pasa a revisión.
-5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Si el modelo supera el umbral y discrepa de una regla dudosa, gana el modelo; ante una regla firme, gana la regla. Si no hay clave, no hay conexión, el servicio falla o tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
+5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Decide el modelo: si supera el umbral del estudio (0,90 cuando el estado deja fuera a la persona, 0,80 en el resto), vale su respuesta; si no, el criterio queda «sin información» y la nota va a revisión. Las reglas no deciden: el código solo lee el número o la fecha en la oración que eligió el modelo. Hasta el 19-12 las reglas firmes tenían prioridad; se quitó porque en la prueba ciega causaron el único candidato perdido (ver exp-02). Si no hay clave, no hay conexión, el servicio falla o tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
 6. **Resultado (R4):** si un criterio descarta, el resultado es no candidato; si falta alguno, revisar; si no, posible candidato.
 7. **Códigos de la Norma Técnica N°231:** el sexo biológico y el tipo de identificador se traducen con las listas oficiales. El diagnóstico se codifica con CIE-10 (E11).
 
@@ -56,7 +56,7 @@ Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y c
   - S3 no tiene más errores peligrosos que S2.
   - Baja las revisiones evitables de 13 a 3.
   - Acierta 10 resultados más.
-- **Reglas, umbral y modelo:** el modelo solo, sin reglas ni umbral, también acierta 23 de 28 y no pierde a PRU-02. En cambio, convierte un «revisar» en candidato (PRU-20): respondió con 0,53, y en S3 el umbral de 0,80 lo frena. En esta prueba las reglas causaron un error peligroso y no evitaron ninguno del modelo; el umbral evitó uno. Por eso hay que revisar la fusión: hoy una regla firme descarta aunque el modelo discrepe con confianza.
+- **Reglas, umbral y modelo:** el modelo solo, sin reglas ni umbral, también acierta 23 de 28 y no pierde a PRU-02. En cambio, convierte un «revisar» en candidato (PRU-20): respondió con 0,53, y en S3 el umbral de 0,80 lo frena. En esta prueba las reglas causaron un error peligroso y no evitaron ninguno del modelo; el umbral evitó uno. Por eso, después de la prueba, el asistente pasó a decidir con Jev y el umbral, sin reglas (ver abajo).
 - **Las reglas solas fallan por exceso de prudencia:** mandan a revisión 9 de los 10 candidatos. El modelo resuelve lo que las reglas dejan en duda: abreviaturas, «nunca ha participado en estudios», fechas escritas de otra forma.
 - **Costo y privacidad:** USD 0,00023 por nota. Los 43 datos personales de las notas se taparon antes de salir del equipo, y no hubo citas no literales ni avisos largos.
 - **Margen de error:** con 28 notas, un acierto del 82 % tiene un intervalo de confianza del 95 % que va aproximadamente del 64 % al 92 %.
@@ -69,7 +69,17 @@ Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y c
 
 **3. PRU-11, PRU-12 y PRU-22: la edad que confirma el modelo no llega al criterio de embarazo.** Ese criterio solo aplica a mujeres de 50 años o menos, y el motor usa el número de edad que leyó la regla. Con «Pcte 41a», «nacida en 1953» o una oración con varios números, la regla no obtiene un valor firme. El modelo confirma que la edad está en rango, pero no entrega el número, así que embarazo queda «sin información» y la nota va a revisión. Por eso hay 3 revisiones evitables, entre ellas una paciente embarazada (PRU-11) que debía salir «no candidato». El error va en la dirección segura, pero cuesta tiempo del equipo.
 
-Ninguno de los tres se corrigió: arreglarlos y medir de nuevo con estas notas daría una cifra inflada. Las correcciones propuestas están en el [resultado](experimentos/exp-02/resultado.md).
+### Después de la prueba: decide Jev, sin reglas (post hoc)
+
+Los errores no se corrigieron con parches a las reglas: probé corregirlos y la prueba subió a 28/28, pero ese resultado era sobreajuste, porque las reglas se ajustaban a estas mismas notas. Se cambió el diseño: **decide Jev con el umbral, y las reglas quedan solo como respaldo sin conexión**. La comparación usa las mismas respuestas de Jev ya guardadas:
+
+| Conjunto | S3: reglas + Jev | Jev decide, sin reglas |
+|---|---|---|
+| Oficial (30) | 30/30 | 30/30 |
+| Ajuste (12) | 10/12 | 10/12 |
+| Prueba (28), post hoc | 23/28, 1 candidato perdido | **24/28, 0 candidatos perdidos** |
+
+En oficiales y ajuste da lo mismo, y en la prueba desaparece el error 1. Los errores 2 y 3 siguen, porque el código todavía lee el número y la edad en la oración que elige el modelo. Quedan como límites conocidos. La cifra de la prueba es post hoc: el cambio se decidió después de verla.
 
 ## Resultados preliminares (fase 1, solo reglas)
 
@@ -143,13 +153,14 @@ Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). 
 
 - **Dependencia de un servicio externo y pagado:** el modelo de decisión está en la nube y tiene un costo por nota. La alternativa sin costo es GLiDE-0.8B local, con peor resultado (5 de 12 en ajuste).
 - Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital.
-- **Las reglas firmes mandan sobre el modelo:** si una regla firme se equivoca, como en PRU-02, el modelo no la corrige y nadie la revisa. Es el riesgo principal que queda.
-- **El lector de números confunde fechas con valores** («HbA1c del 18 de noviembre»).
+- **Las notas de prueba ya no son ciegas:** el cambio a «decide Jev» se decidió después de verlas. Para medirlo sin sesgo harían falta notas nuevas.
+- **El modelo puede equivocarse con confianza:** con alta probabilidad, el umbral no lo frena.
+- **El lector de números confunde fechas con valores** («HbA1c del 18 de noviembre»). La edad escrita como «41a» o como año de nacimiento no llega al criterio de embarazo, y la nota va a revisión.
 - 28 notas de prueba dan un intervalo amplio: el acierto real podría estar entre el 64 % y el 92 %.
 - La decisión final es de las personas: el asistente solo ve lo escrito y puede equivocarse con confianza.
 
 ## Qué falta medir
 
 - **Si el motor sirve para otro estudio:** EST-02, en la fase 6.
-- **Las correcciones de los tres errores.** Ya no se pueden medir con las 28 notas de prueba, que dejaron de ser ciegas: harían falta notas nuevas, escritas aparte.
+- **El diseño «decide Jev» y las correcciones pendientes (fechas y edad)**, con notas nuevas escritas aparte. Las 28 de prueba ya no son ciegas.
 - **El rendimiento con notas reales:** las notas propias son inventadas.

@@ -59,3 +59,13 @@ def test_registrar(entorno):
     assert runner.invoke(app, ["registrar", "PAC-303", "descarta", "--motivo", "otro"]).exit_code == 0
     assert runner.invoke(app, ["registrar", "PAC-303", "descarta"]).exit_code == 1
     assert len((entorno / "registro.jsonl").read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_con_modelo_decide_el_modelo_sin_reglas(monkeypatch):
+    """Desde el 19-12 (exp-02) el asistente no combina reglas y modelo: decide el modelo con umbral."""
+    from tamizaje import cli
+
+    llamadas = []
+    monkeypatch.setattr(cli, "evaluar_nota", lambda *a, **k: llamadas.append(k) or "ficha")
+    assert cli._evaluar_con_respaldo(None, None, None, object(), False) == "ficha"
+    assert llamadas[0]["usar_reglas"] is False and llamadas[0]["lector_modelo"] is not None

@@ -49,7 +49,12 @@ def evaluar_nota(
     lector_modelo=None,
     usar_reglas: bool = True,
 ) -> Ficha:
-    """Evalúa una nota. Sin `lector_modelo` usa solo reglas (`--solo-reglas`)."""
+    """Evalúa una nota. Sin `lector_modelo` usa solo reglas (`--solo-reglas` y respaldo).
+
+    Con modelo y `usar_reglas=False` decide el modelo con los umbrales del estudio: es el modo del asistente
+    desde el 19-12 (exp-02). Las reglas no deciden, pero el código sigue leyendo números y fechas en la
+    oración que elige el modelo, y la edad para los criterios que dependen de ella. Con `usar_reglas=True`
+    se combinan con la tabla de `fusion` (S3 de exp-01 y exp-02)."""
     ts = tramos(nota.texto)  # una sola pasada del detector por nota
     datos_personales = detectar(nota.texto, ts)
     oraciones = dividir(nota.texto, ts)
@@ -57,7 +62,7 @@ def evaluar_nota(
     por_id = {o.id: o for o in oraciones}
 
     reglas = leer_nota(estudio.criterios, oraciones, estudio.fecha_referencia)
-    if not usar_reglas:  # «el modelo solo», para medirlo sin la ayuda de las reglas
+    if not usar_reglas:  # las reglas no deciden: se conserva solo el valor leído (edad para `aplica_si`)
         reglas = {k: Lectura(estado="sin_info", valor=v.valor) for k, v in reglas.items()}
     if lector_modelo is not None and hasattr(lector_modelo, "fijar_datos_personales"):
         lector_modelo.fijar_datos_personales(datos_personales)

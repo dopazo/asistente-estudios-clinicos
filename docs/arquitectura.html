@@ -202,7 +202,7 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
 <!-- 3. FUSION -->
 <section id="fusion">
   <h2>3 · Reglas + modelo: quién gana</h2>
-  <p class="sub">Elige un caso o mueve los controles.</p>
+  <p class="sub"><b>Desde el 19-12 el asistente no usa esta tabla: decide Jev.</b> Equivale a la fila «reglas nada» en todos los criterios: el estado vale si el modelo supera el umbral; si no, «sin información». Las reglas quedan como respaldo sin conexión. En la prueba ciega, una regla firme causó el único candidato perdido (exp-02). La tabla muestra el diseño anterior (S3), que se midió. Elige un caso o mueve los controles.</p>
   <div class="presets" id="presets"></div>
   <div class="grid2">
     <div class="card">
@@ -318,7 +318,7 @@ const PASOS=[
  '<b>2 · Se ocultan los datos personales</b> con etiquetas como [NOMBRE]. Regex para teléfonos, correos y RUT; los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas.',
  '<b>3 · Se numeran las oraciones</b> (O01, O02…). Sin modelo. Sirve para que después el modelo responda con un número y no pueda inventar una cita.',
  '<b>4 · Dos lectores en paralelo,</b> sin verse. <b>Reglas:</b> buscan los términos y sinónimos del archivo, entienden negaciones y comparan números; dicen si están seguras (firme) o no (flexible). <b>Modelo:</b> por criterio, elige la oración de evidencia y, si corresponde, qué dice, con su probabilidad.',
- '<b>5 · Fusión.</b> Regla firme: gana la regla. Regla flexible: el modelo debe coincidir y superar el umbral. Reglas sin nada: decide el modelo solo si supera el umbral (0,90 si descarta, 0,80 si no). Si no: «sin información».',
+ '<b>5 · Decisión.</b> Desde el 19-12 decide el modelo con el umbral (0,90 si descarta, 0,80 si no); si no lo alcanza, «sin información». Las reglas solo actúan sin conexión. Diseño anterior (S3): regla firme: gana la regla. Regla flexible: el modelo debe coincidir y superar el umbral. Reglas sin nada: decide el modelo solo si supera el umbral (0,90 si descarta, 0,80 si no). Si no: «sin información».',
  '<b>6 · Resultado.</b> Algo descarta → no candidato (el descarte gana aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
  '<b>7 · Salidas.</b> Ficha: el detalle por criterio, con la cita literal y quién decidió. Aviso: el resumen para el médico, solo si podría calificar. Lo que falta va al equipo científico (datos_faltantes.csv).',
  '<b>8 · Decide el médico.</b> Se registra si vio el aviso, si aceptó evaluar o si lo descartó.',
@@ -474,7 +474,7 @@ const FASES=[['0','Repositorio','min','git init con identidad neutra y repositor
  ['2','Notas difíciles','min','12 de ajuste; 28 de prueba en sesión aparte.'],
  ['3','Enmascarador','min','Listo: DeTars-PII filtró cero nombres en 72 notas.'],
  ['4','Modelo de decisión','min','exp-01: Jev (nube, solo texto enmascarado) elegido porque funciona mejor; integrado en procesar, con respaldo a solo reglas. GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 descartado: toma lo no mencionado como «no».'],
- ['5','Evaluación final','min','exp-02 en las 28 notas de prueba, una corrida con el sistema congelado: S3 23/28 resultados frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (igual que S2) por una regla firme: la insulina era de la esposa.'],
+ ['5','Evaluación final','min','exp-02 en las 28 notas de prueba, una corrida con el sistema congelado: S3 23/28 resultados frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (igual que S2) por una regla firme: la insulina era de la esposa. Después, Jev decide sin reglas: 24/28 y 0 candidatos perdidos (post hoc).'],
  ['6','Otros estudios','gen','EST-02, API local y borrador desde el texto (exp-03).']];
 FASES.forEach((f,i)=>{const d=el('div',{class:'fase '+f[2]},`<b>Fase ${f[0]}</b>${f[1]}`);d.onclick=()=>{$$('.fase').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('#faseDet').innerHTML=`<b>${f[1]}.</b> ${f[3]}`};$('#fasesG').appendChild(d);if(i===1)d.click()});
 </script>

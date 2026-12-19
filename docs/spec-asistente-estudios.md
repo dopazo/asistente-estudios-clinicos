@@ -166,7 +166,7 @@ criterios:
 3. **Leer, en paralelo:**
    - **Reglas:** un lector por clase, armado con los términos, sinónimos y ejemplos del archivo. Firme si la encontró un término o un equivalente del archivo sin señales de duda («meta», «previa», un familiar, un comparador, varios valores distintos); flexible si la encontró un sinónimo o hay duda. El modelo puede confirmar una lectura hallada por sinónimo (por ejemplo «Lantus» para insulina), pero no una lectura dudosa (varios valores, un comparador o una señal de duda): esa queda en `sin_info` con `duda`.
    - **Modelo de decisión:** por criterio, «¿qué oración lo demuestra?» (`O01`…`Onn`, `other`) y, en `presencia` y `abierto`, «¿qué dice la nota?» (por ejemplo `usa`, `no_usa`, `sin_dato`). Las opciones van en orden alfabético. En las clases numéricas, el código lee el valor junto a su término en la oración elegida.
-4. **Fusión** por criterio:
+4. **Decisión por criterio.** Desde el 19-12, en el asistente decide el modelo con los umbrales del estudio: si supera el umbral, vale su estado; si no, `sin_info` con duda. Es la fila «Nada» de la tabla siguiente, aplicada a todos los criterios. Las reglas no deciden, pero el código sigue leyendo el número o la fecha en la oración que elige el modelo, y la edad que usan los criterios con `aplica_si`. Motivo: en la prueba ciega (exp-02) las reglas no evitaron ningún error del modelo y una regla firme causó el único candidato perdido; en oficiales y ajuste, decidir solo con el modelo da lo mismo que la fusión. La tabla es el diseño anterior (S3), medido en exp-01 y exp-02:
 
    | Reglas | Modelo | Estado |
    |---|---|---|
@@ -182,7 +182,7 @@ criterios:
 5. **Resultado** (R4): si algún criterio descarta (inclusión `no_cumple` o exclusión `cumple`) → no candidato; si no, y falta alguno → revisar; si no → posible candidato. El descarte gana aunque falten datos.
 6. **Salidas:** la ficha con la cita literal de cada criterio (se copia desde la oración enmascarada y se comprueba `cita in nota_enmascarada`: si la oración de evidencia trae un dato personal, la cita lo muestra como `[RUT]`, `[NOMBRE]`, etc.); el aviso, con plantilla y solo si el resultado es candidato o revisar sin descarte; `datos_faltantes.csv` para el equipo científico; y el registro de eventos del médico (`generado`, `visto`, `acepta_evaluar`, `descarta`, con motivo de una lista cerrada).
 
-**Modos:** asistente (reglas y Jev), `--solo-reglas` (sin modelo: no envía nada afuera, funciona sin internet y sin GPU) y respaldo automático a solo reglas si no hay clave, no hay conexión, el servicio da error o tarda más de 60 s; en ese caso la ficha dice `reglas_respaldo`.
+**Modos:** asistente (decide Jev con umbral), `--solo-reglas` (sin modelo: no envía nada afuera, funciona sin internet y sin GPU) y respaldo automático a solo reglas si no hay clave, no hay conexión, el servicio da error o tarda más de 60 s; en ese caso la ficha dice `reglas_respaldo`.
 
 ## 5. Modelos de decisión
 
@@ -298,7 +298,7 @@ Aprobadas por el autor el 17-12-2026. Ante la duda, `sin_info` (R5); si los crit
 | Experimento | Pregunta |
 |---|---|
 | exp-01 Modelo de decisión | ¿Qué modelo se usa? (regla de la sección 5). Resultado: Jev; los modelos locales quedan como alternativas; MedGemma 2 4B se probó como otro enfoque y se descartó; Gemini Decision 2 es opcional |
-| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02. Resultado en EST-01: sí vale la pena; mismos errores peligrosos que S2 (1), 3 revisiones evitables frente a 13 y 10 resultados correctos más |
+| exp-02 Aporte del modelo | ¿S3 evita errores peligrosos de S2, y cuántas revisiones cuesta? En la prueba de EST-01 y EST-02. Resultado en EST-01: sí vale la pena; mismos errores peligrosos que S2 (1), 3 revisiones evitables frente a 13 y 10 resultados correctos más. Post hoc: Jev con umbral y sin reglas da 24/28 sin candidatos perdidos, y pasa a ser el modo del asistente |
 | exp-03 Del texto al archivo | ¿Qué campos falla el borrador automático, con los textos de EST-01 y EST-02? |
 
 Cada corrida queda en `experimentos/<exp>/corridas/<nombre>/` con `config.json` (modelo, hash del estudio, umbrales, commit), `respuestas.jsonl`, `metricas.json` y `errores.csv`. Se guardan los fracasos, no se sobrescriben corridas y las métricas se recalculan sin volver a ejecutar el modelo.
@@ -359,7 +359,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
-| 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)) |
+| 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)). Después, el asistente pasa a decidir con Jev sin reglas: 30/30, 10/12 y 24/28 con 0 candidatos perdidos (la prueba ya es post hoc) |
 | 6 | EST-02, API, borrador desde el texto (exp-03) | Tablas de EST-02 y misma ficha por CLI y API | ⏳ Pendiente |
 
 ## 10. Criterios de aceptación

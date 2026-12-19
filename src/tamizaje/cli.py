@@ -86,10 +86,12 @@ def _lector_jev():
 
 
 def _evaluar_con_respaldo(est, h, n, lector, solo_reglas):
-    """Si el modelo falla (sin conexión, error del servicio, tiempo agotado), esa nota se evalúa con solo reglas."""
+    """Con modelo decide el modelo; si falla (sin conexión, error del servicio, tiempo agotado), esa nota se
+    evalúa con solo reglas."""
     if lector is not None:
         try:
-            return evaluar_nota(est, h, n, lector_modelo=lector)
+            # Decide Jev con los umbrales del estudio; las reglas no deciden (exp-02, 19-12).
+            return evaluar_nota(est, h, n, lector_modelo=lector, usar_reglas=False)
         except Exception as e:  # noqa: BLE001: cualquier falla del servicio deja la nota en solo reglas
             typer.secho(f"{n.nota_id}: el modelo falló ({type(e).__name__}); se usa solo reglas.", fg="yellow", err=True)
     ficha = evaluar_nota(est, h, n)
