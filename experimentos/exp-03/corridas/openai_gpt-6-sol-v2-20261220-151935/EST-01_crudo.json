@@ -1,0 +1,268 @@
+{
+  "cie10": [
+    {
+      "codigo": "E11",
+      "terminos": [
+        "diabetes mellitus tipo 2"
+      ]
+    }
+  ],
+  "criterios": [
+    {
+      "id": "edad",
+      "tipo": "inclusion",
+      "nombre": "Edad de 40 a 75 años",
+      "corto": "Edad",
+      "texto_original": "Edad de 40 a 75 años.",
+      "clase": "rango_numerico",
+      "terminos": [
+        "años"
+      ],
+      "unidad": "años",
+      "minimo": 40,
+      "maximo": 75,
+      "incluye_limites": true,
+      "numero_antes": true,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "paciente de 58 años",
+          "estado": "cumple"
+        }
+      ]
+    },
+    {
+      "id": "diabetes_tipo_2",
+      "tipo": "inclusion",
+      "nombre": "Diabetes tipo 2 diagnosticada hace al menos un año",
+      "corto": "Diabetes tipo 2",
+      "texto_original": "Diabetes tipo 2 diagnosticada hace 1 año o más.",
+      "clase": "antiguedad",
+      "terminos": [
+        "diabetes tipo 2",
+        "diabetes mellitus tipo 2"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": false,
+      "numero_antes": false,
+      "minimo_meses": 12,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [
+        "DM2",
+        "E11"
+      ],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "diabetes mellitus tipo 2 diagnosticada en marzo de 2020",
+          "estado": "cumple"
+        }
+      ]
+    },
+    {
+      "id": "hba1c",
+      "tipo": "inclusion",
+      "nombre": "HbA1c entre 7,5 % y 10,0 %",
+      "corto": "HbA1c",
+      "texto_original": "HbA1c entre 7,5 % y 10,0 %.",
+      "clase": "rango_numerico",
+      "terminos": [
+        "HbA1c",
+        "hemoglobina glicosilada"
+      ],
+      "unidad": "%",
+      "minimo": 7.5,
+      "maximo": 10,
+      "incluye_limites": true,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "HbA1c 8,4 %",
+          "estado": "cumple"
+        },
+        {
+          "frase": "hemoglobina glicosilada 8,4",
+          "estado": "cumple"
+        }
+      ]
+    },
+    {
+      "id": "embarazo",
+      "tipo": "exclusion",
+      "nombre": "Embarazo (excluye)",
+      "corto": "Embarazo",
+      "texto_original": "Embarazo. Si la persona es hombre o tiene más de 50 años, este criterio no aplica.",
+      "clase": "presencia",
+      "terminos": [
+        "embarazo"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": false,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": true,
+      "edad_maxima": 50,
+      "sinonimos": [
+        "gestación"
+      ],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": "¿La persona está embarazada?",
+      "aclaraciones": [
+        "Si la persona es hombre o tiene más de 50 años, este criterio no aplica."
+      ],
+      "ejemplos": []
+    },
+    {
+      "id": "insuficiencia_renal_grave",
+      "tipo": "exclusion",
+      "nombre": "VFG menor de 30 mL/min (excluye)",
+      "corto": "Función renal",
+      "texto_original": "Insuficiencia renal grave (velocidad de filtración glomerular, VFG, menor de 30 mL/min).",
+      "clase": "rango_numerico",
+      "terminos": [
+        "VFG",
+        "velocidad de filtración glomerular"
+      ],
+      "unidad": "mL/min",
+      "minimo": null,
+      "maximo": 30,
+      "incluye_limites": false,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [
+        "insuficiencia renal grave"
+      ],
+      "equivalentes_no_cumple": [],
+      "pregunta": null,
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "VFG estimada 72 mL/min",
+          "estado": "no_cumple"
+        }
+      ]
+    },
+    {
+      "id": "uso_insulina",
+      "tipo": "exclusion",
+      "nombre": "Uso de insulina (excluye)",
+      "corto": "Uso insulina",
+      "texto_original": "Uso de insulina.",
+      "clase": "presencia",
+      "terminos": [
+        "insulina"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": false,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": null,
+      "lista_de_medicamentos": true,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": "¿La persona usa insulina?",
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "No usa insulina",
+          "estado": "no_cumple"
+        },
+        {
+          "frase": "sin insulina",
+          "estado": "no_cumple"
+        }
+      ]
+    },
+    {
+      "id": "otro_estudio_clinico",
+      "tipo": "exclusion",
+      "nombre": "Participación en otro estudio clínico (excluye)",
+      "corto": "Otro estudio",
+      "texto_original": "Participación en otro estudio clínico en los últimos 6 meses.",
+      "clase": "presencia",
+      "terminos": [
+        "otro estudio clínico",
+        "otros estudios clínicos"
+      ],
+      "unidad": null,
+      "minimo": null,
+      "maximo": null,
+      "incluye_limites": false,
+      "numero_antes": false,
+      "minimo_meses": null,
+      "ventana_meses": 6,
+      "lista_de_medicamentos": false,
+      "aplica_solo_mujeres": false,
+      "edad_maxima": null,
+      "sinonimos": [],
+      "equivalentes_cumple": [],
+      "equivalentes_no_cumple": [],
+      "pregunta": "¿La persona participó en otro estudio clínico en los últimos 6 meses?",
+      "aclaraciones": [],
+      "ejemplos": [
+        {
+          "frase": "No participa en otros estudios clínicos",
+          "estado": "no_cumple"
+        }
+      ]
+    }
+  ],
+  "_uso": {
+    "prompt_tokens": 2186,
+    "completion_tokens": 1469,
+    "total_tokens": 3655,
+    "prompt_tokens_details": {
+      "cached_tokens": 2183,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  }
+}

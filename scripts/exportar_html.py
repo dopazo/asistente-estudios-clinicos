@@ -97,6 +97,9 @@ EXP03 = RAIZ / "experimentos" / "exp-03" / "corridas"
 BORRADORES = {  # nombre visible: carpeta de la corrida
     "GPT-6 Luna · prompt v1": "openai_gpt-6-luna-20261219-150326",
     "GPT-6 Luna · prompt v2": "openai_gpt-6-luna-v2-20261219-154053",
+    "GPT-6 Luna · v2, otra corrida": "openai_gpt-6-luna-v2-20261220-151640",
+    "GPT-6 Sol · prompt v2": "openai_gpt-6-sol-v2-20261220-151833",
+    "GPT-6.2 Sol · v2, razonamiento low": "openai_gpt-6.2-sol-v2-razonamiento_low-20261220-152040",
     "MedGemma 2 · prompt v1": "medgemma2_e4b-20261219-143618",
 }
 CAMPOS_VERIF = ["clase", "terminos", "unidad", "minimo", "maximo", "incluye_limites", "numero_antes", "minimo_meses",

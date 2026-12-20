@@ -1,0 +1,174 @@
+{
+  "modelo": "openai/gpt-6-luna",
+  "prompt": "v2",
+  "estudios": {
+    "EST-01": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 6,
+      "campos_correctos": 76,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": false,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "insuficiencia_renal_grave: la aclaración «menor de 30 mL/min» no termina como una oración; ¿se cortó en una coma? Póngala entre comillas",
+        "uso_insulina: el ejemplo «una lista de medicamentos con o sin insulina» da no_cumple, se esperaba sin_info"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "diabetes_tipo_2",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.75
+        },
+        {
+          "criterio": "hba1c",
+          "id_borrador": "hba1c",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.33
+        },
+        {
+          "criterio": "renal",
+          "id_borrador": "insuficiencia_renal_grave",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "insulina",
+          "id_borrador": "uso_insulina",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.2
+        },
+        {
+          "criterio": "otro_estudio",
+          "id_borrador": "otro_estudio_clinico",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        }
+      ],
+      "segundos": 7.4,
+      "s2_oficial_con_borrador": {
+        "candidatos_perdidos": 3,
+        "revisar_a_candidato": 1,
+        "avisos_equivocados": 4,
+        "revisiones_evitables": 5,
+        "aciertos_criterio": 196,
+        "total_criterio": 210,
+        "resultados_ok": 20
+      }
+    },
+    "EST-02": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 6,
+      "campos_correctos": 76,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": true,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "expectativa_vida_menor_un_ano: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "enfermedad_renal_cronica",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "vfg",
+          "id_borrador": "vfg",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        },
+        {
+          "criterio": "dialisis_trasplante",
+          "id_borrador": "dialisis_trasplante_renal",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.33
+        },
+        {
+          "criterio": "aine",
+          "id_borrador": "uso_cronico_aine",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.45
+        },
+        {
+          "criterio": "expectativa_vida",
+          "id_borrador": "expectativa_vida_menor_un_ano",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        }
+      ],
+      "segundos": 7.9
+    }
+  }
+}

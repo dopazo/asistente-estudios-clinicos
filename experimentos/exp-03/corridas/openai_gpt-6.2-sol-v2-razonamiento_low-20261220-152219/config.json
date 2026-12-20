@@ -1,0 +1,12 @@
+{
+  "experimento": "exp-03",
+  "modelo": "openai/gpt-6.2-sol",
+  "prompt": "v2",
+  "razonamiento": "low",
+  "estudios": {
+    "EST-01": "estudios/EST-01/criterios.md",
+    "EST-02": "estudios/EST-02/criterios.md"
+  },
+  "commit": "96c20f6",
+  "inicio": "2026-12-20T15:22:19"
+}

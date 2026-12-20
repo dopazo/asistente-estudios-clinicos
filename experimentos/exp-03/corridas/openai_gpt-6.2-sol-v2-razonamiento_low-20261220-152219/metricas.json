@@ -1,0 +1,175 @@
+{
+  "modelo": "openai/gpt-6.2-sol",
+  "prompt": "v2",
+  "estudios": {
+    "EST-01": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 6,
+      "campos_correctos": 76,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": false,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "otro_estudio_clinico: el ejemplo «No participa en otros estudios clínicos» da no_cumple, se esperaba sin_info"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "diabetes_tipo_2",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.75
+        },
+        {
+          "criterio": "hba1c",
+          "id_borrador": "hba1c",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.5
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "renal",
+          "id_borrador": "insuficiencia_renal_grave",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.75
+        },
+        {
+          "criterio": "insulina",
+          "id_borrador": "uso_insulina",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.2
+        },
+        {
+          "criterio": "otro_estudio",
+          "id_borrador": "otro_estudio_clinico",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.25
+        }
+      ],
+      "segundos": 23.5,
+      "s2_oficial_con_borrador": {
+        "candidatos_perdidos": 0,
+        "revisar_a_candidato": 0,
+        "avisos_equivocados": 3,
+        "revisiones_evitables": 5,
+        "aciertos_criterio": 205,
+        "total_criterio": 210,
+        "resultados_ok": 25
+      }
+    },
+    "EST-02": {
+      "criterios_manual": 7,
+      "criterios_borrador": 7,
+      "criterios_sin_fallas": 6,
+      "campos_correctos": 76,
+      "campos_total": 77,
+      "sobrantes": [],
+      "cie10_igual": true,
+      "fecha_igual": true,
+      "pendientes_borrador": [
+        "dialisis_trasplante: el ejemplo «no está en diálisis» da no_cumple, se esperaba sin_info",
+        "dialisis_trasplante: el ejemplo «sin trasplante renal» da no_cumple, se esperaba sin_info",
+        "expectativa_vida: el ejemplo «sin enfermedades que limiten su expectativa de vida a corto plazo» da sin_info, se esperaba no_cumple"
+      ],
+      "por_criterio": [
+        {
+          "criterio": "edad",
+          "id_borrador": "edad",
+          "emparejado": "texto_original",
+          "fallas": [
+            "unidad"
+          ],
+          "detalle": {
+            "unidad": {
+              "manual": null,
+              "borrador": "anos"
+            }
+          },
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "diagnostico",
+          "id_borrador": "erc",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "vfg",
+          "id_borrador": "vfg",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.75
+        },
+        {
+          "criterio": "dialisis_trasplante",
+          "id_borrador": "dialisis_trasplante",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "embarazo",
+          "id_borrador": "embarazo",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 1.0
+        },
+        {
+          "criterio": "aine",
+          "id_borrador": "aine",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.45
+        },
+        {
+          "criterio": "expectativa_vida",
+          "id_borrador": "expectativa_vida",
+          "emparejado": "texto_original",
+          "fallas": [],
+          "detalle": {},
+          "cobertura_terminos": 0.75
+        }
+      ],
+      "segundos": 24.4
+    }
+  }
+}

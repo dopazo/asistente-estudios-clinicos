@@ -152,3 +152,38 @@ La validación debería saltarse los ejemplos de criterios abiertos.
 | Menos pendientes que con el v1 | Luna en EST-01 ✅ (3 → 1), en EST-02 ❌ (2 → 4); MedGemma solo en EST-01 (3 → 2) |
 
 **Conclusión:** el prompt sí explicaba buena parte de los errores de Luna. Con el v2 su borrador ya sirve como punto de partida: acierta 152 de 154 campos y no pierde candidatos. Aun así, no reemplaza la revisión humana, porque lo que el archivo a mano aprendió de las notas no está en el texto. Para el borrador se recomienda GPT-6 Luna con el v2 (unos USD 0,001 por estudio); MedGemma no alcanza.
+
+## Cuarta corrida: GPT-6 Sol (20-12)
+
+Lo pidió el autor: ¿pasar de Luna a Sol mejora el borrador? La hipótesis y la regla de decisión se fijaron antes de correr ([hipotesis-gpt-6.2-sol.md](hipotesis-gpt-6.2-sol.md)). `gpt-6.2-sol` y `gpt-6.1-sol` no aceptan correr sin razonamiento ni con temperatura 0. Por eso se compararon `gpt-6-sol` en las mismas condiciones que Luna y `gpt-6.2-sol` con el razonamiento mínimo (`low`). Todas las corridas usan el prompt v2.
+
+| Modelo | Corrida | Campos | Pendientes EST-01 / EST-02 | 30 oficiales con el borrador sin revisar | Candidatos perdidos | USD por estudio |
+|---|---|---|---|---|---|---|
+| GPT-6 Luna | 19-12, referencia | 152/154 | 1 / 4 | 25/30 | 0 | 0,001 |
+| GPT-6 Luna | 20-12 | 152/154 | 2 / 1 | **20/30** | **3** | 0,001 |
+| GPT-6 Sol | 20-12, 1.ª | 152/154 | 0 / 1 | 25/30 | 0 | 0,020 |
+| GPT-6 Sol | 20-12, 2.ª | 152/154 | 0 / 1 | 25/30 | 0 | 0,020 |
+| GPT-6.2 Sol, `low` | 20-12, 1.ª | 152/154 | 2 / 3 | 25/30 | 0 | 0,025 |
+| GPT-6.2 Sol, `low` | 20-12, 2.ª | 152/154 | 1 / 3 | 25/30 | 0 | 0,025 |
+
+Para el costo se usaron USD 2 y 10 por millón de tokens de entrada y de salida para Sol (según agregadores de precios, sin confirmar en la página de OpenAI) y USD 0,10 y 0,50 para Luna. GPT-6.2 Sol no informó tokens de razonamiento, pero escribió un 30 % más de salida.
+
+**Luna no es estable.** Con el mismo prompt, temperatura 0 y sin razonamiento, la corrida nueva de Luna puso `equivalentes: cumple: [embarazo]`. El motor busca los equivalentes literales, sin mirar la negación. Así, «Test de embarazo negativo.», que aparece en 11 notas oficiales, se lee como embarazo y la persona queda fuera: son 3 candidatos perdidos. Es el mismo tipo de error que «usa insulina» con el prompt v1. La validación no lo detecta, porque el borrador no trae ningún ejemplo de embarazo que lo contradiga.
+
+**Sol no gana en calidad.** Las cuatro corridas de Sol dan lo mismo que la mejor de Luna: 152/154 campos y 25/30 notas. Los 5 criterios que fallan son los mismos de siempre: «estudio» sin «clínico» y la diabetes tipo 1, que el texto no trae. Ningún modelo puede sacar del texto lo que el texto no dice.
+
+**Sol sí es más estable.** En sus dos corridas, GPT-6 Sol dio las mismas cifras, con diferencias solo en los nombres. Una de ellas agregó `equivalentes: cumple: [insuficiencia renal grave]`, que es inofensivo, porque las notas dicen la VFG y no esa frase.
+
+| Regla fijada antes | GPT-6 Sol | GPT-6.2 Sol `low` |
+|---|---|---|
+| 0 candidatos perdidos en sus dos corridas | ✅ | ✅ |
+| Más notas correctas que Luna en sus dos corridas (25 y 20) | ❌ (25 = 25) | ❌ (25 = 25) |
+| No más pendientes que Luna | ✅ (0/1) | ❌ (2/3 y 1/3) |
+
+| Predicción | Resultado |
+|---|---|
+| Sol iguala o supera a Luna (152/154, 25/30, 0 perdidos) | ✅ iguala |
+| La mejora, si la hay, es pequeña | ✅ no hay mejora en calidad |
+| Menos de USD 0,02 por borrador | ≈ (0,020 con GPT-6 Sol; 0,025 con 6.2) |
+
+**Conclusión:** según la regla fijada antes, Luna sigue como modelo por defecto, porque Sol no acierta más. Lo que estas corridas mostraron, y la regla no consideraba, es que Luna a veces produce un borrador peligroso con el mismo prompt. La protección real no es el modelo, sino la revisión humana y la validación. Una validación que marque como pendiente un equivalente de `cumple` igual a un término del criterio («embarazo» en el criterio de embarazo) habría detectado este caso.

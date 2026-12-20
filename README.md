@@ -180,11 +180,14 @@ Un modelo generativo propone el archivo del estudio desde el texto de criterios 
 | MedGemma 2 4B (local), v1 | 144/154 | 14/30 | 0 |
 | GPT-6 Luna (OpenAI), v1 | 145/154 | 13/30 | **3** |
 | GPT-6 Luna, v2 (post hoc) | 152/154 | 25/30 | 0 |
+| GPT-6 Luna, v2, otra corrida (20-12) | 152/154 | 20/30 | **3** |
+| GPT-6 Sol y GPT-6.2 Sol, v2 (20-12, dos corridas cada uno) | 152/154 | 25/30 | 0 |
 
 Que acierte casi todos los campos no basta.
 
 - **Con el prompt v1, GPT-6 Luna pierde 3 candidatos.** Agregó «usa insulina» como frase que decide, y el motor la encuentra dentro de «No usa insulina». La comparación por campos no lo ve, pero la validación sí: los ejemplos del propio texto fallan, el borrador queda con pendientes y el motor se niega a usarlo.
 - **El prompt v2 explica cómo usa el motor cada campo** y corrige esos errores. Lo que aún falta (por ejemplo, que las notas digan «estudio» sin «clínico») no está en el texto: lo aporta la revisión humana.
+- **Luna no es estable y Sol no acierta más** ([detalle](experimentos/exp-03/resultado.md#cuarta-corrida-gpt-6-sol-20-12)). Con el mismo prompt y temperatura 0, otra corrida de Luna puso «embarazo» como equivalente de «cumple», y «Test de embarazo negativo.» deja fuera a 3 candidatos. Sol empata con la mejor corrida de Luna, es más estable y cuesta unas 20 veces más (USD 0,02 por estudio). Según la regla fijada antes, Luna sigue por defecto (`--modelo openai/gpt-6-sol` para usar Sol). Lo que protege es la revisión y la aprobación de una persona, no el modelo.
 
 ## Resultados preliminares (fase 1, solo reglas)
 
