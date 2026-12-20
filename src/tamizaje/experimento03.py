@@ -113,19 +113,19 @@ def _s2_oficial(datos: dict, a_manual: dict[str, str]) -> dict | None:
         "resultados_ok": resultados_correctos(m)}
 
 
-def correr_exp03(estudios: dict[str, str], modelo: str = MODELO, version: str = "v1") -> dict:
+def correr_exp03(estudios: dict[str, str], modelo: str = MODELO, version: str = "v1", razonamiento: str = "none") -> dict:
     """`estudios`: id → ruta (relativa a la raíz) del texto de criterios."""
-    sufijo = "" if version == "v1" else f"-{version}"
+    sufijo = ("" if version == "v1" else f"-{version}") + ("" if razonamiento == "none" else f"-razonamiento_{razonamiento}")
     carpeta = CARPETA / f"{modelo.replace(':', '_').replace('/', '_')}{sufijo}-{datetime.now():%Y%m%d-%H%M%S}"
     carpeta.mkdir(parents=True)
     (carpeta / "config.json").write_text(json.dumps({
-        "experimento": "exp-03", "modelo": modelo if modelo.startswith("openai/") else f"ollama/{modelo}", "prompt": version, "estudios": estudios, "commit": _commit(),
+        "experimento": "exp-03", "modelo": modelo if modelo.startswith("openai/") else f"ollama/{modelo}", "prompt": version, "razonamiento": razonamiento, "estudios": estudios, "commit": _commit(),
         "inicio": datetime.now().isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     informe = {"modelo": modelo, "prompt": version, "estudios": {}}
     for eid, fuente in estudios.items():
         inicio = datetime.now()
-        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml", version=version)
+        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml", version=version, razonamiento=razonamiento)
         segundos = (datetime.now() - inicio).total_seconds()
         (carpeta / f"{eid}_crudo.json").write_text(json.dumps(crudo, ensure_ascii=False, indent=2), encoding="utf-8")
         borrador = leer_datos(ruta)

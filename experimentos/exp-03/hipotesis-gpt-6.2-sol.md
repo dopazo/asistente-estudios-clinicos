@@ -26,3 +26,12 @@ Sol pasa a ser el modelo por defecto de `estudio estructurar` solo si se cumplen
 3. No más pendientes que Luna.
 
 Si no, se mantiene Luna, que es 20 veces más barata. En cualquier caso, el borrador lo revisa y aprueba una persona.
+
+## Agregado antes de correr (20-12-2026)
+
+La primera llamada a `gpt-6.2-sol` falló con un error 400: no acepta `reasoning_effort: "none"`, solo `low` o más, ni temperatura 0. `gpt-6.1-sol` tampoco. `gpt-6-sol` sí acepta las mismas condiciones que Luna. Por eso se corren dos comparaciones, sin cambiar las predicciones ni la regla:
+
+- **`gpt-6-sol`, en igualdad de condiciones:** sin razonamiento y con temperatura 0, dos corridas. Mide solo el cambio de Luna a Sol.
+- **`gpt-6.2-sol`, con `reasoning_effort: "low"`:** el mínimo que acepta, con la temperatura por defecto, dos corridas. Mide Sol más reciente con algo de razonamiento. Si gana, no se sabe si fue el modelo o el razonamiento.
+
+En las corridas que fallaron no llegó a generarse ningún borrador, así que sus carpetas vacías se borraron.

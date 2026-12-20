@@ -167,15 +167,17 @@ def _estricto(esquema):
     return esquema
 
 
-def pedir_a_openai(texto: str, modelo: str, version: str = "v1") -> dict:
-    """Chat Completions con el mismo prompt y esquema. Sin razonamiento y con temperatura 0, como MedGemma."""
+def pedir_a_openai(texto: str, modelo: str, version: str = "v1", razonamiento: str = "none") -> dict:
+    """Chat Completions con el mismo prompt y esquema. Por defecto sin razonamiento y con temperatura 0, como MedGemma.
+    Los modelos que exigen razonamiento (GPT-6.1 y 6.2 Sol) solo aceptan la temperatura por defecto."""
     import os
 
     clave = os.environ.get("OPENAI_API_KEY")
     if not clave:
         raise RuntimeError("falta OPENAI_API_KEY (cárguela con `uv run --env-file .env`)")
     cuerpo = {
-        "model": modelo, "messages": _mensajes(texto, version), "temperature": 0, "reasoning_effort": "none",
+        "model": modelo, "messages": _mensajes(texto, version), "reasoning_effort": razonamiento,
+        **({"temperature": 0} if razonamiento == "none" else {}),
         "response_format": {"type": "json_schema", "json_schema": {"name": "estudio", "strict": True, "schema": _estricto(ESQUEMA)}},
     }
     req = urllib.request.Request(
@@ -189,9 +191,9 @@ def pedir_a_openai(texto: str, modelo: str, version: str = "v1") -> dict:
     return crudo
 
 
-def pedir_al_modelo(texto: str, modelo: str = MODELO, version: str = "v1") -> dict:
+def pedir_al_modelo(texto: str, modelo: str = MODELO, version: str = "v1", razonamiento: str = "none") -> dict:
     if modelo.startswith("openai/"):
-        return pedir_a_openai(texto, modelo.removeprefix("openai/"), version)
+        return pedir_a_openai(texto, modelo.removeprefix("openai/"), version, razonamiento)
     cuerpo = {
         "model": modelo, "stream": False, "think": False, "format": ESQUEMA,
         "options": {"temperature": 0, "num_predict": 6000, "num_ctx": 12000},
@@ -275,11 +277,11 @@ def escribir(datos: dict, ruta: Path) -> None:
 
 
 def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None, ruta: Path | None = None,
-                version: str = "v2") -> tuple[Path, dict]:
+                version: str = "v2", razonamiento: str = "none") -> tuple[Path, dict]:
     """Genera el borrador y lo deja en `ruta` (por defecto `estudios/<id>/estudio.yaml`) con sus pendientes.
 
     `crudo` permite reconstruir el borrador desde una salida guardada del modelo, sin volver a llamarlo."""
-    crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo, version)
+    crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo, version, razonamiento)
     datos, pendientes = a_estudio(estudio_id, fuente, crudo)
     ruta = ruta or ruta_estudio(estudio_id)
     try:

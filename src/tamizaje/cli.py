@@ -201,6 +201,7 @@ def experimento(
     nombre: Annotated[str, typer.Argument(help="exp-01, exp-02 o exp-03")],
     modelo: Annotated[str, typer.Option(help="exp-01: glide-0.8b, d1-2b, medgemma2-4b (Ollama) o jev. exp-02 usa siempre jev. exp-03: MedGemma 2 por defecto, u openai/<modelo>")] = "jev",
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
+    razonamiento: Annotated[str, typer.Option(help="Solo exp-03 con openai/: none (por defecto, con temperatura 0), low, medium o high")] = "none",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
     prompt: Annotated[str, typer.Option(help="Versión de las preguntas: v1, v2 o v3 (exp-01); del prompt de estructurar: v1 o v2 (exp-03)")] = "v1",
     conjunto: Annotated[str, typer.Option(help="Solo exp-02: ajuste (probar el corredor) o prueba (una vez, congelado). EST-01 lee datos_dificiles/; otros estudios, estudios_ficticios/<id>/")] = "prueba",
@@ -213,7 +214,7 @@ def experimento(
         from tamizaje.experimento03 import correr_exp03, resumen as resumen03
 
         textos = {e: ruta_criterios(e).relative_to(RAIZ).as_posix() for e in ("EST-01", "EST-02")}
-        typer.echo(resumen03(correr_exp03(textos, "medgemma2:e4b" if modelo == "jev" else modelo, prompt)))
+        typer.echo(resumen03(correr_exp03(textos, "medgemma2:e4b" if modelo == "jev" else modelo, prompt, razonamiento)))
         return
     from tamizaje.experimentos import correr_exp01, resumen
     from tamizaje.lector_decision import LectorDecision
