@@ -1,8 +1,8 @@
-# Archivo del estudio EST-02 (ficticio). Escrito a mano a partir de estudios_ficticios/EST-02/criterios_EST-02.md.
+# Archivo del estudio EST-02 (ficticio). Escrito a mano a partir de criterios.md.
 # Lo aprueba una persona con `uv run tamizaje estudio aprobar EST-02`; si el contenido cambia,
 # hay que aprobarlo de nuevo.
 id: EST-02
-fuente: {archivo: estudios_ficticios/EST-02/criterios_EST-02.md, sha256: "17e3815c6cf3e07c1f11b6b98934ab92f344fd607acd711aeb95ec355dbe4326"}
+fuente: {archivo: estudios/EST-02/criterios.md, sha256: "17e3815c6cf3e07c1f11b6b98934ab92f344fd607acd711aeb95ec355dbe4326"}
 fecha_referencia: 2026-12-16
 cie10:
   N18: [enfermedad renal crónica, ERC]

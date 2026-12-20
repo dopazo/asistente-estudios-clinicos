@@ -28,7 +28,7 @@ from tamizaje import RAIZ  # noqa: E402
 from tamizaje.datos import leer_etiquetas, leer_notas  # noqa: E402
 from tamizaje.estudio import leer_datos  # noqa: E402
 from tamizaje.lector_reglas import normalizar  # noqa: E402
-from tamizaje.estudio import cargar_estudio, ruta_estudio  # noqa: E402
+from tamizaje.estudio import cargar_estudio, ruta_criterios, ruta_estudio  # noqa: E402
 from tamizaje.nucleo import evaluar_nota  # noqa: E402
 from tamizaje.palabras_clave import evaluar_palabras_clave  # noqa: E402
 
@@ -129,11 +129,11 @@ def _lineas(c: dict, texto: str, fallas: list[str]) -> list[list]:
 
 
 def borradores() -> dict:
-    fuentes = {"EST-01": RAIZ / "03_estudios_clinicos" / "criterios_EST-01.md", "EST-02": RAIZ / "estudios_ficticios" / "EST-02" / "criterios_EST-02.md"}
+    fuentes = {e: ruta_criterios(e) for e in ("EST-01", "EST-02")}
     out = {}
     for est, fuente in fuentes.items():
         texto = fuente.read_text(encoding="utf-8")
-        mano = leer_datos(RAIZ / "estudios" / f"{est}.yaml")
+        mano = leer_datos(ruta_estudio(est))
         crit = [{"id": c["id"], "texto": c["texto_original"], "fuentes": {"A mano (aprobado)": {"lineas": _lineas(c, texto, []), "pendientes": []}}} for c in mano["criterios"]]
         resumen = {}
         for nombre, carpeta in BORRADORES.items():

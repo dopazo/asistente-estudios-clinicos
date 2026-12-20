@@ -1,12 +1,13 @@
 """Del texto de criterios al archivo del estudio: un modelo generativo propone un borrador (sección 3 de la spec).
 
-El modelo por defecto es MedGemma 2 4B servido por Ollama en el equipo. Con `openai/<modelo>` se usa la API de
-OpenAI (clave `OPENAI_API_KEY`): el texto de criterios no trae datos de pacientes, así que puede salir del equipo. El modelo llena un esquema plano (más fácil para un modelo
+El comando usa por defecto GPT-6 Luna con el prompt v2, el mejor en exp-03 (clave `OPENAI_API_KEY`): el texto de
+criterios no trae datos de pacientes, así que puede salir del equipo. La alternativa local es MedGemma 2 4B servido
+por Ollama (`--modelo medgemma2:e4b`). El modelo llena un esquema plano (más fácil para un modelo
 pequeño) y el código lo pasa al esquema del estudio. Los datos que el código conoce (id, fuente y su hash,
 fecha de referencia, umbrales) no se le piden al modelo.
 
-El borrador nunca sale aprobado: queda en `estudios/borradores/`, con `estado: borrador` y, en `pendientes`,
-todo lo que no pasa la validación. Solo una persona lo aprueba, después de revisarlo.
+El borrador nunca sale aprobado: queda en `estudios/<id>/estudio.yaml`, con `estado: borrador` y, en `pendientes`,
+todo lo que no pasa la validación. El motor no lo usa hasta que una persona lo revisa y lo aprueba.
 
 El ejemplo del prompt es un criterio inventado que no está en EST-01 ni en EST-02, para no darle la respuesta.
 """
@@ -20,9 +21,8 @@ from pathlib import Path
 import yaml
 
 from tamizaje import RAIZ
-from tamizaje.estudio import CARPETA_ESTUDIOS, Estudio, sha256_archivo, validar
+from tamizaje.estudio import Estudio, ruta_estudio, sha256_archivo, validar
 
-CARPETA_BORRADORES = CARPETA_ESTUDIOS / "borradores"
 URL = "http://127.0.0.1:11434/api/chat"
 MODELO = "medgemma2:e4b"
 UMBRALES = {"general": 0.80, "descarta": 0.90}
@@ -276,12 +276,12 @@ def escribir(datos: dict, ruta: Path) -> None:
 
 def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None, ruta: Path | None = None,
                 version: str = "v2") -> tuple[Path, dict]:
-    """Genera el borrador y lo deja en `ruta` (por defecto `estudios/borradores/<id>.yaml`) con sus pendientes.
+    """Genera el borrador y lo deja en `ruta` (por defecto `estudios/<id>/estudio.yaml`) con sus pendientes.
 
     `crudo` permite reconstruir el borrador desde una salida guardada del modelo, sin volver a llamarlo."""
     crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo, version)
     datos, pendientes = a_estudio(estudio_id, fuente, crudo)
-    ruta = ruta or CARPETA_BORRADORES / f"{estudio_id}.yaml"
+    ruta = ruta or ruta_estudio(estudio_id)
     try:
         Estudio.model_validate(datos)
     except Exception as e:  # noqa: BLE001  # se guarda igual, para que una persona lo corrija

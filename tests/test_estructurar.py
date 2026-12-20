@@ -5,7 +5,7 @@ from tamizaje.estructurar import a_estudio, fecha_referencia
 from tamizaje.estudio import Estudio, leer_datos, ruta_estudio
 from tamizaje.experimento03 import comparar
 
-FUENTE = RAIZ / "03_estudios_clinicos" / "criterios_EST-01.md"
+FUENTE = RAIZ / "estudios" / "EST-01" / "criterios.md"
 
 
 def _crudo_edad(**cambios):

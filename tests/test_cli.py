@@ -20,8 +20,9 @@ runner = CliRunner()
 def entorno(tmp_path, monkeypatch):
     estudios = tmp_path / "estudios"
     estudios.mkdir()
-    shutil.copy(ruta_estudio("EST-01"), estudios / "EST-01.yaml")
-    aprobar(estudios / "EST-01.yaml", "pruebas", date(2026, 12, 17))
+    (estudios / "EST-01").mkdir()
+    shutil.copy(ruta_estudio("EST-01"), estudios / "EST-01" / "estudio.yaml")
+    aprobar(estudios / "EST-01" / "estudio.yaml", "pruebas", date(2026, 12, 17))
     monkeypatch.setattr(tamizaje.estudio, "CARPETA_ESTUDIOS", estudios)
     monkeypatch.setattr(tamizaje.cli, "SALIDA", tmp_path / "resultados")
     monkeypatch.setattr(tamizaje.aviso, "REGISTRO", tmp_path / "resultados" / "registro.jsonl")

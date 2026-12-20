@@ -90,7 +90,13 @@ class EstudioNoAprobado(Exception):
 
 
 def ruta_estudio(estudio_id: str) -> Path:
-    return CARPETA_ESTUDIOS / f"{estudio_id}.yaml"
+    """Archivo estructurado del estudio: `estudios/<id>/estudio.yaml`."""
+    return CARPETA_ESTUDIOS / estudio_id / "estudio.yaml"
+
+
+def ruta_criterios(estudio_id: str) -> Path:
+    """Texto libre de los criterios, tal como lo entrega el equipo científico: `estudios/<id>/criterios.md`."""
+    return CARPETA_ESTUDIOS / estudio_id / "criterios.md"
 
 
 def calcular_hash(datos: dict) -> str:

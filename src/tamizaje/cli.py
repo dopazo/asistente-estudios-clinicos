@@ -2,6 +2,7 @@
 
 import csv
 import json
+from pathlib import Path
 from datetime import date
 from typing import Annotated
 
@@ -10,7 +11,7 @@ import typer
 from tamizaje import RAIZ
 from tamizaje.aviso import MOTIVOS_DESCARTE, generar_aviso, registrar
 from tamizaje.datos import leer_notas
-from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, leer_datos, ruta_estudio, validar
+from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, leer_datos, ruta_criterios, ruta_estudio, validar
 from tamizaje.evaluar import evaluar_oficial, tabla_markdown
 from tamizaje.nucleo import evaluar_con_respaldo, evaluar_nota
 
@@ -19,6 +20,7 @@ estudio_app = typer.Typer(no_args_is_help=True, help="Validar y aprobar archivos
 app.add_typer(estudio_app, name="estudio")
 
 SALIDA = RAIZ / "resultados"
+NOTAS = RAIZ / "notas" / "notas_clinicas.csv"
 MOSTRAR = {"cumple": "cumple", "no_cumple": "no cumple", "sin_info": "sin información", "no_aplica": "no aplica"}
 
 
@@ -36,10 +38,11 @@ def procesar(
     nota: Annotated[str | None, typer.Option(help="Id de una nota")] = None,
     todas: Annotated[bool, typer.Option(help="Procesa todas las notas")] = False,
     solo_reglas: Annotated[bool, typer.Option(help="Sin modelo de decisión: no envía nada afuera y funciona sin internet")] = False,
+    notas_csv: Annotated[Path, typer.Option("--notas", help="CSV con las notas a evaluar")] = NOTAS,
 ):
     """Evalúa notas y guarda fichas, avisos y datos faltantes en resultados/."""
     est, h = _cargar(estudio)
-    notas = leer_notas()
+    notas = leer_notas(notas_csv)
     if nota:
         notas = [n for n in notas if n.nota_id == nota]
         if not notas:
@@ -154,15 +157,22 @@ def estudio_aprobar(
 @estudio_app.command("estructurar")
 def estudio_estructurar(
     estudio: str,
-    texto: Annotated[str, typer.Option(help="Ruta, desde la raíz, del texto de criterios")],
-    modelo: Annotated[str, typer.Option(help="Modelo generativo de Ollama")] = "medgemma2:e4b",
+    modelo: Annotated[str, typer.Option(help="openai/<modelo> (necesita OPENAI_API_KEY) o un modelo de Ollama, como medgemma2:e4b")] = "openai/gpt-6-luna",
+    salida: Annotated[Path | None, typer.Option(help="Dónde dejar el borrador; por defecto estudios/<id>/estudio.yaml")] = None,
 ):
-    """Propone un borrador del archivo del estudio desde el texto. No lo aprueba: lo revisa una persona."""
+    """Lee estudios/<id>/criterios.md y propone el archivo del estudio, en borrador. Lo revisa y aprueba una persona."""
     from tamizaje.estructurar import estructurar
 
-    ruta, _ = estructurar(estudio, RAIZ / texto, modelo)
+    texto, destino = ruta_criterios(estudio), (salida.resolve() if salida else ruta_estudio(estudio))
+    if not texto.exists():
+        typer.secho(f"Falta el texto de criterios: {texto.relative_to(RAIZ)}", fg="red", err=True)
+        raise typer.Exit(1)
+    if destino.exists() and leer_datos(destino).get("estado") == "aprobado":
+        typer.secho(f"{destino} ya está aprobado: no se reemplaza. Use --salida para otro archivo.", fg="red", err=True)
+        raise typer.Exit(1)
+    ruta, _ = estructurar(estudio, texto, modelo, ruta=destino)
     pendientes = leer_datos(ruta).get("pendientes") or []
-    typer.echo(f"Borrador en {ruta.relative_to(RAIZ)} con {len(pendientes)} pendientes:")
+    typer.echo(f"Borrador en {ruta} con {len(pendientes)} pendientes:")
     for p in pendientes:
         typer.secho(f"- {p}", fg="yellow")
 
@@ -202,7 +212,7 @@ def experimento(
     if nombre == "exp-03":  # borrador desde el texto de EST-01 y EST-02: MedGemma 2 en Ollama u openai/<modelo>
         from tamizaje.experimento03 import correr_exp03, resumen as resumen03
 
-        textos = {"EST-01": "03_estudios_clinicos/criterios_EST-01.md", "EST-02": "estudios_ficticios/EST-02/criterios_EST-02.md"}
+        textos = {e: ruta_criterios(e).relative_to(RAIZ).as_posix() for e in ("EST-01", "EST-02")}
         typer.echo(resumen03(correr_exp03(textos, "medgemma2:e4b" if modelo == "jev" else modelo, prompt)))
         return
     from tamizaje.experimentos import correr_exp01, resumen

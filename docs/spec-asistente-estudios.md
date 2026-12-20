@@ -70,7 +70,7 @@ class Ficha(BaseModel):
 
 ## 3. Archivo del estudio
 
-Un YAML por estudio en `estudios/`. Cada criterio declara una **clase de verificación**, que define cómo lo leen las reglas y qué se le pregunta al modelo:
+Una carpeta por estudio en `estudios/<ID>/`, con el texto libre (`criterios.md`) y el archivo estructurado (`estudio.yaml`). Cada criterio declara una **clase de verificación**, que define cómo lo leen las reglas y qué se le pregunta al modelo:
 
 | Clase | Qué comprueba | En EST-01 |
 |---|---|---|
@@ -81,7 +81,7 @@ Un YAML por estudio en `estudios/`. Cada criterio declara una **clase de verific
 
 ```yaml
 id: EST-01
-fuente: {archivo: 03_estudios_clinicos/criterios_EST-01.md, sha256: "…"}
+fuente: {archivo: estudios/EST-01/criterios.md, sha256: "…"}
 fecha_referencia: 2026-12-16
 cie10: {E11: [diabetes mellitus tipo 2, DM2], E10: [diabetes mellitus tipo 1, DM1]}
 umbrales: {general: 0.80, descarta: 0.90}
@@ -150,7 +150,7 @@ criterios:
     ejemplos: [{frase: "No participa en otros estudios clínicos", estado: no_cumple}]
 ```
 
-- **Fragmento:** el archivo completo está en `estudios/EST-01.yaml`; todos los criterios llevan `nombre` y `corto`.
+- **Fragmento:** el archivo completo está en `estudios/EST-01/estudio.yaml`; todos los criterios llevan `nombre` y `corto`.
 - **Origen de los campos:** límites, unidades, ventanas y `aplica_si` salen del texto; `ejemplos`, de «Cómo suelen aparecer en una nota», con el estado que asigna una persona. `sinonimos`, `equivalentes`, `no_cuentan`, `contexto` y `aclaraciones` los agrega una persona, porque el texto no dice «Lantus» ni «ERC etapa 4».
 - **Validación:** `tamizaje estudio validar` revisa el esquema, que cada `texto_original` esté literal en el texto de los criterios y que cada ejemplo dé su estado esperado con las reglas.
 - **Aprobación:** el motor rechaza un archivo en `borrador` o con `pendientes`. El `sha256` se calcula sin `estado` ni `aprobacion`; si el contenido cambia, hay que aprobar de nuevo. Cada ficha guarda el hash usado.
@@ -347,13 +347,7 @@ uv run tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev [-
 uv run pytest
 ```
 
-Pendiente, prometido en esta spec y aún sin implementar:
-
-```bash
-uv run tamizaje evaluar --estudio EST-01 --conjunto dificil [--curva-umbrales]   # hoy evaluar solo acepta «oficial»
-uv run --env-file .env tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba
-uv run tamizaje estudio estructurar ...
-```
+También existen `estudio estructurar EST-XX` (borrador desde `estudios/EST-XX/criterios.md`), `procesar --notas <csv>` y `experimento exp-02 --estudio EST-02`; el README los describe. Lo que esta spec preveía como `evaluar --conjunto dificil --curva-umbrales` quedó en `experimento exp-02` y en `scripts/curva_umbral.py`.
 
 `procesar` sin `--solo-reglas` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); si no hay clave, no hay conexión o el servicio falla, avisa y sigue con solo reglas.
 
@@ -369,7 +363,7 @@ uv run --env-file .env tamizaje experimento exp-01 --modelo jev
 ```
 
 MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no necesita dependencias de Python adicionales.
-**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `experimento02`, `experimento03`, `estructurar` y `cli`), `estudios/`, `estudios_ficticios/`, `datos_dificiles/`, `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
+**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `experimento02`, `experimento03`, `estructurar` y `cli`), `estudios/<ID>/` (texto y archivo de cada estudio), `notas/` (notas a evaluar), `estudios_ficticios/` y `datos_dificiles/` (notas etiquetadas de los experimentos), `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
 
 **Dependencias** (con `uv add`; nunca `pip`). Hoy el `pyproject.toml` declara `detars-pii` (el modelo de nombres), `pydantic`, `pyyaml` y `typer`, más `pytest` en desarrollo. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Los modelos de decisión se instalan con `--with`, como se muestra arriba. El borrador usa la API de OpenAI por HTTP (`OPENAI_API_KEY` en `.env`) o MedGemma 2 en Ollama.
 

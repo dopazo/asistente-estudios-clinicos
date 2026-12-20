@@ -8,30 +8,62 @@ Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no 
 
 ## Uso
 
-Requiere [uv](https://docs.astral.sh/uv/).
+Requiere [uv](https://docs.astral.sh/uv/). Las claves van en un archivo `.env` en la raíz, que no se sube al repositorio:
+
+```
+TYPESAFE_API_KEY=...   # Jev, el modelo que decide cada criterio (sin clave, el asistente usa solo reglas)
+OPENAI_API_KEY=...     # solo para generar el borrador del estudio desde el texto (paso 1)
+```
+
+### Dónde va cada archivo
+
+| Qué | Dónde | Quién lo escribe |
+|---|---|---|
+| Texto libre de los criterios | `estudios/<ID>/criterios.md` | El equipo científico |
+| Archivo estructurado del estudio | `estudios/<ID>/estudio.yaml` | El modelo propone un borrador y una persona lo revisa y lo aprueba |
+| Notas a evaluar | `notas/notas_clinicas.csv` (o cualquier CSV, con `--notas`) | El sistema clínico |
+| Fichas, avisos, registro y datos faltantes | `resultados/` | El asistente |
+
+`03_estudios_clinicos/` guarda los datos originales del desafío y no se modifica. `estudios/EST-01/criterios.md` y `notas/notas_clinicas.csv` son copias de esos archivos.
+
+### Paso a paso con un estudio nuevo
 
 ```bash
 uv sync
-uv run tamizaje estudio validar EST-01
-uv run tamizaje estudio aprobar EST-01          # lo hace la persona responsable del estudio
-uv run --env-file .env tamizaje procesar --estudio EST-01 --nota NOTA-003     # con Jev; necesita TYPESAFE_API_KEY en .env
-uv run --env-file .env tamizaje procesar --estudio EST-01 --todas
-uv run tamizaje procesar --estudio EST-01 --todas --solo-reglas              # sin modelo: no envía nada afuera y funciona sin internet
-uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
-uv run tamizaje registrar PAC-303 visto --estudio EST-01
-uv run --env-file .env tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos necesitan dependencias extra: ver la spec, sección 8
-uv run --env-file .env tamizaje experimento exp-02 --conjunto prueba    # evaluación principal; se niega a correr con cambios sin commit
-uv run --env-file .env tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba   # otro estudio
-uv run --env-file .env tamizaje estudio estructurar EST-02 --texto estudios_ficticios/EST-02/criterios_EST-02.md --modelo openai/gpt-6-luna   # borrador; necesita OPENAI_API_KEY
-uv run --env-file .env tamizaje experimento exp-03 --modelo openai/gpt-6-luna --prompt v2   # o sin --modelo: MedGemma 2 en Ollama
-uv run pytest
+# 0. Dejar el texto en estudios/EST-03/criterios.md
+uv run --env-file .env tamizaje estudio estructurar EST-03     # 1. el modelo propone estudios/EST-03/estudio.yaml (borrador)
+#    2. una persona revisa el archivo y resuelve la lista `pendientes`
+uv run tamizaje estudio validar EST-03                         #    revisa formato, citas del texto y ejemplos
+uv run tamizaje estudio aprobar EST-03                         # 3. lo aprueba la persona responsable
+uv run --env-file .env tamizaje procesar --estudio EST-03 --todas            # 4. evalúa notas/notas_clinicas.csv
+uv run --env-file .env tamizaje procesar --estudio EST-03 --nota NOTA-003    #    una nota, con el detalle en pantalla
+uv run tamizaje registrar PAC-303 visto --estudio EST-03       # 5. lo que hizo el médico: visto, acepta_evaluar o descarta
 ```
 
-El motor rechaza un archivo de estudio en borrador, con pendientes o modificado después de aprobarse.
+- El motor no usa un estudio en borrador, con pendientes o modificado después de aprobarse.
+- `estructurar` no reemplaza un `estudio.yaml` ya aprobado.
+- **Otro archivo de notas:** `--notas ruta/al/archivo.csv`. Por ejemplo, las del segundo estudio: `procesar --estudio EST-02 --notas notas/notas_EST-02.csv --todas`.
+- **Sin enviar nada afuera:** con `--solo-reglas` funciona sin internet ni GPU, pero acierta menos.
+- **Borrador con un modelo local:** `--modelo medgemma2:e4b`, servido por Ollama.
+
+**Formato de las notas:** CSV en UTF-8 con las columnas `nota_id,paciente_id,tipo_identificador,sexo_biologico_codigo,medico_id,texto`. Los dos códigos siguen la Norma Técnica N°231: las listas están en `03_estudios_clinicos/codigos_n231/`.
+
+### Evaluación y experimentos
+
+```bash
+uv run tamizaje evaluar --estudio EST-01 --conjunto oficial               # S1 y S2 contra las 30 notas etiquetadas
+uv run --env-file .env tamizaje experimento exp-02 --conjunto prueba      # evaluación principal; se niega a correr con cambios sin commit
+uv run --env-file .env tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba
+uv run --env-file .env tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos locales necesitan dependencias extra: spec, sección 8
+uv run --env-file .env tamizaje experimento exp-03 --modelo openai/gpt-6-luna --prompt v2
+uv run pytest                                                             # con TAMIZAJE_CON_JEV=1, CA1–CA6 también con Jev
+```
+
+Las notas etiquetadas de cada experimento están en `datos_dificiles/` (EST-01) y en `estudios_ficticios/EST-02/prueba/`.
 
 ## Cómo funciona
 
-1. **Archivo del estudio** (`estudios/EST-01.yaml`): cada criterio declara una clase de verificación (`rango_numerico`, `antiguedad`, `presencia` o `abierto`), sus términos, límites y ejemplos. El código no nombra ningún criterio de EST-01: todo lo específico está en el archivo.
+1. **Archivo del estudio** (`estudios/EST-01/estudio.yaml`): cada criterio declara una clase de verificación (`rango_numerico`, `antiguedad`, `presencia` o `abierto`), sus términos, límites y ejemplos. El código no nombra ningún criterio de EST-01: todo lo específico está en el archivo.
 2. **Datos personales:** correos, teléfonos y RUT se detectan con expresiones regulares, sin validar el dígito verificador. Los nombres se detectan con DeTars-PII, un modelo local que corre en CPU, más una heurística de mayúsculas como segunda red. Se eligió entre tres modelos porque no filtró ningún nombre ni tapó texto clínico ([comparación](experimentos/enmascarador/resultado.md)). Una última barrera revisa toda salida.
 3. **Oraciones numeradas:** la cita se copia por posición desde la nota enmascarada, así que es literal por construcción y no trae datos personales.
 4. **Reglas por clase:** negaciones, números, fechas como intervalos y listas de medicamentos. Si una lectura es dudosa, queda en «sin información» y el caso pasa a revisión.
@@ -141,7 +173,7 @@ Bajo 0,60 aparece un «revisar» convertido en candidato: AJU-10, donde Jev da l
 
 ## Del texto al archivo: exp-03
 
-Un modelo generativo propone el archivo del estudio desde el texto de criterios (`tamizaje estudio estructurar`). El borrador queda en `estudios/borradores/`, con pendientes, y solo una persona lo aprueba ([resultado](experimentos/exp-03/resultado.md)).
+Un modelo generativo propone el archivo del estudio desde el texto de criterios (`tamizaje estudio estructurar`). El borrador queda en `estudios/<ID>/estudio.yaml`, en estado borrador y con pendientes, y solo una persona lo aprueba ([resultado](experimentos/exp-03/resultado.md)).
 
 | Modelo y prompt | Campos correctos (EST-01 + EST-02) | 30 oficiales con el borrador sin revisar | Candidatos perdidos |
 |---|---|---|---|
