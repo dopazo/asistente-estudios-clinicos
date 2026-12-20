@@ -31,6 +31,11 @@ def macro_f1(reales: list[str], predichos: list[str], clases: list[str]) -> floa
     return sum(f1s) / len(f1s)
 
 
+def resultados_correctos(m: dict) -> int:
+    """Notas cuyo resultado coincide con la etiqueta: la diagonal de la matriz de confusión de `metricas`."""
+    return sum(m["confusion_resultado"][k][k] for k in m["confusion_resultado"])
+
+
 def metricas(estudio: Estudio, filas: list[dict]) -> dict:
     """`filas`: una por nota con `real`, `pred` y los estados reales y predichos por criterio."""
     reales = [f["real"]["resultado"] for f in filas]

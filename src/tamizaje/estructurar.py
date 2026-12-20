@@ -284,7 +284,7 @@ def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict
     ruta = ruta or CARPETA_BORRADORES / f"{estudio_id}.yaml"
     try:
         Estudio.model_validate(datos)
-    except Exception as e:  # noqa: BLE001: se guarda igual, para que una persona lo corrija
+    except Exception as e:  # noqa: BLE001  # se guarda igual, para que una persona lo corrija
         pendientes.append(f"esquema: {e}")
     escribir(datos, ruta)
     errores = validar(ruta) if not any(p.startswith("esquema") for p in pendientes) else []

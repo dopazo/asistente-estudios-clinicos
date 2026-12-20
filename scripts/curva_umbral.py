@@ -14,7 +14,7 @@ from collections import Counter
 from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estudio import cargar_estudio, ruta_estudio
-from tamizaje.evaluar import metricas
+from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.lector_decision import LectorDecision
 from tamizaje.nucleo import evaluar_nota
 
@@ -62,7 +62,7 @@ def correr(general: float, descarta: float, backend: Guardadas) -> tuple[dict, C
                     por_criterio[f"{est_id} {k}: {v} → {pred.get(k)}"] += 1
         m = metricas(estudio, filas)
         total["notas"] += m["notas"]
-        total["correctos"] += sum(m["confusion_resultado"][k][k] for k in m["confusion_resultado"])
+        total["correctos"] += resultados_correctos(m)
         total["perdidos"] += m["candidatos_perdidos"]
         total["revisar_a_candidato"] += m["revisar_a_candidato"]
         total["evitables"] += m["revisiones_evitables"]

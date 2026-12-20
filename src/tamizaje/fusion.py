@@ -1,5 +1,8 @@
-"""Fusión por criterio de la lectura de reglas y la del modelo (tabla de la sección 4 de la spec),
-y resultado por paciente (R4)."""
+"""Decisión por criterio y resultado por paciente (R4).
+
+- `decide_modelo`: el asistente actual. Vale la respuesta del modelo si supera el umbral del estudio.
+- `fusionar`: la tabla de reglas + modelo de la sección 4 de la spec (S3). Ya no es el modo del asistente, pero
+  reproduce los resultados publicados de exp-01 y exp-02; cuando las reglas no concluyen, usa `decide_modelo`."""
 
 from dataclasses import dataclass
 
@@ -31,6 +34,19 @@ def descarta(c: Criterio, estado: Estado) -> bool:
     return (c.tipo == "inclusion" and estado == "no_cumple") or (c.tipo == "exclusion" and estado == "cumple")
 
 
+def decide_modelo(
+    c: Criterio, modelo: LecturaModelo | None, umbrales: dict[str, float], oracion: str | None = None, valor: str | None = None
+) -> Fusionado:
+    """Decide el modelo si alcanza el umbral (más alto si la respuesta deja fuera a la persona); si no,
+    `sin_info` y la nota va a revisión. `oracion` y `valor` son lo que leyó el código, si leyó algo."""
+    if modelo and modelo.estado != "sin_info":
+        umbral = umbrales["descarta"] if descarta(c, modelo.estado) else umbrales["general"]
+        if modelo.probabilidad >= umbral:
+            return Fusionado(modelo.estado, modelo.oracion, "modelo", probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de)
+        return Fusionado("sin_info", modelo.oracion, "modelo", duda=True, probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de)
+    return Fusionado("sin_info", oracion, "sin_dato", duda=oracion is not None, valor=valor)
+
+
 def fusionar(c: Criterio, reglas: Lectura, modelo: LecturaModelo | None, umbrales: dict[str, float]) -> Fusionado:
     concluye = reglas.estado != "sin_info"
     if concluye and reglas.firme:
@@ -52,13 +68,7 @@ def fusionar(c: Criterio, reglas: Lectura, modelo: LecturaModelo | None, umbrale
                 )
         return Fusionado("sin_info", reglas.oracion, "desacuerdo", duda=True, valor=reglas.valor)
     # Las reglas no concluyen: decide el modelo si alcanza el umbral.
-    hubo_mencion = reglas.oracion is not None
-    if modelo and modelo.estado != "sin_info":
-        umbral = umbrales["descarta"] if descarta(c, modelo.estado) else umbrales["general"]
-        if modelo.probabilidad >= umbral:
-            return Fusionado(modelo.estado, modelo.oracion, "modelo", probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de)
-        return Fusionado("sin_info", modelo.oracion, "modelo", duda=True, probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de)
-    return Fusionado("sin_info", reglas.oracion, "sin_dato", duda=hubo_mencion, valor=reglas.valor)
+    return decide_modelo(c, modelo, umbrales, reglas.oracion, reglas.valor)
 
 
 def resultado(criterios: list[Criterio], estados: dict[str, Estado]) -> Resultado:

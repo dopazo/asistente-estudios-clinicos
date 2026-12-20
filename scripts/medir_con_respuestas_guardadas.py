@@ -19,7 +19,7 @@ import sys
 from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estudio import cargar_estudio, ruta_estudio
-from tamizaje.evaluar import metricas
+from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.lector_decision import LectorDecision
 from tamizaje.nucleo import evaluar_nota
 
@@ -89,7 +89,7 @@ def main():
         print(f"== {conjunto}")
         m = medir(conjunto, detalle="-v" in sys.argv)
         for s, x in m.items():
-            ok = sum(x["confusion_resultado"][k][k] for k in x["confusion_resultado"])
+            ok = resultados_correctos(x)
             print(
                 f"  {s}: resultados {ok}/{x['notas']}, criterios {x['aciertos_criterio']}/{x['total_criterio']}, "
                 f"perdidos {x['candidatos_perdidos']}, revisar→candidato {x['revisar_a_candidato']}, "

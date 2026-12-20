@@ -59,6 +59,18 @@ def test_validacion_detecta_ejemplo_que_no_calza(tmp_path):
     assert any("80 años" in e for e in validar(copia))
 
 
+def test_validacion_detecta_aclaracion_cortada_en_una_coma(tmp_path):
+    """Sin comillas, «[No cuentan A, B.]» en YAML son dos aclaraciones, y el modelo recibe la frase partida."""
+    copia = tmp_path / "EST-01.yaml"
+    texto = ruta_estudio("EST-01").read_text(encoding="utf-8")
+    texto = texto.replace(
+        '    aclaraciones:\n      - "No cuentan la insulina de familiares, la suspendida ni la solo propuesta."',
+        "    aclaraciones: [No cuentan la insulina de familiares, la suspendida ni la solo propuesta.]",
+    )
+    copia.write_text(texto, encoding="utf-8")
+    assert any("no termina como una oración" in e for e in validar(copia))
+
+
 def test_codigo_no_nombra_criterios_del_estudio():
     """El motor no conoce EST-01: todo lo específico está en el YAML."""
     prohibidas = ["insulina", "embarazo", "hba1c", "vfg", "glargina", "diabetes", "lantus", "dm2"]

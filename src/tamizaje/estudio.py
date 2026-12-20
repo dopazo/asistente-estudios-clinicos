@@ -149,6 +149,11 @@ def validar(ruta: Path) -> list[str]:
             errores.append(f"{c.id}: texto_original no aparece literal en la fuente")
         if c.aplica_si and c.aplica_si.edad_segun and c.aplica_si.edad_segun not in ids:
             errores.append(f"{c.id}: aplica_si.edad_segun apunta a un criterio que no existe")
+        for a in c.aclaraciones:
+            # Una aclaración sin comillas dentro de una lista en línea ([A, B]) se corta en cada coma, y el modelo
+            # recibe la frase partida. Los pedazos casi nunca terminan como una oración.
+            if not a.rstrip().endswith((".", "?", "!", "»", ")")):
+                errores.append(f"{c.id}: la aclaración «{a}» no termina como una oración; ¿se cortó en una coma? Póngala entre comillas")
         for ej in c.ejemplos:
             obtenido = leer_frase(c, ej.frase, estudio.fecha_referencia).estado
             if obtenido != ej.estado:

@@ -10,9 +10,9 @@ import typer
 from tamizaje import RAIZ
 from tamizaje.aviso import MOTIVOS_DESCARTE, generar_aviso, registrar
 from tamizaje.datos import leer_notas
-from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, ruta_estudio, validar
+from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, leer_datos, ruta_estudio, validar
 from tamizaje.evaluar import evaluar_oficial, tabla_markdown
-from tamizaje.nucleo import evaluar_nota
+from tamizaje.nucleo import evaluar_con_respaldo, evaluar_nota
 
 app = typer.Typer(no_args_is_help=True, help="Asistente de tamizaje para estudios clínicos.")
 estudio_app = typer.Typer(no_args_is_help=True, help="Validar y aprobar archivos de estudio.")
@@ -86,17 +86,16 @@ def _lector_jev():
 
 
 def _evaluar_con_respaldo(est, h, n, lector, solo_reglas):
-    """Con modelo decide el modelo; si falla (sin conexión, error del servicio, tiempo agotado), esa nota se
-    evalúa con solo reglas."""
-    if lector is not None:
-        try:
-            # Decide Jev con los umbrales del estudio; las reglas no deciden (exp-02, 19-12).
-            return evaluar_nota(est, h, n, lector_modelo=lector, usar_reglas=False)
-        except Exception as e:  # noqa: BLE001: cualquier falla del servicio deja la nota en solo reglas
-            typer.secho(f"{n.nota_id}: el modelo falló ({type(e).__name__}); se usa solo reglas.", fg="yellow", err=True)
-    ficha = evaluar_nota(est, h, n)
-    if not solo_reglas:
-        ficha.lector = "reglas_respaldo"
+    """Con modelo decide el modelo (exp-02, 19-12); si falla, esa nota se evalúa con solo reglas. Sin clave de Jev
+    también queda con reglas, pero como respaldo: solo `--solo-reglas` es la elección de no usar el modelo."""
+    if lector is None:
+        ficha = evaluar_nota(est, h, n)
+        if not solo_reglas:
+            ficha.lector = "reglas_respaldo"
+        return ficha
+    ficha, falla = evaluar_con_respaldo(est, h, n, lector)
+    if falla:
+        typer.secho(f"{n.nota_id}: el modelo falló ({falla}); se usa solo reglas.", fg="yellow", err=True)
     return ficha
 
 
@@ -117,11 +116,11 @@ def _mostrar(est, ficha, aviso):
 @app.command()
 def evaluar(
     estudio: Annotated[str, typer.Option(help="Id del estudio")],
-    conjunto: Annotated[str, typer.Option(help="Por ahora: oficial")] = "oficial",
+    conjunto: Annotated[str, typer.Option(help="Solo oficial")] = "oficial",
 ):
     """Compara S1 (palabras clave) y S2 (reglas) con las notas etiquetadas."""
     if conjunto != "oficial":
-        typer.secho("Por ahora solo existe el conjunto oficial; los demás llegan en la fase 2.", fg="red", err=True)
+        typer.secho("Solo existe el conjunto oficial. Las notas difíciles se evalúan con `experimento exp-02`.", fg="red", err=True)
         raise typer.Exit(1)
     est, h = _cargar(estudio)
     typer.echo(tabla_markdown(evaluar_oficial(est, h, salida=SALIDA / "evaluacion")))
@@ -162,16 +161,10 @@ def estudio_estructurar(
     from tamizaje.estructurar import estructurar
 
     ruta, _ = estructurar(estudio, RAIZ / texto, modelo)
-    pendientes = (yaml_cargar(ruta).get("pendientes") or [])
+    pendientes = leer_datos(ruta).get("pendientes") or []
     typer.echo(f"Borrador en {ruta.relative_to(RAIZ)} con {len(pendientes)} pendientes:")
     for p in pendientes:
         typer.secho(f"- {p}", fg="yellow")
-
-
-def yaml_cargar(ruta):
-    from tamizaje.estudio import leer_datos
-
-    return leer_datos(ruta)
 
 
 @app.command("registrar")

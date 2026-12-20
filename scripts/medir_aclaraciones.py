@@ -9,17 +9,17 @@ porque la pregunta es otra. Este script corre el asistente (Jev con los umbrales
 """
 
 import json
-import time
 from datetime import datetime
 
 from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estudio import cargar_estudio, ruta_estudio
-from tamizaje.evaluar import metricas
+from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.experimentos import PRECIO_USD_POR_MILLON, _commit
 from tamizaje.lector_decision import LectorDecision
 from tamizaje.modelo_nube import Jev
-from tamizaje.nucleo import evaluar_nota
+from tamizaje.experimento02 import REINTENTOS
+from tamizaje.nucleo import evaluar_con_respaldo
 
 DD, E2 = RAIZ / "datos_dificiles", RAIZ / "estudios_ficticios" / "EST-02"
 CONJUNTOS = {  # nombre: (estudio, notas, etiquetas); None = archivos oficiales
@@ -66,16 +66,8 @@ def main():
             filas, respaldo = [], []
             for n in notas:
                 grab.respuestas = None
-                for intento in range(3):
-                    try:
-                        ficha = evaluar_nota(estudio, h, n, lector_modelo=lector, usar_reglas=False)
-                        break
-                    except Exception:  # noqa: BLE001: reintento, como el corredor de exp-02
-                        time.sleep(2 * (intento + 1))
-                else:
-                    ficha = evaluar_nota(estudio, h, n)
-                    respaldo.append(n.nota_id)
-                if ficha.lector == "reglas_respaldo" or grab.respuestas is None:
+                ficha, _ = evaluar_con_respaldo(estudio, h, n, lector, REINTENTOS)
+                if grab.respuestas is None:  # falló el modelo o la barrera bloqueó el envío: solo reglas
                     respaldo.append(n.nota_id)
                 pred = {c.criterio: c.estado for c in ficha.criterios} | {"resultado": ficha.resultado}
                 real = etiquetas[n.nota_id]
@@ -83,11 +75,11 @@ def main():
                 out.write(json.dumps({"conjunto": nombre, "nota_id": n.nota_id, "respuestas": grab.respuestas,
                                       "pred": pred, "real": real}, ensure_ascii=False) + "\n")
             m = metricas(estudio, filas)
-            ok = sum(m["confusion_resultado"][k][k] for k in m["confusion_resultado"])
+            ok = resultados_correctos(m)
             resumen[nombre] = {
                 "resultados": f"{ok}/{m['notas']}", "criterios": f"{m['aciertos_criterio']}/{m['total_criterio']}",
                 "perdidos": m["candidatos_perdidos"], "revisar_a_candidato": m["revisar_a_candidato"],
-                "revisiones_evitables": m["revisiones_evitables"], "sin_modelo": sorted(set(respaldo)),
+                "revisiones_evitables": m["revisiones_evitables"], "sin_modelo": respaldo,
             }
             n_total += len(notas)
             print(nombre, resumen[nombre], flush=True)

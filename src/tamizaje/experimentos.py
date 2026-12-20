@@ -16,7 +16,7 @@ import time
 from datetime import datetime
 
 from tamizaje import RAIZ
-from tamizaje.aviso import contar_palabras, generar_aviso
+from tamizaje.aviso import MAXIMO_PALABRAS, contar_palabras, generar_aviso
 from tamizaje.datos import DATOS_OFICIALES, leer_etiquetas, leer_notas
 from tamizaje.enmascarar import detectar, enmascarar, tramos
 from tamizaje.estudio import Estudio
@@ -106,7 +106,7 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
                 aviso = generar_aviso(estudio, s3) or ""
                 salida = s3.model_dump_json() + aviso
                 ca["datos_filtrados"] += sum(1 for d in detectar(n.texto, ts) if d in salida)
-                ca["avisos_largos"] += int(contar_palabras(aviso) > 60 or len(re.findall(r"PAC-\d{3}", aviso)) > 1)
+                ca["avisos_largos"] += int(contar_palabras(aviso) > MAXIMO_PALABRAS or len(re.findall(r"PAC-\d{3}", aviso)) > 1)
             informe[conjunto] = {s: metricas(estudio, f) for s, f in filas.items()} | {"ca": ca}
 
     of, aj = informe["oficial"]["S3_asistente"], informe["ajuste"]

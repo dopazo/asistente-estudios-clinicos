@@ -10,12 +10,13 @@ en `sin_info` con duda (ver `fusion`).
 """
 
 import calendar
+from functools import cache
 import re
 import unicodedata
 from datetime import date
 
 from tamizaje.estudio import Criterio
-from tamizaje.modelos import Estado, Lectura, Oracion
+from tamizaje.modelos import Lectura, Oracion
 from tamizaje.oraciones import dividir
 
 # --- Conocimiento general del idioma (no de un estudio) ---------------------------------------
@@ -44,11 +45,13 @@ FECHA_ANIO = re.compile(r"\b((?:19|20)\d{2})\b")
 NUMERO = r"(\d+(?:[.,]\d+)?)"
 
 
+@cache
 def normalizar(texto: str) -> str:
     """Minúsculas y sin tildes, con el mismo largo, para que las posiciones sigan valiendo."""
     return "".join(unicodedata.normalize("NFD", c)[0] for c in texto.lower())
 
 
+@cache
 def patron(frase: str) -> re.Pattern:
     """Frase del archivo → regex que tolera plurales, mayúsculas, tildes y espacios."""
     palabras = [re.escape(normalizar(p)) + r"(?:s|es)?" for p in frase.split()]

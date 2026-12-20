@@ -21,13 +21,13 @@ import time
 from datetime import datetime
 
 from tamizaje import RAIZ
-from tamizaje.aviso import contar_palabras, generar_aviso
+from tamizaje.aviso import MAXIMO_PALABRAS, contar_palabras, generar_aviso
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.enmascarar import enmascarar, tramos
 from tamizaje.estudio import Estudio
-from tamizaje.evaluar import metricas
+from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.experimentos import PRECIO_USD_POR_MILLON, _commit, ece
-from tamizaje.nucleo import evaluar_nota
+from tamizaje.nucleo import evaluar_con_respaldo, evaluar_nota
 from tamizaje.palabras_clave import evaluar_palabras_clave
 
 CARPETA = RAIZ / "experimentos" / "exp-02" / "corridas"
@@ -84,20 +84,6 @@ def _evidencia(carpeta) -> dict[tuple[str, str], str]:
         return {(r["nota_id"], r["criterio"]): r["cita"] for r in csv.DictReader(f)}
 
 
-def _asistente_con_respaldo(estudio, estudio_hash, nota, lector) -> tuple:
-    """El asistente con reintentos; si el modelo sigue fallando, la nota queda con solo reglas (como en `procesar`)."""
-    ultimo = None
-    for intento in range(REINTENTOS):
-        try:
-            return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector, usar_reglas=False), None
-        except Exception as e:  # noqa: BLE001: se registra el tipo y se reintenta
-            ultimo = type(e).__name__
-            time.sleep(2 * (intento + 1))
-    ficha = evaluar_nota(estudio, estudio_hash, nota)
-    ficha.lector = "reglas_respaldo"
-    return ficha, ultimo
-
-
 def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "prueba") -> dict:
     limpio = _arbol_limpio()
     if conjunto == "prueba" and not limpio:
@@ -137,7 +123,7 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
                 s3 = solo = None
                 falla = "fuga_enmascarador"
             else:
-                asis, falla = _asistente_con_respaldo(estudio, estudio_hash, n, lector)
+                asis, falla = evaluar_con_respaldo(estudio, estudio_hash, n, lector, REINTENTOS)
                 s3 = solo = None
                 if falla is None:  # mismas oraciones: el lector reutiliza las respuestas, sin otra llamada
                     s3 = evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector)
@@ -174,7 +160,7 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
             aviso = generar_aviso(estudio, asis) or ""
             salida = asis.model_dump_json() + aviso
             ca["datos_filtrados"] += sum(1 for v in set(valores) if re.search(rf"(?<!\w){re.escape(v)}(?!\w)", salida))
-            ca["avisos_largos"] += int(contar_palabras(aviso) > 60 or len(re.findall(r"PAC-\d{3}", aviso)) > 1)
+            ca["avisos_largos"] += int(contar_palabras(aviso) > MAXIMO_PALABRAS or len(re.findall(r"PAC-\d{3}", aviso)) > 1)
             # Citas: ¿la oración citada por el asistente cubre al menos la mitad de las palabras de la evidencia etiquetada?
             for c in asis.criterios:
                 gold = evidencia.get((n.nota_id, c.criterio))
@@ -228,7 +214,7 @@ def resumen(informe: dict) -> str:
     for etiqueta, clave in filas:
         lineas.append(f"| {etiqueta} | " + " | ".join(str(s[n][clave]) for n in nombres) + " |")
     lineas.append("| Resultados correctos | " + " | ".join(
-        f"{sum(s[n]['confusion_resultado'][k][k] for k in s[n]['confusion_resultado'])}/{s[n]['notas']}" for n in nombres) + " |")
+        f"{resultados_correctos(s[n])}/{s[n]['notas']}" for n in nombres) + " |")
     lineas.append("| Criterios correctos | " + " | ".join(f"{s[n]['aciertos_criterio']}/{s[n]['total_criterio']}" for n in nombres) + " |")
     lineas += ["", f"Operación: {informe['operacion']}", f"CA: {informe['ca']}", f"Citas: {informe['citas']}", "", f"Corrida: `{informe['carpeta']}`"]
     return "\n".join(lineas)

@@ -1,11 +1,12 @@
-"""Núcleo: `evaluar_nota(estudio, nota) -> Ficha`. Comandos y API llaman solo a esto."""
+"""Núcleo: `evaluar_nota(estudio, nota) -> Ficha`. Los comandos y los experimentos llaman solo a esto."""
 
 import re
+import time
 
 from tamizaje.datos import LISTA_IDENTIFICADOR, LISTA_SEXO, SEXO_INDETERMINADO, codigo_n231, lista_n231
 from tamizaje.enmascarar import barrera_datos, detectar, enmascarar, tramos
 from tamizaje.estudio import Criterio, Estudio
-from tamizaje.fusion import Fusionado, LecturaModelo, fusionar, resultado
+from tamizaje.fusion import Fusionado, decide_modelo, fusionar, resultado
 from tamizaje.lector_reglas import leer_nota, normalizar, patron
 from tamizaje.modelos import CriterioEvaluado, Ficha, Lectura, Nota, Oracion
 from tamizaje.oraciones import dividir
@@ -62,8 +63,6 @@ def evaluar_nota(
     por_id = {o.id: o for o in oraciones}
 
     reglas = leer_nota(estudio.criterios, oraciones, estudio.fecha_referencia)
-    if not usar_reglas:  # las reglas no deciden: se conserva solo el valor leído (edad para `aplica_si`)
-        reglas = {k: Lectura(estado="sin_info", valor=v.valor) for k, v in reglas.items()}
     if lector_modelo is not None and hasattr(lector_modelo, "fijar_datos_personales"):
         lector_modelo.fijar_datos_personales(datos_personales)
     modelo = lector_modelo(estudio, oraciones) if lector_modelo else {}
@@ -71,9 +70,13 @@ def evaluar_nota(
     fusionados: dict[str, Fusionado] = {}
     for c in estudio.criterios:
         edad = reglas.get(c.aplica_si.edad_segun) if c.aplica_si and c.aplica_si.edad_segun else None
-        fusionados[c.id] = _aplica(c, nota, oraciones, edad) or fusionar(
-            c, reglas[c.id], modelo.get(c.id), estudio.umbrales
-        )
+        if edad and not usar_reglas:  # sin reglas, la edad solo aporta su valor; «no aplica» no cita la oración
+            edad = Lectura(estado="sin_info", valor=edad.valor)
+        if usar_reglas:
+            decision = fusionar(c, reglas[c.id], modelo.get(c.id), estudio.umbrales)
+        else:  # las reglas no deciden: del código solo queda el valor leído, que la ficha muestra
+            decision = decide_modelo(c, modelo.get(c.id), estudio.umbrales, valor=reglas[c.id].valor)
+        fusionados[c.id] = _aplica(c, nota, oraciones, edad) or decision
 
     criterios = []
     for c in estudio.criterios:
@@ -111,4 +114,18 @@ def evaluar_nota(
     return Ficha.model_validate(limpio) if activada else ficha
 
 
-__all__ = ["evaluar_nota", "LecturaModelo"]
+def evaluar_con_respaldo(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo, reintentos: int = 1) -> tuple[Ficha, str | None]:
+    """El asistente: decide el modelo con los umbrales del estudio. Si el modelo falla (sin conexión, error del
+    servicio, tiempo agotado, solicitud bloqueada por la barrera) en todos los intentos, la nota se evalúa con
+    solo reglas y la ficha dice `reglas_respaldo`. Devuelve la ficha y el tipo de la última falla, o None."""
+    falla = None
+    for intento in range(reintentos):
+        if intento:
+            time.sleep(2 * intento)
+        try:
+            return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector_modelo, usar_reglas=False), None
+        except Exception as e:  # noqa: BLE001  # cualquier falla del servicio deja la nota en solo reglas
+            falla = type(e).__name__
+    ficha = evaluar_nota(estudio, estudio_hash, nota)
+    ficha.lector = "reglas_respaldo"
+    return ficha, falla

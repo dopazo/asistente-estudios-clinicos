@@ -15,7 +15,7 @@ from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estructurar import MODELO, estructurar
 from tamizaje.estudio import Estudio, calcular_hash, cargar_estudio, leer_datos, ruta_estudio
-from tamizaje.evaluar import metricas
+from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.experimentos import _commit
 from tamizaje.lector_reglas import normalizar
 from tamizaje.nucleo import evaluar_nota
@@ -101,7 +101,7 @@ def _s2_oficial(datos: dict, a_manual: dict[str, str]) -> dict | None:
         real = etiquetas[n.nota_id]
         try:
             f = evaluar_nota(estudio, h, n)
-        except Exception as e:  # noqa: BLE001: un borrador roto puede romper la evaluación
+        except Exception as e:  # noqa: BLE001  # un borrador roto puede romper la evaluación
             return {"error": f"la evaluación falla con el borrador: {type(e).__name__}: {e}"}
         # Los ids del borrador se traducen a los del archivo a mano con el emparejamiento de `comparar`;
         # un criterio que falta en el borrador cuenta como error.
@@ -110,7 +110,7 @@ def _s2_oficial(datos: dict, a_manual: dict[str, str]) -> dict | None:
     manual, _ = cargar_estudio(ruta_estudio("EST-01"))
     m = metricas(manual, filas)
     return {k: m[k] for k in ("candidatos_perdidos", "revisar_a_candidato", "avisos_equivocados", "revisiones_evitables", "aciertos_criterio", "total_criterio")} | {
-        "resultados_ok": sum(m["confusion_resultado"][k][k] for k in m["confusion_resultado"])}
+        "resultados_ok": resultados_correctos(m)}
 
 
 def correr_exp03(estudios: dict[str, str], modelo: str = MODELO, version: str = "v1") -> dict:

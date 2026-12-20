@@ -153,8 +153,10 @@ def _preguntas_v3(estudio: Estudio, oraciones: list[Oracion]) -> dict:
     return q
 
 
-def _indecidible(estudio: Estudio, c: Criterio, oracion: Oracion) -> bool:
-    return leer_criterio(c, [oracion], estudio.fecha_referencia).indecidible
+def _mejor(p: dict[str, float]) -> tuple[str, float]:
+    """La opción de estado más probable, traducida a cumple / no_cumple / sin_info, y su probabilidad."""
+    clave = max(p, key=p.get)
+    return ESTADOS[clave][0], p[clave]
 
 
 def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) -> dict[str, LecturaModelo]:
@@ -164,34 +166,31 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
         p_or = respuestas[f"{c.id}__oracion"]
         oracion = max(p_or, key=p_or.get)
         oracion = None if oracion == OTRA else oracion
+        # Lo que lee el código en la oración elegida. «Indecidible»: un plazo con fecha parcial que cruza el
+        # límite. Ese dato no alcanza para decidir, y el modelo no lo resuelve.
+        codigo = leer_criterio(c, [por_id[oracion]], estudio.fecha_referencia) if oracion else None
+        indecidible = codigo is not None and codigo.indecidible
+
         if c.verificacion.clase in ("presencia", "abierto"):
-            p_es = respuestas[f"{c.id}__estado"]
-            clave = max(p_es, key=p_es.get)
-            estado = ESTADOS[clave][0]
-            if estado != "sin_info" and oracion and _indecidible(estudio, c, por_id[oracion]):
-                # Un plazo con fecha parcial que cruza el límite: el modelo no lo resuelve.
-                lecturas[c.id] = LecturaModelo("sin_info", oracion, p_es[clave], "estado")
-                continue
-            lecturas[c.id] = LecturaModelo(estado, oracion if estado != "sin_info" else None, p_es[clave], "estado")
-        else:
-            # Clases numéricas: el modelo elige la oración y el código lee el valor en ella.
-            # Si la lectura de esa oración es dudosa (varios valores, comparador), el modelo no la confirma.
-            # Una lectura hallada por sinónimo sí se puede confirmar: para eso está el modelo.
-            estado = "sin_info"
-            if oracion:
-                lectura = leer_criterio(c, [por_id[oracion]], estudio.fecha_referencia)
-                if lectura.indecidible:  # el código leyó el dato y no alcanza: el modelo no lo resuelve
-                    lecturas[c.id] = LecturaModelo("sin_info", oracion, p_or[oracion], "oracion")
-                    continue
-                estado = "sin_info" if lectura.duda else lectura.estado
-            if estado == "sin_info" and f"{c.id}__estado" in respuestas:
-                # v3: el código no pudo leer el valor (otra oración, varios valores, abreviatura): responde el modelo.
-                p_es = respuestas[f"{c.id}__estado"]
-                clave = max(p_es, key=p_es.get)
-                modelo_estado = ESTADOS[clave][0]
-                lecturas[c.id] = LecturaModelo(modelo_estado, oracion if modelo_estado != "sin_info" else None, p_es[clave], "estado")
-                continue
-            lecturas[c.id] = LecturaModelo(estado, oracion, p_or.get(oracion or OTRA, 0.0), "oracion")
+            estado, p = _mejor(respuestas[f"{c.id}__estado"])
+            if estado != "sin_info" and indecidible:
+                lecturas[c.id] = LecturaModelo("sin_info", oracion, p, "estado")
+            else:
+                lecturas[c.id] = LecturaModelo(estado, oracion if estado != "sin_info" else None, p, "estado")
+            continue
+
+        # Clases numéricas: el modelo elige la oración y el código lee el valor en ella.
+        if indecidible:
+            lecturas[c.id] = LecturaModelo("sin_info", oracion, p_or[oracion], "oracion")
+            continue
+        # Si la lectura es dudosa (varios valores, comparador), el modelo no la confirma.
+        estado = "sin_info" if codigo is None or codigo.duda else codigo.estado
+        if estado == "sin_info" and f"{c.id}__estado" in respuestas:
+            # v3: el código no pudo leer el valor (otra oración, varios valores, abreviatura): responde el modelo.
+            estado, p = _mejor(respuestas[f"{c.id}__estado"])
+            lecturas[c.id] = LecturaModelo(estado, oracion if estado != "sin_info" else None, p, "estado")
+            continue
+        lecturas[c.id] = LecturaModelo(estado, oracion, p_or.get(oracion or OTRA, 0.0), "oracion")
     return lecturas
 
 

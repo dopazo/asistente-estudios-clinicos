@@ -63,9 +63,9 @@ def test_registrar(entorno):
 
 def test_con_modelo_decide_el_modelo_sin_reglas(monkeypatch):
     """Desde el 19-12 (exp-02) el asistente no combina reglas y modelo: decide el modelo con umbral."""
-    from tamizaje import cli
+    from tamizaje import cli, nucleo
 
     llamadas = []
-    monkeypatch.setattr(cli, "evaluar_nota", lambda *a, **k: llamadas.append(k) or "ficha")
+    monkeypatch.setattr(nucleo, "evaluar_nota", lambda *a, **k: llamadas.append(k) or "ficha")
     assert cli._evaluar_con_respaldo(None, None, None, object(), False) == "ficha"
     assert llamadas[0]["usar_reglas"] is False and llamadas[0]["lector_modelo"] is not None
