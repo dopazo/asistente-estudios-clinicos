@@ -1,2 +1,4 @@
 # Los datos originales se guardan byte a byte: el archivo del estudio guarda el sha256 de la fuente.
 03_estudios_clinicos/** -text
+# El texto de criterios también: su sha256 está en estudios/<ID>/estudio.yaml.
+estudios/*/criterios.md -text
