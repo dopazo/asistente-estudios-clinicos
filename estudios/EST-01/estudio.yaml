@@ -9,7 +9,7 @@ cie10:
   E10: [diabetes mellitus tipo 1, diabetes tipo 1, DM1]
 umbrales: {general: 0.80, descarta: 0.90}
 estado: aprobado
-aprobacion: {rol: equipo científico, fecha: 2026-12-19, sha256: "7817b106eda21d23dce2429992aa18f9ea1279a189f0198097ab09496c530dde"}
+aprobacion: {rol: equipo científico, fecha: 2026-12-20, sha256: "c27aaa5f21f5b4d87bd97cadc9593877ed5fa0b3ad7ed5584bf415be62e73af1"}
 pendientes: []
 
 criterios:
