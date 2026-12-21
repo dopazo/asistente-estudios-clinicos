@@ -247,7 +247,7 @@ footer{max-width:1000px;margin:0 auto;padding:20px;color:var(--muted);font-size:
     <span style="--c:var(--a-study)">archivo del estudio</span>
     <span style="--c:var(--a-mask)">enmascarador y barrera</span>
     <span style="--c:var(--a-model)">modelo de decisión (Jev)</span>
-    <span style="--c:var(--a-rule)">reglas (respaldo)</span>
+    <span style="--c:var(--a-rule)">reglas (ya no deciden)</span>
     <span style="--c:var(--a-code)">código</span>
     <span style="--c:var(--a-person)">persona</span>
   </div>
@@ -260,7 +260,7 @@ footer{max-width:1000px;margin:0 auto;padding:20px;color:var(--muted);font-size:
     <div class="nodo span" data-n="orac" data-p="3" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>3</i>Numerar oraciones</div><div class="ej" id="e-orac"></div><div class="fallas" id="f-orac"></div></div>
     <div class="nodo span" data-n="barrera" data-p="4" style="--c:var(--a-mask);--cb:var(--a-mask-bg)"><div class="cab"><i>4</i>Última barrera: ¿saldría algún dato personal?</div><div class="ej" id="e-barrera"></div><div class="fallas" id="f-barrera"></div></div>
     <div class="nodo" data-n="modelo" data-p="5" style="--c:var(--a-model);--cb:var(--a-model-bg)"><div class="cab"><i>5</i>Jev responde (nube)</div><div class="ej" id="e-modelo"></div><span class="usa">usa: preguntas y aclaraciones</span><div class="fallas" id="f-modelo"></div></div>
-    <div class="nodo" data-n="reglas" data-p="5" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>5</i>Reglas (respaldo)</div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y equivalentes</span><div class="fallas" id="f-reglas"></div></div>
+    <div class="nodo" data-n="reglas" data-p="5" style="--c:var(--a-rule);--cb:var(--a-rule-bg)"><div class="cab"><i>5</i>Reglas: ya no deciden</div><div class="ej" id="e-reglas"></div><span class="usa">usa: términos y equivalentes</span><div class="fallas" id="f-reglas"></div></div>
     <div class="nodo span" data-n="fusion" data-p="6" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>6</i>Decisión por criterio: ¿supera el umbral? ¿se puede decidir?</div><div class="ej" id="e-fusion"></div><span class="usa">usa: umbrales 0,80 / 0,90</span><div class="fallas" id="f-fusion"></div></div>
     <div class="nodo span" data-n="res" data-p="7" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>7</i>Resultado del paciente</div><div class="ej" id="e-res"></div><span class="usa">usa: inclusión o exclusión de cada criterio</span><div class="fallas" id="f-res"></div></div>
     <div class="nodo" data-n="ficha" data-p="8" style="--c:var(--a-code);--cb:var(--a-code-bg)"><div class="cab"><i>8</i>Ficha: evidencia por criterio</div><div class="ej" id="e-ficha"></div><div class="fallas" id="f-ficha"></div></div>
@@ -352,7 +352,7 @@ const ARBOL=[
  ['f','criterios.md','crit'],['f','estudio.yaml','yaml'],
  ['dir','notas/',''],['f','notas_clinicas.csv','notas'],
  ['dir','resultados/',''],
- ['f','fichas/EST-01/NOTA-035.json','ficha'],['f','datos_faltantes_EST-01.csv','falt'],['f','registro_eventos.jsonl','reg'],
+ ['f','fichas/EST-01/NOTA-035.json','ficha'],['f','datos_faltantes_EST-01.csv','falt'],['f','notas_sin_evaluar_EST-01.csv','sinev'],['f','registro_eventos.jsonl','reg'],
  ['ext','OpenAI · GPT-6 Luna','openai'],['ext','Typesafe · Jev','jev'],
 ];
 const PP=[
@@ -373,11 +373,11 @@ const PP=[
   cmd:'uv run tamizaje estudio validar EST-01\nuv run tamizaje estudio aprobar EST-01',
   out:'EST-01: válido\nEST-01 aprobado. sha256 c27aaa5f21f5…',
   txt:'<ul><li>El hash cubre todo el archivo, salvo <code>estado</code> y <code>aprobacion</code>.</li><li>Si el archivo o el texto cambian, el motor se niega: «EST-01 cambió después de aprobarse: hay que aprobarlo de nuevo.»</li></ul>'},
- {t:'4 · Procesar',s:'asistente',c:'var(--a-code)',quien:'Asistente (código + Jev)',lee:['yaml','crit','notas','n231','env'],esc:['ficha','falt','reg'],env:['jev'],
+ {t:'4 · Procesar',s:'asistente',c:'var(--a-code)',quien:'Asistente (código + Jev)',lee:['yaml','crit','notas','n231','env'],esc:['ficha','falt','sinev','reg'],env:['jev'],
   cmd:'uv run tamizaje procesar --estudio EST-01 --nota NOTA-035\n# o --todas; otro archivo con --notas ruta.csv',
   out:'NOTA-035 · PAC-335 · sexo 1 · Hombre (N°231) · CIE-10 E11\nResultado: candidato\n  Otro estudio clínico en los últimos 6 meses (excluye): no cumple [modelo p=0.99]\n      «Participó en un estudio que terminó en enero de 2025.»\n\nAviso: PAC-335 podría ser candidato para EST-01 (E11). Cumple: edad, diagnóstico de DM2, HbA1c. Sin exclusión por: embarazo, función renal, insulina, otro estudio. Vea las citas en la ficha. Usted decide si conversa con el paciente.',
   sale:'Sale del equipo: solo las 12 oraciones enmascaradas («[NOMBRE], correo [CORREO]») y 14 preguntas. USD 0,0002.',
-  txt:'<ul><li>Por dentro: enmascarar → oraciones → barrera → Jev → umbral → resultado → ficha y aviso. <a href="#flujo" id="ppIr">Ver NOTA-035 paso a paso en la sección 1 ↓</a></li><li>Escribe la ficha (cita, origen y probabilidad por criterio, hash del estudio), los datos que faltan y el evento «generado».</li></ul>'},
+  txt:'<ul><li>Por dentro: enmascarar → oraciones → barrera → Jev → umbral → resultado → ficha y aviso. <a href="#flujo" id="ppIr">Ver NOTA-035 paso a paso en la sección 1 ↓</a></li><li>Escribe la ficha (cita, origen y probabilidad por criterio, hash del estudio), los datos que faltan y el evento «generado».</li><li>Sin clave de Jev no evalúa. Si Jev no responde o la barrera bloquea, la nota va a <code>notas_sin_evaluar</code>: no hay respaldo con reglas.</li></ul>'},
  {t:'5 · Registrar',s:'médico',c:'var(--a-person)',quien:'Médico tratante',lee:[],esc:['reg'],env:[],
   cmd:'uv run tamizaje registrar PAC-335 visto --estudio EST-01\nuv run tamizaje registrar PAC-335 acepta_evaluar --estudio EST-01',
   out:'{"paciente_id": "PAC-335", "estudio_id": "EST-01", "evento": "visto", …}\n{"paciente_id": "PAC-335", "estudio_id": "EST-01", "evento": "acepta_evaluar", …}',
@@ -400,8 +400,8 @@ function pintaPP(){
 
 /* ===== 1. flujo ===== */
 const NORMAL=['estudio','nota','mask','orac','barrera','modelo','fusion','res','ficha','aviso','persona'];
-const SIN_JEV=['estudio','nota','mask','orac','barrera','reglas','fusion','res','ficha','aviso','persona'];
-const noReglas='No se usan: hay conexión y la solicitud pasó la barrera.';
+const SIN_EVALUAR=['estudio','nota','mask','orac','barrera','persona'];
+const noReglas='No deciden. Lo que sí hace el código es leer el número o la fecha en la oración que eligió Jev (paso 6).';
 const EJ={
  'NOTA-003':{est:'EST-01',tab:'NOTA-003',sub:'candidato',camino:NORMAL,
   resumen:'El caso simple: todo está escrito y todo calza. Termina en un aviso para el médico.',
@@ -515,27 +515,27 @@ const EJ={
   ficha:'diagnóstico de ERC: sin información (la fecha no alcanza)',
   aviso:'«PAC-710 requiere revisión para EST-02 (N18). Cumple: edad, VFG. … Falta verificar: diagnóstico de ERC. …» (38 palabras)',
   persona:'El médico pregunta la fecha exacta del diagnóstico.'},
- 'E2P-07':{est:'EST-02',tab:'E2P-07',sub:'la barrera bloquea',camino:SIN_JEV,
-  resumen:'El enmascarador tomó «AINE» por un nombre. Como el propio criterio dice «AINE», la barrera no deja salir la solicitud: la nota se evalúa con reglas, en el equipo.',
+ 'E2P-07':{est:'EST-02',tab:'E2P-07',sub:'la barrera bloquea',camino:SIN_EVALUAR,
+  resumen:'El enmascarador tomó «AINE» por un nombre. Como el propio criterio dice «AINE», la barrera no deja salir la solicitud. Sin Jev la nota no se evalúa: la revisa una persona. (Hasta el 21-12 se evaluaba con reglas y salía «no candidato», correcto).',
   estudio:'aine: exclusión · términos [AINE, naproxeno, ibuprofeno…] · lista de medicamentos',
   nota:'PAC-707 · mujer, 70 años · prueba ciega de EST-02<br>«Al preguntarle por AINE dice que no toma «ningún antiinflamatorio», pero… trae naproxeno 550 mg y reconoce que lo toma casi todos los días…»',
   mask:'«Al preguntarle por '+M('[NOMBRE]')+' dice que no toma…» ← falso positivo: «AINE» no es un nombre',
   orac:'O04 No está en hemodiálisis.<br><span class="hl">O05 Al preguntarle por '+M('[NOMBRE]')+' dice que no toma «ningún antiinflamatorio», pero… naproxeno 550 mg… casi todos los días…</span>',
   barrera:'La pregunta del criterio contiene «AINE», que se detectó como nombre de esta nota → <b>bloquea</b>. No sale nada.',
   modelo:'No se consulta.',
-  reglas:'aine → «naproxeno» en O05 → <b>usa</b>, firme<br>edad, diagnóstico, expectativa de vida → sin lectura segura',
-  fusion:'Sin modelo vale la lectura de las reglas; lo que no leen queda «sin información».',
-  res:chip('descarta','No candidato')+' correcto: usa AINE a diario',
-  ficha:'aine: cumple (la exclusión se da) · cita O05 · lector: reglas de respaldo',
+  reglas:'No se usan: sin Jev no se evalúa.',
+  fusion:'No se decide nada.',
+  res:chip('falta','Sin evaluar')+' queda en notas_sin_evaluar_EST-02.csv',
+  ficha:'No se genera.',
   aviso:'No se genera.',
-  persona:'Nada que decidir: no hubo aviso.'},
+  persona:'Una persona revisa la nota completa: el motivo es «la última barrera bloqueó el envío».'},
 };
 const FALLAS={
  estudio:['EST-02: faltaban dos aclaraciones (lista sin AINE, histerectomía): dos candidatos a revisión en la corrida única → <a data-ej="E2P-03">E2P-03</a>','Borrador de GPT-6 Luna (prompt v1): «usa insulina» como equivalente → 3 candidatos perdidos; la validación lo detectó (sección 2)'],
  mask:['«AINE» tapado como nombre → <a data-ej="E2P-07">E2P-07</a>','<span class="ok">0 nombres filtrados en 72 notas</span>'],
- barrera:['Bloqueó <a data-ej="E2P-07">E2P-07</a>: falla segura, la nota quedó con reglas'],
+ barrera:['Bloqueó <a data-ej="E2P-07">E2P-07</a>: falla segura, la nota queda sin evaluar, para revisión manual'],
  modelo:['PRU-20: 0,53 ante un estudio terminado «en junio»; el umbral lo frenó','E2P-04: «pronóstico favorable» con 0,78, bajo 0,80 → revisión evitable. Con la aclaración entera (antes se cortaba en la coma) da 0,82 y pasa: justo en el umbral, puede ser variación','E2P-06: eligió la oración con las VFG antiguas → revisión evitable'],
- reglas:['<a data-ej="PRU-02">PRU-02</a>: una regla firme tomó la insulina de la esposa. Por eso las reglas hoy solo son respaldo'],
+ reglas:['<a data-ej="PRU-02">PRU-02</a>: una regla firme tomó la insulina de la esposa. Por eso las reglas ya no deciden','Solas, en las 50 notas difíciles: 0 de 18 candidatos detectados, 1 perdido. Por eso ya no son respaldo: sin Jev no se evalúa'],
  fusion:['<a data-ej="E2P-10">E2P-10</a>: Jev resolvió una fecha que cruza el límite → «revisar» salió candidato (corregido)','PRU-15: el código leyó «18 de noviembre» como HbA1c 18 → «revisar» salió no candidato','Edad «41a», «63a» o año de nacimiento no se lee → embarazo «sin información» (PRU-11, PRU-12, PRU-22, E2P-05)'],
  persona:['<span class="ok">La decisión es del médico: el asistente solo ve lo escrito y puede equivocarse con confianza</span>'],
 };
@@ -544,8 +544,8 @@ const PASOS=[
  '<b>1 · La nota llega</b> en texto libre, sin formato fijo. El texto original nunca sale del equipo.',
  '<b>2 · Se tapan los datos personales</b> con etiquetas como [NOMBRE]. Nombres con DeTars-PII, un modelo local; teléfonos, correos y RUT con expresiones regulares.',
  '<b>3 · Se numeran las oraciones</b> (O01, O02…). Jev responde con un número de oración y el código copia el texto: una cita no se puede inventar (CA2).',
- '<b>4 · Última barrera.</b> Antes de salir, el código revisa la solicitud completa: si aparece un teléfono, correo, RUT o un nombre detectado en la nota, no sale. Esa nota se evalúa con reglas en el equipo.',
- '<b>5 · Jev responde</b> dos preguntas por criterio: qué oración trae el dato y qué dice, cada una con su probabilidad. <b>Reglas:</b> buscan términos, negaciones y números; solo deciden si no hay conexión o si la barrera bloqueó.',
+ '<b>4 · Última barrera.</b> Antes de salir, el código revisa la solicitud completa: si aparece un teléfono, correo, RUT o un nombre detectado en la nota, no sale. Esa nota no se evalúa: queda en notas_sin_evaluar.csv y la revisa una persona.',
+ '<b>5 · Jev responde</b> dos preguntas por criterio: qué oración trae el dato y qué dice, cada una con su probabilidad. <b>Reglas:</b> ya no deciden ni sirven de respaldo (21-12): solas, en las notas difíciles no detectaban ningún candidato. Sin Jev no se evalúa.',
  '<b>6 · Decisión por criterio.</b> Si Jev supera el umbral (0,90 si su respuesta deja fuera a la persona, 0,80 si no), vale su respuesta; si no, «sin información». En los criterios con números o fechas, el código lee el valor en la oración elegida; si ese valor no alcanza para decidir (una fecha que cruza el límite), queda «sin información» aunque Jev esté seguro.',
  '<b>7 · Resultado.</b> Algo descarta → no candidato (aunque falten datos) · falta algo → revisar · todo cumple → posible candidato.',
  '<b>8 · Salidas.</b> Ficha: por criterio, el estado, la cita literal y la probabilidad. Aviso: hasta 60 palabras, solo el código del paciente. Lo que falta va al equipo científico (datos_faltantes.csv).',

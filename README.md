@@ -4,14 +4,14 @@ Lee una nota clínica, la compara con los criterios de un estudio definido en un
 
 Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
 
-> **Estado (19-12-2026):** fases 0 a 6 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` con respaldo a solo reglas, evaluación principal con 28 notas de prueba ciegas, un segundo estudio ficticio (EST-02) y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
+> **Estado (19-12-2026):** fases 0 a 6 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` (sin respaldo con reglas desde el 21-12), evaluación principal con 28 notas de prueba ciegas, un segundo estudio ficticio (EST-02) y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
 
 ## Uso
 
 Requiere [uv](https://docs.astral.sh/uv/). `uv sync` instala todo, y el comando `tamizaje` lee las claves de un archivo `.env` en la raíz, que no se sube al repositorio. Si una variable ya existe en el entorno, esa tiene prioridad:
 
 ```
-TYPESAFE_API_KEY=...   # Jev, el modelo que decide cada criterio (sin clave, el asistente usa solo reglas)
+TYPESAFE_API_KEY=...   # Jev, el modelo que decide cada criterio (sin clave, el asistente no evalúa)
 OPENAI_API_KEY=...     # solo para generar el borrador del estudio desde el texto (paso 1)
 ```
 
@@ -43,7 +43,7 @@ uv run tamizaje registrar PAC-303 visto --estudio EST-03       # 5. lo que hizo 
 - El motor no usa un estudio en borrador, con pendientes o modificado después de aprobarse.
 - `estructurar` no reemplaza un `estudio.yaml` ya aprobado.
 - **Otro archivo de notas:** `--notas ruta/al/archivo.csv`. Por ejemplo, las del segundo estudio: `procesar --estudio EST-02 --notas notas/notas_EST-02.csv --todas`.
-- **Sin enviar nada afuera:** con `--solo-reglas` funciona sin internet ni GPU, pero acierta menos.
+- **Notas sin evaluar:** si Jev no responde o la última barrera bloquea el envío, la nota no se evalúa con reglas: queda en `resultados/notas_sin_evaluar_<ID>.csv` y la revisa una persona.
 - **Borrador con un modelo local:** `--modelo medgemma2:e4b`, servido por Ollama.
 
 **Formato de las notas:** CSV en UTF-8 con las columnas `nota_id,paciente_id,tipo_identificador,sexo_biologico_codigo,medico_id,texto`. Los dos códigos siguen la Norma Técnica N°231: las listas están en `03_estudios_clinicos/codigos_n231/`.
@@ -67,7 +67,7 @@ Las notas etiquetadas de cada experimento están en `datos_dificiles/` (EST-01) 
 2. **Datos personales:** correos, teléfonos y RUT se detectan con expresiones regulares, sin validar el dígito verificador. Los nombres se detectan con DeTars-PII, un modelo local que corre en CPU, más una heurística de mayúsculas como segunda red. Se eligió entre tres modelos porque no filtró ningún nombre ni tapó texto clínico ([comparación](experimentos/enmascarador/resultado.md)). Una última barrera revisa toda salida.
 3. **Oraciones numeradas:** la cita se copia por posición desde la nota enmascarada, así que es literal por construcción y no trae datos personales.
 4. **Reglas por clase:** negaciones, números, fechas como intervalos y listas de medicamentos. Si una lectura es dudosa, queda en «sin información» y el caso pasa a revisión.
-5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Decide el modelo: si supera el umbral del estudio (0,90 cuando el estado deja fuera a la persona, 0,80 en el resto), vale su respuesta; si no, el criterio queda «sin información» y la nota va a revisión. Las reglas no deciden: el código solo lee el número o la fecha en la oración que eligió el modelo. Hasta el 19-12 las reglas firmes tenían prioridad; se quitó porque en la prueba ciega causaron el único candidato perdido (ver exp-02). Si no hay clave, no hay conexión, el servicio falla o tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
+5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Decide el modelo: si supera el umbral del estudio (0,90 cuando el estado deja fuera a la persona, 0,80 en el resto), vale su respuesta; si no, el criterio queda «sin información» y la nota va a revisión. Las reglas no deciden: el código solo lee el número o la fecha en la oración que eligió el modelo. Hasta el 19-12 las reglas firmes tenían prioridad; se quitó porque en la prueba ciega causaron el único candidato perdido (ver exp-02). Sin clave de Jev, `procesar` no evalúa; si Jev no responde o la última barrera bloquea el envío, esa nota queda en `resultados/notas_sin_evaluar_<ID>.csv` para revisión manual. Hasta el 21-12 esas notas se evaluaban con solo reglas; se quitó porque en las 50 notas difíciles las reglas solas no detectaron ningún candidato y fueron las que perdieron uno (PRU-02). Mandar todo a revisión es más seguro. El código de reglas se mantiene para leer números y fechas, validar el archivo del estudio y como sistema de comparación (S2).
 6. **Resultado (R4):** si un criterio descarta, el resultado es no candidato; si falta alguno, revisar; si no, posible candidato.
 7. **Códigos de la Norma Técnica N°231:** el sexo biológico y el tipo de identificador se traducen con las listas oficiales. El diagnóstico se codifica con CIE-10 (E11).
 
@@ -106,7 +106,7 @@ Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y c
 
 ### Después de la prueba: decide Jev, sin reglas (post hoc)
 
-Los errores no se corrigieron con parches a las reglas: probé corregirlos y la prueba subió a 28/28, pero ese resultado era sobreajuste, porque las reglas se ajustaban a estas mismas notas. Se cambió el diseño: **decide Jev con el umbral, y las reglas quedan solo como respaldo sin conexión**. La comparación usa las mismas respuestas de Jev ya guardadas:
+Los errores no se corrigieron con parches a las reglas: probé corregirlos y la prueba subió a 28/28, pero ese resultado era sobreajuste, porque las reglas se ajustaban a estas mismas notas. Se cambió el diseño: **decide Jev con el umbral, y las reglas quedan solo como respaldo sin conexión** (el 21-12 también se quitó ese respaldo). La comparación usa las mismas respuestas de Jev ya guardadas:
 
 | Conjunto | S3: reglas + Jev | Jev decide, sin reglas |
 |---|---|---|
@@ -234,7 +234,7 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 | Costo por nota | USD 0 | USD 0 | USD 0,00015 |
 
 - **Elección (19-12):** el modelo del asistente es **Jev**, porque funciona mejor: con el asistente completo acierta 10 de 12 notas y 82 de 84 criterios, frente a 5 y 76 de GLiDE, sin perder candidatos. Los dos modelos locales cumplen la regla y quedan como alternativas probadas; el 18-12 se había elegido GLiDE-0.8B por ser el más liviano (1,5 GB).
-- **Costo y servicio externo:** Jev cuesta unos USD 0,00022 por nota (cobra por token de entrada; la salida es gratis). Es un servicio externo y pagado: sin conexión o clave el asistente baja a solo reglas. Quien necesite funcionar sin servicios pagados puede usar GLiDE-0.8B local, sin costo y con peor resultado.
+- **Costo y servicio externo:** Jev cuesta unos USD 0,00022 por nota (cobra por token de entrada; la salida es gratis). Es un servicio externo y pagado: sin conexión o clave, el asistente no evalúa. Quien necesite funcionar sin servicios pagados puede usar GLiDE-0.8B local, sin costo y con peor resultado.
 - **El modelo suma en los criterios, no todavía en el resultado por nota:** S3 acierta 4 de 12 resultados con los modelos locales, igual que las reglas. Con estas notas difíciles el asistente local manda todas a revisión y no identifica ningún candidato: basta un criterio sin confirmar para que la nota quede en revisión.
 - **Seguridad (en ajuste):** ningún candidato perdido con S3. El modelo solo sí los pierde (hasta 2 con d1-2B), y por eso se usa junto con las reglas. En la prueba ciega no se repitió: las reglas causaron un candidato perdido, y lo que frenó el único error peligroso del modelo fue el umbral (ver exp-02).
 - **MedGemma 2 4B** (6,6 GB, generativo médico vía Ollama), probado como otro enfoque: solo, acierta el 92,9 % de los criterios de ajuste, con ECE 0,028. Pero cuando un dato no se menciona responde «la nota dice que no» en vez de «no lo dice», y convierte casos de revisión en posibles candidatos. Por eso se descartó. Gemini Decision 2 queda como comparación opcional.
@@ -245,7 +245,7 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 - Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise).
 - La clave va en `.env` (`TYPESAFE_API_KEY`) y el comando `tamizaje` la carga solo (python-dotenv).
 - Costo: USD 0,00022 por nota en ajuste (exp-01) y USD 0,00023 en la prueba (exp-02), a USD 0,042 por millón de tokens de entrada; la salida es gratis. Tiempo: 1,2 s por nota en exp-01, con el enmascarado incluido.
-- `--solo-reglas` no envía nada afuera y funciona sin internet.
+- Sin clave de Jev no se evalúa ninguna nota: nada sale del equipo sin el servicio contratado.
 
 ## Resultado del enmascarador de nombres (72 notas, 12 nombres)
 
@@ -265,7 +265,7 @@ Detalle en [experimentos/enmascarador](experimentos/enmascarador/resultado.md). 
 - **El modelo puede equivocarse con confianza:** con alta probabilidad, el umbral no lo frena.
 - **El lector de números confunde fechas con valores** («HbA1c del 18 de noviembre»). La edad escrita como «41a» o como año de nacimiento no llega al criterio de embarazo, y la nota va a revisión.
 - **Fechas parciales:** desde la corrección, una fecha que cruza el límite va siempre a revisión. No se midió con notas nuevas.
-- **El enmascarador puede tomar un término del estudio por un nombre** («AINE»): la nota pierde el modelo y queda con solo reglas.
+- **El enmascarador puede tomar un término del estudio por un nombre** («AINE»): la barrera bloquea el envío y la nota queda sin evaluar, para revisión manual.
 - **El borrador del archivo no reemplaza la revisión:** aun con el mejor modelo y prompt, falta lo que el texto no dice.
 - 28 notas de prueba dan un intervalo amplio: el acierto real podría estar entre el 64 % y el 92 %.
 - La decisión final es de las personas: el asistente solo ve lo escrito y puede equivocarse con confianza.

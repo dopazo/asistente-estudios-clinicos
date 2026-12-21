@@ -7,7 +7,7 @@
 Un asistente que lee una nota clínica, revisa los criterios de **un estudio definido en un archivo** y clasifica a la persona como «posible candidato», «no candidato» o «revisar». Cada criterio lleva la cita literal que lo respalda y, si decidió el modelo, su probabilidad. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico.
 
 - **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, prueba el motor con otro estudio: corre sin cambios de código, pero no cumplió la regla fijada (6/10 y un «revisar» → candidato).
-- **Notas en el equipo; al modelo solo texto enmascarado:** las notas originales no salen del equipo. El modelo de decisión es Jev, de Typesafe, en la nube: recibe únicamente texto enmascarado y tiene un costo por nota muy bajo. Con `--solo-reglas` no se envía nada afuera y funciona sin internet. Los modelos locales (GLiDE-0.8B, d1-2B) quedan como alternativas probadas, sin costo y con peor resultado.
+- **Notas en el equipo; al modelo solo texto enmascarado:** las notas originales no salen del equipo. El modelo de decisión es Jev, de Typesafe, en la nube: recibe únicamente texto enmascarado y tiene un costo por nota muy bajo. Sin clave de Jev no se evalúa (decisión del 21-12: las reglas solas no bastan como respaldo). Los modelos locales (GLiDE-0.8B, d1-2B) quedan como alternativas probadas, sin costo y con peor resultado.
 - **La persona decide:** el equipo científico aprueba el archivo del estudio y el médico decide sobre cada paciente.
 
 | Parte | Hace | No hace |
@@ -182,7 +182,7 @@ criterios:
 5. **Resultado** (R4): si algún criterio descarta (inclusión `no_cumple` o exclusión `cumple`) → no candidato; si no, y falta alguno → revisar; si no → posible candidato. El descarte gana aunque falten datos.
 6. **Salidas:** la ficha con la cita literal de cada criterio (se copia desde la oración enmascarada y se comprueba `cita in nota_enmascarada`: si la oración de evidencia trae un dato personal, la cita lo muestra como `[RUT]`, `[NOMBRE]`, etc.); el aviso, con plantilla y solo si el resultado es candidato o revisar sin descarte; `datos_faltantes.csv` para el equipo científico; y el registro de eventos del médico (`generado`, `visto`, `acepta_evaluar`, `descarta`, con motivo de una lista cerrada).
 
-**Modos:** asistente (decide Jev con umbral), `--solo-reglas` (sin modelo: no envía nada afuera, funciona sin internet y sin GPU) y respaldo automático a solo reglas si no hay clave, no hay conexión, el servicio da error o tarda más de 60 s; en ese caso la ficha dice `reglas_respaldo`.
+**Modo:** asistente (decide Jev con umbral). Sin clave de Jev, `procesar` no evalúa; si Jev no responde o la última barrera bloquea el envío, esa nota queda en `resultados/notas_sin_evaluar_<ID>.csv` para revisión manual. Hasta el 21-12 existían `--solo-reglas` y un respaldo automático a solo reglas (`reglas_respaldo`); se quitaron porque en las notas difíciles las reglas solas perdían candidatos y no detectaban ninguno. El motor conserva el modo de solo reglas como S2, el sistema de comparación de los experimentos.
 
 ## 5. Modelos de decisión
 
@@ -209,7 +209,7 @@ Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierd
 
 **Privacidad.** A Jev solo llega texto enmascarado (DeTars-PII, heurística y regex), y `modelo_nube.revisar_solicitud` bloquea la solicitud si detecta un dato personal. Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise). La clave va en `.env` (`TYPESAFE_API_KEY`) y el comando `tamizaje` la carga solo (python-dotenv).
 
-**Respaldo.** Sin clave, sin conexión, con error del servicio o si tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
+**Sin respaldo.** Sin clave no se evalúa. Con error del servicio o si tarda más de 60 s, se reintenta una vez; después la nota queda en `notas_sin_evaluar_<ID>.csv`.
 
 **Costo y alternativa.** Hay un costo por nota, muy bajo, y una dependencia de un servicio externo y pagado. Quien necesite funcionar sin servicios pagados puede usar GLiDE-0.8B local, sin costo y con peor resultado (5 de 12).
 
@@ -340,7 +340,6 @@ uv run tamizaje estudio validar EST-01
 uv run tamizaje estudio aprobar EST-01
 uv run tamizaje procesar --estudio EST-01 --nota NOTA-003    # con Jev
 uv run tamizaje procesar --estudio EST-01 --todas
-uv run tamizaje procesar --estudio EST-01 --todas --solo-reglas             # sin modelo, sin internet
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
 uv run tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev [--dispositivo cuda|cpu]
@@ -349,7 +348,7 @@ uv run pytest
 
 También existen `estudio estructurar EST-XX` (borrador desde `estudios/EST-XX/criterios.md`), `procesar --notas <csv>` y `experimento exp-02 --estudio EST-02`; el README los describe. Lo que esta spec preveía como `evaluar --conjunto dificil --curva-umbrales` quedó en `experimento exp-02` y en `scripts/curva_umbral.py`.
 
-`procesar` sin `--solo-reglas` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); si no hay clave, no hay conexión o el servicio falla, avisa y sigue con solo reglas.
+`procesar` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); sin clave se niega, y una nota que Jev no responde queda en `notas_sin_evaluar_<ID>.csv`.
 
 **Dependencias de los modelos.** Las del proyecto son livianas; los modelos se instalan al correr, con `--with`, para no engordar el entorno:
 
@@ -390,7 +389,7 @@ Verificado el 19-12-2026. Las pruebas automáticas están en `tests/`. Con `TAMI
 - [x] **CA5:** NOTA-028 da `insulina = cumple`, con cita, y `no_candidato`.
 - [x] **CA6:** avisos de 60 palabras o menos, solo con el código del paciente.
 - [x] **CA7:** el README muestra S1, S2 y S3 y 3 errores explicados, tomados de la prueba.
-- [x] CA1–CA6 pasan con el modelo y con `--solo-reglas`, y este último funciona sin GPU. Con Jev pasan las 8 pruebas de aceptación, incluidas las 210 etiquetas.
+- [x] CA1–CA6 pasan con el modelo y con solo reglas (S2). Con Jev pasan las 8 pruebas de aceptación, incluidas las 210 etiquetas.
 - [x] El código no nombra criterios de EST-01; con su archivo, las reglas aciertan las 210 etiquetas. Si una no se logra sin código específico, se informa como límite.
 - [x] `EST-01.yaml` pasa la validación, y el motor rechaza archivos en borrador, con pendientes o modificados.
 - [x] Cada ficha muestra origen y probabilidad por criterio, CIE-10, sexo y tipo de identificador con su valor N°231, y el hash del estudio.
@@ -398,14 +397,14 @@ Verificado el 19-12-2026. Las pruebas automáticas están en `tests/`. Con `TAMI
 - [x] Notas de prueba revisadas antes de ejecutar. Por decisión del autor (18-12), las revisaron 4 revisores independientes en vez del autor. Las de EST-02 las revisó una sesión aparte.
 - [x] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [x] EST-02 evaluado sin cambios de código después de ver sus notas.
-- [x] Con `--solo-reglas` el asistente funciona sin internet y sin GPU; el README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s). Probado con la red cortada por un proxy inexistente, `uv --offline` y sin CUDA.
+- [x] ~~Con `--solo-reglas` el asistente funciona sin internet y sin GPU~~ (se verificó el 19-12 y se quitó el 21-12 por decisión del autor: sin Jev no se evalúa). El README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
 - [x] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 
 ## 11. Límites y trabajo futuro
 
 - Las notas propias son inventadas: muestran fallas ante dificultades conocidas, no el rendimiento en un hospital. EST-02 muestra que el motor corre con otro estudio y dónde falla, no cuánto acierta en cualquiera.
 - La decisión final no es del asistente: solo ve lo escrito y puede equivocarse con confianza.
-- **Dependencia de un servicio externo y pagado:** el modelo de decisión es Jev, en la nube. Hay un costo por nota (muy bajo), y sin conexión o clave el asistente baja a solo reglas. La alternativa sin costo es GLiDE-0.8B local, con peor resultado (5 de 12 en ajuste).
+- **Dependencia de un servicio externo y pagado:** el modelo de decisión es Jev, en la nube. Hay un costo por nota (muy bajo), y sin conexión o clave el asistente no evalúa. La alternativa sin costo es GLiDE-0.8B local, con peor resultado (5 de 12 en ajuste).
 - **Cifras de ajuste infladas:** las correcciones de prompt y fusión se hallaron mirando las 12 notas de ajuste. La medición honesta es la de las 28 notas de prueba (exp-02).
 - **BERT propio:** un modelo afinado con pares de pregunta y oración, más liviano y capaz de correr en CPU, cuando haya notas variadas con etiquetas revisadas por personas.
 - **Experimentación continua** tipo *autoresearch*, cuando haya cientos de notas etiquetadas: con las actuales no se distingue una mejora del azar.

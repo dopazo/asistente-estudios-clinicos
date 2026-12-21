@@ -50,7 +50,7 @@ def evaluar_nota(
     lector_modelo=None,
     usar_reglas: bool = True,
 ) -> Ficha:
-    """Evalúa una nota. Sin `lector_modelo` usa solo reglas (`--solo-reglas` y respaldo).
+    """Evalúa una nota. Sin `lector_modelo` usa solo reglas: es S2, el sistema de comparación de los experimentos.
 
     Con modelo y `usar_reglas=False` decide el modelo con los umbrales del estudio: es el modo del asistente
     desde el 19-12 (exp-02). Las reglas no deciden, pero el código sigue leyendo números y fechas en la
@@ -114,18 +114,31 @@ def evaluar_nota(
     return Ficha.model_validate(limpio) if activada else ficha
 
 
-def evaluar_con_respaldo(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo, reintentos: int = 1) -> tuple[Ficha, str | None]:
-    """El asistente: decide el modelo con los umbrales del estudio. Si el modelo falla (sin conexión, error del
-    servicio, tiempo agotado, solicitud bloqueada por la barrera) en todos los intentos, la nota se evalúa con
-    solo reglas y la ficha dice `reglas_respaldo`. Devuelve la ficha y el tipo de la última falla, o None."""
-    falla = None
+def evaluar_asistente(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo, reintentos: int = 1) -> Ficha:
+    """El asistente: decide Jev con los umbrales del estudio. Reintenta si el servicio falla; si falla en todos los
+    intentos, propaga el error de la última falla. Una solicitud bloqueada por la barrera no se reintenta."""
+    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud
+
     for intento in range(reintentos):
         if intento:
             time.sleep(2 * intento)
         try:
-            return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector_modelo, usar_reglas=False), None
-        except Exception as e:  # noqa: BLE001  # cualquier falla del servicio deja la nota en solo reglas
-            falla = type(e).__name__
-    ficha = evaluar_nota(estudio, estudio_hash, nota)
-    ficha.lector = "reglas_respaldo"
-    return ficha, falla
+            return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector_modelo, usar_reglas=False)
+        except DatosPersonalesEnSolicitud:
+            raise
+        except Exception:  # noqa: BLE001  # se reintenta; el último error se propaga
+            if intento == reintentos - 1:
+                raise
+    raise ValueError("reintentos debe ser 1 o más")
+
+
+def evaluar_con_respaldo(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo, reintentos: int = 1) -> tuple[Ficha, str | None]:
+    """Solo para reproducir exp-02 y los scripts de medición, que se corrieron con respaldo: si el asistente falla,
+    la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`. El comando `procesar` ya no lo usa (21-12):
+    sin Jev, la nota queda sin evaluar. Devuelve la ficha y el tipo de la falla, o None."""
+    try:
+        return evaluar_asistente(estudio, estudio_hash, nota, lector_modelo, reintentos), None
+    except Exception as e:  # noqa: BLE001
+        ficha = evaluar_nota(estudio, estudio_hash, nota)
+        ficha.lector = "reglas_respaldo"
+        return ficha, type(e).__name__

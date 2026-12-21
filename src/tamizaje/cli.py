@@ -13,7 +13,7 @@ from tamizaje.aviso import MOTIVOS_DESCARTE, generar_aviso, registrar
 from tamizaje.datos import leer_notas
 from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, leer_datos, ruta_criterios, ruta_estudio, validar
 from tamizaje.evaluar import evaluar_oficial, tabla_markdown
-from tamizaje.nucleo import evaluar_con_respaldo, evaluar_nota
+from tamizaje.nucleo import evaluar_asistente
 
 app = typer.Typer(no_args_is_help=True, help="Asistente de tamizaje para estudios clínicos.")
 estudio_app = typer.Typer(no_args_is_help=True, help="Validar y aprobar archivos de estudio.")
@@ -37,11 +37,11 @@ def procesar(
     estudio: Annotated[str, typer.Option(help="Id del estudio, por ejemplo EST-01")],
     nota: Annotated[str | None, typer.Option(help="Id de una nota")] = None,
     todas: Annotated[bool, typer.Option(help="Procesa todas las notas")] = False,
-    solo_reglas: Annotated[bool, typer.Option(help="Sin modelo de decisión: no envía nada afuera y funciona sin internet")] = False,
     notas_csv: Annotated[Path, typer.Option("--notas", help="CSV con las notas a evaluar")] = NOTAS,
 ):
-    """Evalúa notas y guarda fichas, avisos y datos faltantes en resultados/."""
+    """Evalúa notas con Jev y guarda fichas, avisos, datos faltantes y notas sin evaluar en resultados/."""
     est, h = _cargar(estudio)
+    lector = _lector_jev()
     notas = leer_notas(notas_csv)
     if nota:
         notas = [n for n in notas if n.nota_id == nota]
@@ -51,13 +51,18 @@ def procesar(
     elif not todas:
         typer.secho("Indique --nota o --todas", fg="red", err=True)
         raise typer.Exit(1)
-    lector = None if solo_reglas else _lector_jev()
 
     carpeta = SALIDA / "fichas" / est.id
     carpeta.mkdir(parents=True, exist_ok=True)
-    faltantes = []
+    faltantes, sin_evaluar = [], []
     for n in notas:
-        ficha = _evaluar_con_respaldo(est, h, n, lector, solo_reglas)
+        try:
+            ficha = evaluar_asistente(est, h, n, lector, REINTENTOS)
+        except Exception as e:  # noqa: BLE001  # la nota queda sin evaluar: la revisa una persona
+            motivo = _motivo(e)
+            sin_evaluar.append({"nota_id": n.nota_id, "paciente_id": n.paciente_id, "motivo": motivo})
+            typer.secho(f"{n.nota_id}: sin evaluar ({motivo}). Queda para revisión manual.", fg="yellow", err=True)
+            continue
         aviso = generar_aviso(est, ficha)
         (carpeta / f"{n.nota_id}.json").write_text(
             json.dumps({"ficha": ficha.model_dump(), "aviso": aviso}, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -71,35 +76,39 @@ def procesar(
         w = csv.DictWriter(f, fieldnames=["nota_id", "paciente_id", "criterio"])
         w.writeheader()
         w.writerows(faltantes)
+    with (SALIDA / f"notas_sin_evaluar_{est.id}.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["nota_id", "paciente_id", "motivo"])
+        w.writeheader()
+        w.writerows(sin_evaluar)
     if len(notas) > 1:
-        typer.echo(f"{len(notas)} fichas en {carpeta}")
+        typer.echo(f"{len(notas) - len(sin_evaluar)} fichas en {carpeta}")
+    if sin_evaluar:
+        typer.secho(f"{len(sin_evaluar)} notas sin evaluar: resultados/notas_sin_evaluar_{est.id}.csv", fg="yellow", err=True)
+        raise typer.Exit(1)
+
+
+REINTENTOS = 2  # fallas de red o del servicio en una nota
 
 
 def _lector_jev():
-    """Jev (Typesafe) con el prompt v3: el modelo de decisión del asistente (exp-01). Si no hay clave,
-    el asistente sigue con solo reglas y lo avisa."""
+    """Jev (Typesafe) con el prompt v3: el modelo de decisión del asistente. Sin clave no se evalúa: las reglas solas
+    no bastan como respaldo (en las notas difíciles perdían candidatos y no detectaban ninguno; decisión del 21-12)."""
     from tamizaje.lector_decision import LectorDecision
     from tamizaje.modelo_nube import Jev
 
     try:
         return LectorDecision(Jev(), "v3")
     except RuntimeError as e:
-        typer.secho(f"Sin modelo de decisión ({e}): se usa solo reglas como respaldo.", fg="yellow", err=True)
-        return None
+        typer.secho(f"No se puede evaluar: {e}. El asistente necesita a Jev.", fg="red", err=True)
+        raise typer.Exit(1)
 
 
-def _evaluar_con_respaldo(est, h, n, lector, solo_reglas):
-    """Con modelo decide el modelo (exp-02, 19-12); si falla, esa nota se evalúa con solo reglas. Sin clave de Jev
-    también queda con reglas, pero como respaldo: solo `--solo-reglas` es la elección de no usar el modelo."""
-    if lector is None:
-        ficha = evaluar_nota(est, h, n)
-        if not solo_reglas:
-            ficha.lector = "reglas_respaldo"
-        return ficha
-    ficha, falla = evaluar_con_respaldo(est, h, n, lector)
-    if falla:
-        typer.secho(f"{n.nota_id}: el modelo falló ({falla}); se usa solo reglas.", fg="yellow", err=True)
-    return ficha
+def _motivo(e: Exception) -> str:
+    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud
+
+    if isinstance(e, DatosPersonalesEnSolicitud):
+        return "la última barrera bloqueó el envío: la solicitud traía un posible dato personal"
+    return f"Jev no respondió ({type(e).__name__})"
 
 
 def _mostrar(est, ficha, aviso):
