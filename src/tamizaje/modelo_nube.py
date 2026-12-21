@@ -36,7 +36,7 @@ class Jev:
     def __init__(self, modelo: str = "jev-1.16.0"):
         self.clave = os.environ.get("TYPESAFE_API_KEY")
         if not self.clave:
-            raise RuntimeError("falta TYPESAFE_API_KEY: use `uv run --env-file .env ...`")
+            raise RuntimeError("falta TYPESAFE_API_KEY: póngala en el archivo .env de la raíz")
         self.nombre = f"typesafe/{modelo}"
         self.modelo = modelo
         self.dispositivo = "nube"

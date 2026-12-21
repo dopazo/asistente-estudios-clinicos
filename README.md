@@ -8,7 +8,7 @@ Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no 
 
 ## Uso
 
-Requiere [uv](https://docs.astral.sh/uv/). Las claves van en un archivo `.env` en la raíz, que no se sube al repositorio:
+Requiere [uv](https://docs.astral.sh/uv/). `uv sync` instala todo, y el comando `tamizaje` lee las claves de un archivo `.env` en la raíz, que no se sube al repositorio. Si una variable ya existe en el entorno, esa tiene prioridad:
 
 ```
 TYPESAFE_API_KEY=...   # Jev, el modelo que decide cada criterio (sin clave, el asistente usa solo reglas)
@@ -31,12 +31,12 @@ OPENAI_API_KEY=...     # solo para generar el borrador del estudio desde el text
 ```bash
 uv sync
 # 0. Dejar el texto en estudios/EST-03/criterios.md
-uv run --env-file .env tamizaje estudio estructurar EST-03     # 1. el modelo propone estudios/EST-03/estudio.yaml (borrador)
+uv run tamizaje estudio estructurar EST-03     # 1. el modelo propone estudios/EST-03/estudio.yaml (borrador)
 #    2. una persona revisa el archivo y resuelve la lista `pendientes`
 uv run tamizaje estudio validar EST-03                         #    revisa formato, citas del texto y ejemplos
 uv run tamizaje estudio aprobar EST-03                         # 3. lo aprueba la persona responsable
-uv run --env-file .env tamizaje procesar --estudio EST-03 --todas            # 4. evalúa notas/notas_clinicas.csv
-uv run --env-file .env tamizaje procesar --estudio EST-03 --nota NOTA-003    #    una nota, con el detalle en pantalla
+uv run tamizaje procesar --estudio EST-03 --todas            # 4. evalúa notas/notas_clinicas.csv
+uv run tamizaje procesar --estudio EST-03 --nota NOTA-003    #    una nota, con el detalle en pantalla
 uv run tamizaje registrar PAC-303 visto --estudio EST-03       # 5. lo que hizo el médico: visto, acepta_evaluar o descarta
 ```
 
@@ -52,10 +52,10 @@ uv run tamizaje registrar PAC-303 visto --estudio EST-03       # 5. lo que hizo 
 
 ```bash
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial               # S1 y S2 contra las 30 notas etiquetadas
-uv run --env-file .env tamizaje experimento exp-02 --conjunto prueba      # evaluación principal; se niega a correr con cambios sin commit
-uv run --env-file .env tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba
-uv run --env-file .env tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos locales necesitan dependencias extra: spec, sección 8
-uv run --env-file .env tamizaje experimento exp-03 --modelo openai/gpt-6-luna --prompt v2
+uv run tamizaje experimento exp-02 --conjunto prueba      # evaluación principal; se niega a correr con cambios sin commit
+uv run tamizaje experimento exp-02 --estudio EST-02 --conjunto prueba
+uv run tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev   # los modelos locales necesitan dependencias extra: spec, sección 8
+uv run tamizaje experimento exp-03 --modelo openai/gpt-6-luna --prompt v2
 uv run pytest                                                             # con TAMIZAJE_CON_JEV=1, CA1–CA6 también con Jev
 ```
 
@@ -243,7 +243,7 @@ Cada corrida está en [experimentos/exp-01](experimentos/exp-01/resultado.md). �
 
 - A Jev solo llega texto enmascarado: DeTars-PII, una heurística de mayúsculas y regex para teléfonos, correos y RUT. Antes de cada solicitud, `modelo_nube.revisar_solicitud` la bloquea si detecta un dato personal.
 - Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise).
-- La clave va en `.env` (`TYPESAFE_API_KEY`) y se carga con `uv run --env-file .env`.
+- La clave va en `.env` (`TYPESAFE_API_KEY`) y el comando `tamizaje` la carga solo (python-dotenv).
 - Costo: USD 0,00022 por nota en ajuste (exp-01) y USD 0,00023 en la prueba (exp-02), a USD 0,042 por millón de tokens de entrada; la salida es gratis. Tiempo: 1,2 s por nota en exp-01, con el enmascarado incluido.
 - `--solo-reglas` no envía nada afuera y funciona sin internet.
 

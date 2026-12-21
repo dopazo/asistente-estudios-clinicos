@@ -5,7 +5,7 @@ en cada coma y la pregunta llegaba a Jev sin esas comas. Las respuestas guardada
 porque la pregunta es otra. Este script corre el asistente (Jev con los umbrales del estudio, sin reglas) en las
 80 notas etiquetadas y guarda las respuestas y las métricas en `experimentos/exp-02/corridas/aclaraciones-<fecha>/`.
 
-    uv run --env-file .env python scripts/medir_aclaraciones.py
+    uv run python scripts/medir_aclaraciones.py      # carga las claves de .env
 """
 
 import json
@@ -51,6 +51,9 @@ class Grabadora:
 
 
 def main():
+    from dotenv import load_dotenv
+
+    load_dotenv(RAIZ / ".env")
     jev = Jev()
     grab = Grabadora(jev)
     lector = LectorDecision(grab, "v3")

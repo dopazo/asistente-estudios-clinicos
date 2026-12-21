@@ -174,7 +174,7 @@ def pedir_a_openai(texto: str, modelo: str, version: str = "v1", razonamiento: s
 
     clave = os.environ.get("OPENAI_API_KEY")
     if not clave:
-        raise RuntimeError("falta OPENAI_API_KEY (cárguela con `uv run --env-file .env`)")
+        raise RuntimeError("falta OPENAI_API_KEY: póngala en el archivo .env de la raíz")
     cuerpo = {
         "model": modelo, "messages": _mensajes(texto, version), "reasoning_effort": razonamiento,
         **({"temperature": 0} if razonamiento == "none" else {}),

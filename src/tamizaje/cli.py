@@ -244,3 +244,13 @@ def experimento(
     lector = LectorDecision(backend, prompt)
     nombre_corrida = modelo if prompt == "v1" else f"{modelo}-{prompt}"
     typer.echo(resumen(correr_exp01(est, h, lector, nombre_corrida)))
+
+
+def main():
+    """Entrada del comando `tamizaje`. Carga las claves de `.env` en la raíz del proyecto; las variables que ya
+    existen en el entorno tienen prioridad. Va aquí y no en `app`, para que las pruebas, que invocan `app`
+    directamente, nunca carguen claves ni llamen a un servicio pagado."""
+    from dotenv import load_dotenv
+
+    load_dotenv(RAIZ / ".env")
+    app()

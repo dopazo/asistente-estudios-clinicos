@@ -33,6 +33,8 @@ def fichas(estudio_aprobado, notas):
     decide Jev con los umbrales del estudio. Así se comprueba que CA1–CA6 pasan también con el modelo:
 
         TAMIZAJE_CON_JEV=1 uv run --env-file .env pytest tests/test_aceptacion.py
+
+    Las pruebas no cargan .env por su cuenta: la clave se pasa a mano, para no gastar sin querer.
     """
     from tamizaje.nucleo import evaluar_nota
 

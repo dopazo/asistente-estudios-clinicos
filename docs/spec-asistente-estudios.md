@@ -207,7 +207,7 @@ Un modelo **cumple** si corre en 30 s o menos por nota, pasa CA1–CA6, no pierd
 
 **Jev** (`jev-1.16.0`, versión con soporte garantizado hasta el 16-12-2028) es el modelo de decisión de Typesafe, en la nube y con el mismo formato de preguntas (System One). **Es el modelo del asistente.** Con el prompt v3 (`lector_decision.py`) acierta 10 de 12 notas de ajuste, con ECE 0,005 y 1,2 s por nota. Cuesta unos USD 0,00022 por nota: cobra por token de entrada (USD 0,042 por millón) y la salida es gratis.
 
-**Privacidad.** A Jev solo llega texto enmascarado (DeTars-PII, heurística y regex), y `modelo_nube.revisar_solicitud` bloquea la solicitud si detecta un dato personal. Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise). La clave va en `.env` (`TYPESAFE_API_KEY`) y se carga con `uv run --env-file .env`.
+**Privacidad.** A Jev solo llega texto enmascarado (DeTars-PII, heurística y regex), y `modelo_nube.revisar_solicitud` bloquea la solicitud si detecta un dato personal. Typesafe declara que no entrena con las solicitudes de sus clientes. Con pacientes reales haría falta un contrato y la aprobación del responsable de privacidad (existe además ZDR enterprise). La clave va en `.env` (`TYPESAFE_API_KEY`) y el comando `tamizaje` la carga solo (python-dotenv).
 
 **Respaldo.** Sin clave, sin conexión, con error del servicio o si tarda más de 60 s, la nota se evalúa con solo reglas y la ficha dice `reglas_respaldo`.
 
@@ -338,8 +338,8 @@ Comandos que existen hoy:
 ```bash
 uv run tamizaje estudio validar EST-01
 uv run tamizaje estudio aprobar EST-01
-uv run --env-file .env tamizaje procesar --estudio EST-01 --nota NOTA-003    # con Jev
-uv run --env-file .env tamizaje procesar --estudio EST-01 --todas
+uv run tamizaje procesar --estudio EST-01 --nota NOTA-003    # con Jev
+uv run tamizaje procesar --estudio EST-01 --todas
 uv run tamizaje procesar --estudio EST-01 --todas --solo-reglas             # sin modelo, sin internet
 uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
@@ -359,7 +359,7 @@ uv run --index https://download.pytorch.org/whl/cu128 --with "transformers==5.17
 # d1-2B: transformers==5.19.0 y además torchvision
 uv run --index https://download.pytorch.org/whl/cu128 --with "transformers==5.19.0" --with torch --with torchvision --with jinja2 --with pillow tamizaje experimento exp-01 --modelo d1-2b
 # Jev (nube); necesita TYPESAFE_API_KEY en .env
-uv run --env-file .env tamizaje experimento exp-01 --modelo jev
+uv run tamizaje experimento exp-01 --modelo jev
 ```
 
 MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no necesita dependencias de Python adicionales.

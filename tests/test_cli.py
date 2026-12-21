@@ -70,3 +70,20 @@ def test_con_modelo_decide_el_modelo_sin_reglas(monkeypatch):
     monkeypatch.setattr(nucleo, "evaluar_nota", lambda *a, **k: llamadas.append(k) or "ficha")
     assert cli._evaluar_con_respaldo(None, None, None, object(), False) == "ficha"
     assert llamadas[0]["usar_reglas"] is False and llamadas[0]["lector_modelo"] is not None
+
+
+def test_main_carga_env_sin_pisar_el_entorno(tmp_path, monkeypatch):
+    """El comando `tamizaje` carga .env de la raíz; lo que ya está en el entorno manda. `app` no carga nada."""
+    import os
+
+    from tamizaje import cli
+
+    (tmp_path / ".env").write_text("TAMIZAJE_PRUEBA_A=del_archivo\nTAMIZAJE_PRUEBA_B=del_archivo\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "RAIZ", tmp_path)
+    monkeypatch.delenv("TAMIZAJE_PRUEBA_A", raising=False)
+    monkeypatch.setenv("TAMIZAJE_PRUEBA_B", "del_entorno")
+    vistos = {}
+    monkeypatch.setattr(cli, "app", lambda: vistos.update(a=os.environ.get("TAMIZAJE_PRUEBA_A"), b=os.environ["TAMIZAJE_PRUEBA_B"]))
+    cli.main()
+    monkeypatch.delenv("TAMIZAJE_PRUEBA_A", raising=False)
+    assert vistos == {"a": "del_archivo", "b": "del_entorno"}
