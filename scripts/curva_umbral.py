@@ -45,16 +45,16 @@ def correr(general: float, descarta: float, backend: Guardadas) -> tuple[dict, C
     for nombre, (est_id, carpeta) in CONJUNTOS.items():
         estudio, h = cargar_estudio(ruta_estudio(est_id))
         estudio = estudio.model_copy(update={"umbrales": {"general": general, "descarta": descarta}})
-        lector = LectorDecision(backend, "v3")  # uno por umbral y estudio: su memoria guarda respuestas, no decisiones
+        lector = LectorDecision(backend)  # uno por umbral y estudio: su memoria guarda respuestas, no decisiones
         etiquetas = leer_etiquetas(carpeta / "etiquetas.csv")
         filas = []
         for n in leer_notas(carpeta / "notas.csv"):
             backend.actual = (nombre, n.nota_id)
-            if backend.por_nota.get(backend.actual) is None:  # la barrera bloqueó el envío: solo reglas
-                ficha = evaluar_nota(estudio, h, n)
+            if backend.por_nota.get(backend.actual) is None:  # la barrera bloqueó el envío: sin evaluar, a revisión
+                pred = {c.id: "sin_info" for c in estudio.criterios} | {"resultado": "revisar"}
             else:
-                ficha = evaluar_nota(estudio, h, n, lector_modelo=lector, usar_reglas=False)
-            pred = {c.criterio: c.estado for c in ficha.criterios} | {"resultado": ficha.resultado}
+                ficha = evaluar_nota(estudio, h, n, lector_modelo=lector)
+                pred = {c.criterio: c.estado for c in ficha.criterios} | {"resultado": ficha.resultado}
             real = etiquetas[n.nota_id]
             filas.append({"real": real, "pred": pred})
             for k, v in real.items():

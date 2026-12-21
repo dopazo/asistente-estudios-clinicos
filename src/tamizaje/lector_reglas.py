@@ -6,7 +6,7 @@ fechas y listas de medicamentos.
 
 Una lectura es **firme** si la encontró un término o un equivalente del archivo y no hay señales de
 duda; es **flexible** si la encontró un sinónimo o hay duda. Sin modelo, una lectura flexible termina
-en `sin_info` con duda (ver `fusion`).
+en `sin_info` con duda (ver `decision`).
 """
 
 import calendar

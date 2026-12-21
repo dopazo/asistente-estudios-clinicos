@@ -57,7 +57,7 @@ def _jev_guardado(notas_ids):
                 raise ConnectionError("sin respuesta guardada")
             return tabla[estado]
 
-    return LectorDecision(Guardado(), "v3")
+    return LectorDecision(Guardado())
 
 
 def test_procesar_sin_clave_no_evalua(entorno):
@@ -118,7 +118,7 @@ def test_con_modelo_decide_el_modelo_sin_reglas(monkeypatch):
     llamadas = []
     monkeypatch.setattr(nucleo, "evaluar_nota", lambda *a, **k: llamadas.append(k) or "ficha")
     assert nucleo.evaluar_asistente(None, None, None, object()) == "ficha"
-    assert llamadas[0]["usar_reglas"] is False and llamadas[0]["lector_modelo"] is not None
+    assert llamadas[0]["lector_modelo"] is not None and llamadas[0].get("decidir") is None
 
 
 def test_main_carga_env_sin_pisar_el_entorno(tmp_path, monkeypatch):

@@ -21,6 +21,7 @@ from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estudio import cargar_estudio, ruta_estudio
 from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.lector_decision import LectorDecision
+from tamizaje.experimentos import fusion_s3
 from tamizaje.nucleo import evaluar_nota
 
 EXP01 = RAIZ / "experimentos" / "exp-01" / "corridas" / "jev-v3-20261219-002739" / "respuestas.jsonl"
@@ -58,7 +59,7 @@ def medir(conjunto: str, detalle: bool = False) -> dict:
     etiquetas = leer_etiquetas(ruta_etiquetas) if ruta_etiquetas else leer_etiquetas()
     notas = [n for n in (leer_notas(ruta_notas) if ruta_notas else leer_notas()) if n.nota_id in etiquetas]
     backend = Guardadas(ruta_resp, conjunto)
-    lector = LectorDecision(backend, "v3")
+    lector = LectorDecision(backend)
     filas = {"S2_reglas": [], "S3_asistente": [], "jev_decide": []}
     for n in notas:
         backend.actual = n.nota_id
@@ -70,9 +71,9 @@ def medir(conjunto: str, detalle: bool = False) -> dict:
             continue
         sistemas = (
             ("S2_reglas", evaluar_nota(estudio, h, n)),
-            ("S3_asistente", evaluar_nota(estudio, h, n, lector_modelo=lector)),
+            ("S3_asistente", evaluar_nota(estudio, h, n, lector_modelo=lector, decidir=fusion_s3)),
             # Sin reglas, pero con los umbrales del estudio: el modelo decide y lo dudoso va a revisión.
-            ("jev_decide", evaluar_nota(estudio, h, n, lector_modelo=lector, usar_reglas=False)),
+            ("jev_decide", evaluar_nota(estudio, h, n, lector_modelo=lector)),
         )
         for sistema, ficha in sistemas:
             pred = {c.criterio: c.estado for c in ficha.criterios} | {"resultado": ficha.resultado}

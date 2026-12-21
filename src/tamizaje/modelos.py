@@ -72,5 +72,5 @@ class Ficha(BaseModel):
     cie10: str | None
     criterios: list[CriterioEvaluado]
     datos_faltantes: list[str]
-    lector: Literal["asistente", "reglas", "reglas_respaldo"]
+    lector: Literal["asistente", "reglas", "reglas_respaldo"]  # reglas: S2; reglas_respaldo: solo en exp-02
     modelo: str | None

@@ -18,8 +18,7 @@ from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.experimentos import PRECIO_USD_POR_MILLON, _commit
 from tamizaje.lector_decision import LectorDecision
 from tamizaje.modelo_nube import Jev
-from tamizaje.experimento02 import REINTENTOS
-from tamizaje.nucleo import evaluar_con_respaldo
+from tamizaje.experimento02 import REINTENTOS, evaluar_con_respaldo
 
 DD, E2 = RAIZ / "datos_dificiles", RAIZ / "estudios_ficticios" / "EST-02"
 CONJUNTOS = {  # nombre: (estudio, notas, etiquetas); None = archivos oficiales
@@ -56,7 +55,7 @@ def main():
     load_dotenv(RAIZ / ".env")
     jev = Jev()
     grab = Grabadora(jev)
-    lector = LectorDecision(grab, "v3")
+    lector = LectorDecision(grab)
     carpeta = RAIZ / "experimentos/exp-02/corridas" / f"aclaraciones-{datetime.now():%Y%m%d-%H%M%S}"
     carpeta.mkdir(parents=True)
     hashes, resumen, n_total = {}, {}, 0

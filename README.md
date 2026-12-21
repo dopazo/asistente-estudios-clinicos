@@ -4,7 +4,7 @@ Lee una nota clínica, la compara con los criterios de un estudio definido en un
 
 Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
 
-> **Estado (19-12-2026):** fases 0 a 6 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar` (sin respaldo con reglas desde el 21-12), evaluación principal con 28 notas de prueba ciegas, un segundo estudio ficticio (EST-02) y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
+> **Estado (19-12-2026):** fases 0 a 6 listas, según la [spec](docs/spec-asistente-estudios.md): motor con reglas, CLI, notas difíciles propias, enmascarador de nombres con DeTars-PII, modelo de decisión Jev (Typesafe, en la nube) integrado en `tamizaje procesar`, evaluación principal con 28 notas de prueba ciegas, un segundo estudio ficticio (EST-02) y el borrador del archivo de estudio desde el texto. El diagrama del flujo está en [docs/arquitectura.html](docs/arquitectura.html).
 
 ## Uso
 
@@ -67,7 +67,7 @@ Las notas etiquetadas de cada experimento están en `datos_dificiles/` (EST-01) 
 2. **Datos personales:** correos, teléfonos y RUT se detectan con expresiones regulares, sin validar el dígito verificador. Los nombres se detectan con DeTars-PII, un modelo local que corre en CPU, más una heurística de mayúsculas como segunda red. Se eligió entre tres modelos porque no filtró ningún nombre ni tapó texto clínico ([comparación](experimentos/enmascarador/resultado.md)). Una última barrera revisa toda salida.
 3. **Oraciones numeradas:** la cita se copia por posición desde la nota enmascarada, así que es literal por construcción y no trae datos personales.
 4. **Reglas por clase:** negaciones, números, fechas como intervalos y listas de medicamentos. Si una lectura es dudosa, queda en «sin información» y el caso pasa a revisión.
-5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Decide el modelo: si supera el umbral del estudio (0,90 cuando el estado deja fuera a la persona, 0,80 en el resto), vale su respuesta; si no, el criterio queda «sin información» y la nota va a revisión. Las reglas no deciden: el código solo lee el número o la fecha en la oración que eligió el modelo. Hasta el 19-12 las reglas firmes tenían prioridad; se quitó porque en la prueba ciega causaron el único candidato perdido (ver exp-02). Sin clave de Jev, `procesar` no evalúa; si Jev no responde o la última barrera bloquea el envío, esa nota queda en `resultados/notas_sin_evaluar_<ID>.csv` para revisión manual. Hasta el 21-12 esas notas se evaluaban con solo reglas; se quitó porque en las 50 notas difíciles las reglas solas no detectaron ningún candidato y fueron las que perdieron uno (PRU-02). Mandar todo a revisión es más seguro. El código de reglas se mantiene para leer números y fechas, validar el archivo del estudio y como sistema de comparación (S2).
+5. **Modelo de decisión:** Jev, en la nube, responde preguntas cerradas por criterio («¿qué oración lo demuestra?», «¿qué dice la nota?») con una probabilidad. No escribe texto, así que no puede inventar una cita. Decide el modelo: si supera el umbral del estudio (0,90 cuando el estado deja fuera a la persona, 0,80 en el resto), vale su respuesta; si no, el criterio queda «sin información» y la nota va a revisión. Las reglas no deciden: el código solo lee el número o la fecha en la oración que eligió el modelo. Sin clave de Jev, `procesar` no evalúa; si Jev no responde o la última barrera bloquea el envío, esa nota queda en `resultados/notas_sin_evaluar_<ID>.csv` para revisión manual. No hay respaldo con reglas: en las 50 notas difíciles, las reglas solas no detectan ningún candidato y pierden uno (PRU-02); mandar la nota a revisión es más seguro. El código de reglas sirve para leer números y fechas, validar el archivo del estudio y como sistema de comparación (S2).
 6. **Resultado (R4):** si un criterio descarta, el resultado es no candidato; si falta alguno, revisar; si no, posible candidato.
 7. **Códigos de la Norma Técnica N°231:** el sexo biológico y el tipo de identificador se traducen con las listas oficiales. El diagnóstico se codifica con CIE-10 (E11).
 
@@ -106,7 +106,7 @@ Las 28 notas de prueba las escribió una sesión aparte, sin ver el código, y c
 
 ### Después de la prueba: decide Jev, sin reglas (post hoc)
 
-Los errores no se corrigieron con parches a las reglas: probé corregirlos y la prueba subió a 28/28, pero ese resultado era sobreajuste, porque las reglas se ajustaban a estas mismas notas. Se cambió el diseño: **decide Jev con el umbral, y las reglas quedan solo como respaldo sin conexión** (el 21-12 también se quitó ese respaldo). La comparación usa las mismas respuestas de Jev ya guardadas:
+Los errores no se corrigieron con parches a las reglas: probé corregirlos y la prueba subió a 28/28, pero ese resultado era sobreajuste, porque las reglas se ajustaban a estas mismas notas. Se cambió el diseño: **decide Jev con el umbral, y las reglas no deciden**. La comparación usa las mismas respuestas de Jev ya guardadas:
 
 | Conjunto | S3: reglas + Jev | Jev decide, sin reglas |
 |---|---|---|
@@ -137,7 +137,7 @@ El motor corrió sin cambios de código y supera con amplitud a las reglas, pero
   - Una lista de medicamentos sin AINE. La convención de que cuenta como «no» quedó en la spec y no llegó a las `aclaraciones`, que es lo que lee el modelo.
   - Una histerectomía, que el modelo no tomó como «no embarazada».
   - Un «pronóstico favorable» que leyó con 0,78, bajo el umbral.
-- **Aclaraciones agregadas después (post hoc).** El archivo pasó a decir que una lista sin AINE quiere decir que no los usa, y que una histerectomía descarta el embarazo. Con esas aclaraciones, Jev responde «no» con 1,00 donde antes dudaba. Volviendo a consultarlo en las mismas notas, junto con la corrección de las fechas, el resultado sube a **8/10 sin errores peligrosos** ([corrida](experimentos/exp-02/corridas/EST-02-prueba-20261219-161124)). Después se corrigió cómo se leen las aclaraciones del YAML (se cortaban en cada coma) y se consultó a Jev de nuevo en las 80 notas: EST-01 no cambia (30/30, 10/12, 24/28) y EST-02 llega a **9/10**, porque E2P-04 pasa de 0,78 a 0,82, justo sobre el umbral ([detalle](experimentos/exp-02/resultado-EST-02.md#aclaraciones-leídas-enteras-post-hoc)).
+- **Aclaraciones agregadas después (post hoc).** El archivo pasó a decir que una lista sin AINE quiere decir que no los usa, y que una histerectomía descarta el embarazo. Con esas aclaraciones, Jev responde «no» con 1,00 donde antes dudaba. Volviendo a consultarlo en las mismas notas, junto con la corrección de las fechas, el resultado sube a **8/10 sin errores peligrosos** ([corrida](experimentos/exp-02/corridas/EST-02-prueba-20261219-161124)). Después se corrigió cómo se leen las aclaraciones del YAML (se cortaban en cada coma) y se consultó a Jev de nuevo en las 80 notas: EST-01 no cambia (30/30, 10/12, 24/28) y en EST-02 E2P-04 pasa de 0,78 a 0,82, justo sobre el umbral ([detalle](experimentos/exp-02/resultado-EST-02.md#aclaraciones-leídas-enteras-post-hoc)). Con el asistente actual, que no tiene respaldo con reglas, E2P-07 queda sin evaluar y va a revisión manual: **8/10, sin errores peligrosos**.
 - **Una nota quedó sin modelo.** El enmascarador tomó «AINE» por un nombre de persona. La última barrera bloqueó el envío y la nota se evaluó con reglas, con el resultado correcto.
 
 ## Errores por criterio y curva de umbrales (asistente actual, post hoc)
@@ -151,9 +151,9 @@ Ambas tablas salen de las 50 notas difíciles: ajuste y prueba de EST-01, y prue
 | EST-01 embarazo | no_aplica o cumple → sin_info | 3 | La edad escrita como «41a» o año de nacimiento no se lee, y el criterio depende de ella (error 3) |
 | EST-01 hba1c | cumple → no_cumple | 1 | La fecha leída como valor (PRU-15, error 2) |
 | EST-01 insulina, otro_estudio, renal | → sin_info | 3 | Revisiones evitables. En AJU-02 y AJU-08 Jev responde «sin dato» (0,87 y 0,57). En PRU-21 acierta con 0,82, pero una respuesta que deja fuera a la persona necesita 0,90 |
-| EST-02 edad, diagnóstico, expectativa de vida, diálisis | varios | 4 | E2P-07: el enmascarador tapó «AINE» y la nota se evaluó con reglas |
+| EST-02 edad, diagnóstico, VFG, AINE, embarazo, expectativa de vida | → sin_info | 6 | E2P-07: el enmascarador tapó «AINE», la barrera bloqueó el envío y la nota quedó sin evaluar, para revisión manual |
 | EST-02 vfg | no_cumple → sin_info | 1 | Varias VFG con fecha en la nota (E2P-06) |
-| EST-02 embarazo | no_aplica → sin_info | 1 | La edad abreviada, igual que en EST-01 |
+| EST-02 embarazo | no_aplica → sin_info | 1 | La edad abreviada, igual que en EST-01 (E2P-05) |
 
 Ningún error deja fuera a un candidato. Casi todos mandan a revisión a alguien que no lo necesitaba. El único que cambia el resultado hacia un lado peligroso es PRU-15, y queda en «no candidato» en vez de «revisar».
 
@@ -161,13 +161,13 @@ Ningún error deja fuera a un candidato. Casi todos mandan a revisión a alguien
 
 | Umbral (general / descarta) | Resultados correctos | Candidatos perdidos | «Revisar» → candidato | Revisiones evitables |
 |---|---|---|---|---|
-| 0,00 / 0,00 (Jev sin umbral) | 42/50 | 0 | 1 | 5 |
-| 0,50 / 0,50 | 42/50 | 0 | 1 | 5 |
-| 0,60 / 0,60 | 43/50 | 0 | 0 | 5 |
-| 0,70 / 0,70 | 42/50 | 0 | 0 | 6 |
-| **0,80 / 0,90 (actual)** | **43/50** | **0** | **0** | **6** |
-| 0,90 / 0,90 | 42/50 | 0 | 0 | 7 |
-| 0,95 / 0,95 | 39/50 | 0 | 0 | 10 |
+| 0,00 / 0,00 (Jev sin umbral) | 41/50 | 0 | 1 | 6 |
+| 0,50 / 0,50 | 41/50 | 0 | 1 | 6 |
+| 0,60 / 0,60 | 42/50 | 0 | 0 | 6 |
+| 0,70 / 0,70 | 41/50 | 0 | 0 | 7 |
+| **0,80 / 0,90 (actual)** | **42/50** | **0** | **0** | **7** |
+| 0,90 / 0,90 | 41/50 | 0 | 0 | 8 |
+| 0,95 / 0,95 | 38/50 | 0 | 0 | 11 |
 
 Bajo 0,60 aparece un «revisar» convertido en candidato: AJU-10, donde Jev da la HbA1c por cumplida con 0,55. Sobre 0,90 las revisiones evitables suben rápido. Entre 0,60 y 0,90 la diferencia es de una nota, menos de lo que estas 50 notas permiten distinguir. Los umbrales actuales se fijaron antes de la prueba y se mantienen. Que 0,60 dé lo mismo aquí no basta para bajarlos: el margen frente al error peligroso sería de solo 0,05.
 

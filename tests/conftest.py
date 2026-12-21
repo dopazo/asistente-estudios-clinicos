@@ -43,6 +43,6 @@ def fichas(estudio_aprobado, notas):
         from tamizaje.lector_decision import LectorDecision
         from tamizaje.modelo_nube import Jev
 
-        lector = LectorDecision(Jev(), "v3")
-        return {k: evaluar_nota(est, h, n, lector_modelo=lector, usar_reglas=False) for k, n in notas.items()}
+        lector = LectorDecision(Jev())
+        return {k: evaluar_nota(est, h, n, lector_modelo=lector) for k, n in notas.items()}
     return {k: evaluar_nota(est, h, n) for k, n in notas.items()}

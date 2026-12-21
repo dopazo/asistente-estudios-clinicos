@@ -17,6 +17,7 @@ from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estudio import cargar_estudio, ruta_estudio
 from tamizaje.lector_decision import LectorDecision
+from tamizaje.experimentos import fusion_s3
 from tamizaje.nucleo import evaluar_nota
 
 DATOS = RAIZ / "datos_dificiles" / "prueba"
@@ -45,14 +46,14 @@ def patron(cita: str) -> re.Pattern:
 def main():
     estudio, h = cargar_estudio(ruta_estudio("EST-01"))
     backend = Guardadas()
-    lector = LectorDecision(backend, "v3")
+    lector = LectorDecision(backend)
     with (DATOS / "evidencia.csv").open(encoding="utf-8-sig", newline="") as f:
         evidencia = {(r["nota_id"], r["criterio"]): r["cita"] for r in csv.DictReader(f)}
     etiquetas = leer_etiquetas(DATOS / "etiquetas.csv")
     cuenta = Counter()
     for n in leer_notas(DATOS / "notas.csv"):
         backend.actual = n.nota_id
-        ficha = evaluar_nota(estudio, h, n, lector_modelo=lector)
+        ficha = evaluar_nota(estudio, h, n, lector_modelo=lector, decidir=fusion_s3)  # S3: el asistente de esa corrida
         for c in ficha.criterios:
             ref = evidencia.get((n.nota_id, c.criterio))
             if not (ref and c.cita and c.estado == etiquetas[n.nota_id][c.criterio]):

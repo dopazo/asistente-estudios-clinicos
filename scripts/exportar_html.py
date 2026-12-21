@@ -50,9 +50,11 @@ def _jsonl(ruta: Path) -> dict:
 
 
 def _jev_hoy() -> dict:
-    """(conjunto, nota_id) → predicción del asistente en la corrida con las aclaraciones enteras."""
+    """(conjunto, nota_id) → predicción del asistente en la corrida con las aclaraciones enteras. Una nota sin respuestas
+    de Jev (la barrera bloqueó el envío) queda sin evaluar: va a revisión, con todos los criterios sin información."""
     filas = [json.loads(x) for x in HOY_JEV.open(encoding="utf-8")]
-    return {(f["conjunto"], f["nota_id"]): f["pred"] for f in filas}
+    return {(f["conjunto"], f["nota_id"]): f["pred"] if f["respuestas"] is not None
+            else {k: "sin_info" for k in f["pred"]} | {"resultado": "revisar"} for f in filas}
 
 
 def est01() -> list[dict]:
@@ -167,7 +169,7 @@ def main():
         raise SystemExit("faltan los marcadores DATOS_MEDICION en el HTML")
     HTML.write_text(patron.sub(lambda _: bloque, html), encoding="utf-8")
     # Comprobación: mismas cifras que los resultados publicados.
-    for est, conj, modo, esperado in (("EST-01", "prueba", "unica", 23), ("EST-01", "prueba", "hoy", 24), ("EST-02", "prueba", "unica", 6), ("EST-02", "prueba", "hoy", 9), ("EST-01", "oficial", "hoy", 30), ("EST-01", "ajuste", "hoy", 10)):
+    for est, conj, modo, esperado in (("EST-01", "prueba", "unica", 23), ("EST-01", "prueba", "hoy", 24), ("EST-02", "prueba", "unica", 6), ("EST-02", "prueba", "hoy", 8), ("EST-01", "oficial", "hoy", 30), ("EST-01", "ajuste", "hoy", 10)):
         ok = sum(f[modo]["A"][0] == f["real"] for f in datos["notas"] if f["est"] == est and f["conj"] == conj)
         assert ok == esperado, (est, conj, modo, ok)
     print(f"{len(datos['notas'])} notas escritas en {HTML.relative_to(RAIZ)}")

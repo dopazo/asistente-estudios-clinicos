@@ -3,7 +3,6 @@
 import re
 import shutil
 from datetime import date
-from pathlib import Path
 
 import pytest
 import yaml
@@ -212,7 +211,8 @@ def test_barrera_no_toca_numeros_ni_hash():
 
 def test_acuerdo_flexible_exige_umbral(estudio_aprobado):
     """Reglas dudosas y modelo de acuerdo, pero con baja probabilidad: no descarta (R5)."""
-    from tamizaje.fusion import LecturaModelo, fusionar
+    from tamizaje.decision import LecturaModelo
+    from tamizaje.experimentos import fusion_s3 as fusionar  # S3: lo usan exp-01 y exp-02
     from tamizaje.modelos import Lectura
 
     est, _ = estudio_aprobado
@@ -267,7 +267,8 @@ def test_solicitud_a_la_nube_sin_datos_personales():
 
 def test_modelo_gana_desacuerdo_sobre_umbral(estudio_aprobado):
     """Regla dudosa y modelo en desacuerdo: si el modelo supera el umbral de su estado, gana."""
-    from tamizaje.fusion import LecturaModelo, fusionar
+    from tamizaje.decision import LecturaModelo
+    from tamizaje.experimentos import fusion_s3 as fusionar  # S3: lo usan exp-01 y exp-02
     from tamizaje.modelos import Lectura
 
     est, _ = estudio_aprobado

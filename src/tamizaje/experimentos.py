@@ -19,8 +19,11 @@ from tamizaje import RAIZ
 from tamizaje.aviso import MAXIMO_PALABRAS, contar_palabras, generar_aviso
 from tamizaje.datos import DATOS_OFICIALES, leer_etiquetas, leer_notas
 from tamizaje.enmascarar import detectar, enmascarar, tramos
-from tamizaje.estudio import Estudio
+from tamizaje.decision import Decision, LecturaModelo, decide_modelo, descarta
+from tamizaje.estudio import Criterio, Estudio
 from tamizaje.evaluar import metricas
+from tamizaje.lector_decision import OTRA, contexto_criterio, preguntas
+from tamizaje.modelos import Lectura, Oracion
 from tamizaje.nucleo import evaluar_nota
 
 CARPETA = RAIZ / "experimentos" / "exp-01" / "corridas"
@@ -28,6 +31,32 @@ AJUSTE = RAIZ / "datos_dificiles" / "ajuste"
 MAX_SEGUNDOS = 30
 MIN_ACIERTO_SOLO = 0.80
 PRECIO_USD_POR_MILLON = 0.042  # Jev, tarifa estándar por millón de tokens de entrada (docs.typesafe.ai/models)
+
+
+def fusion_s3(c: Criterio, reglas: Lectura, modelo: LecturaModelo | None, umbrales: dict[str, float]) -> Decision:
+    """S3, el diseño evaluado en la prueba ciega de exp-02 (commit 5f8296f): reglas y modelo combinados. No se
+    aceptó: el asistente decide con `decide_modelo`. Se mantiene solo para repetir exp-01 y exp-02."""
+    concluye = reglas.estado != "sin_info"
+    if concluye and reglas.firme:
+        return Decision(reglas.estado, reglas.oracion, "regla_firme", valor=reglas.valor)
+    if concluye:  # flexible: el modelo debe coincidir, y con la probabilidad que exige el umbral
+        umbral = umbrales["descarta"] if descarta(c, reglas.estado) else umbrales["general"]
+        if modelo and modelo.estado == reglas.estado and modelo.probabilidad >= umbral:
+            return Decision(
+                reglas.estado, reglas.oracion, "acuerdo",
+                probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de, valor=reglas.valor,
+            )
+        # Desacuerdo: gana el modelo solo si da otro estado concreto y supera el umbral de ese estado.
+        if modelo and modelo.estado not in ("sin_info", reglas.estado):
+            umbral_m = umbrales["descarta"] if descarta(c, modelo.estado) else umbrales["general"]
+            if modelo.probabilidad >= umbral_m:
+                return Decision(
+                    modelo.estado, modelo.oracion or reglas.oracion, "modelo",
+                    probabilidad=modelo.probabilidad, probabilidad_de=modelo.probabilidad_de,
+                )
+        return Decision("sin_info", reglas.oracion, "desacuerdo", duda=True, valor=reglas.valor)
+    # Las reglas no concluyen: decide el modelo si alcanza el umbral.
+    return decide_modelo(c, modelo, umbrales, reglas.oracion, reglas.valor)
 
 
 def _commit() -> str:
@@ -82,9 +111,9 @@ def correr_exp01(estudio: Estudio, estudio_hash: str, lector, nombre_modelo: str
             for n in notas:
                 real = etiquetas[n.nota_id]
                 t0 = time.perf_counter()
-                s3 = evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector)
+                s3 = evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector, decidir=fusion_s3)
                 segundos.append(time.perf_counter() - t0)
-                solo = evaluar_nota(sin_umbral, estudio_hash, n, lector_modelo=lector, usar_reglas=False)
+                solo = evaluar_nota(sin_umbral, estudio_hash, n, lector_modelo=lector)
                 s2 = evaluar_nota(estudio, estudio_hash, n)
                 resp.write(json.dumps({"conjunto": conjunto, "nota_id": n.nota_id, "respuestas": lector.ultimas_respuestas}, ensure_ascii=False) + "\n")
 
@@ -177,3 +206,71 @@ def resumen(informe: dict) -> str:
         "",
         f"Corrida: `{informe['carpeta']}`",
     ])
+
+
+# --- Preguntas anteriores a v3, solo para repetir exp-01 con --prompt v1 o v2 ---------------------------------
+
+ESTADOS_V1 = {
+    "si": "La nota afirma que sí, para el paciente y en el periodo que pide el criterio.",
+    "no": "La nota afirma que no, o lo descarta.",
+    "sin_dato": "La nota no lo dice o no permite decidirlo.",
+}
+
+
+def _instrucciones(c: Criterio) -> str:
+    partes = [f"Criterio del estudio: {c.texto_original}"]
+    if c.aclaraciones:
+        partes.append("Aclaraciones: " + " ".join(c.aclaraciones))
+    return " ".join(partes)
+
+
+ESTADOS_V2 = {
+    "si": "Sí: la nota lo afirma para el paciente y dentro del plazo indicado.",
+    "no": "No: la nota lo niega o lo descarta explícitamente para el paciente.",
+    "sin_dato": "Sin dato: la nota no lo menciona, lo dice de otra persona o no permite decidir. "
+    "Si la nota no lo menciona, elige esta opción, aunque lo más probable sea que no.",
+}
+
+
+def preguntas_v1(estudio: Estudio, oraciones: list[Oracion]) -> dict:
+    """Dos preguntas por criterio: evidencia (siempre) y estado (presencia y abierto).
+
+    v2 agrega la fecha de referencia y los plazos calculados, nombra los términos que buscar
+    (pueden venir abreviados) y describe «sin dato» como la opción cuando la nota no lo menciona."""
+    opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio."}
+    q = {}
+    for c in estudio.criterios:
+        q[f"{c.id}__oracion"] = {
+            "type": "choice",
+            "instructions": f"{_instrucciones(c)} ¿Qué oración de la nota contiene la información para decidir este criterio sobre el paciente?",
+            "criteria": opciones,
+        }
+        if c.verificacion.clase in ("presencia", "abierto"):
+            pregunta = c.pregunta or f"¿Se cumple «{c.texto_original}» para el paciente?"
+            q[f"{c.id}__estado"] = {
+                "type": "choice",
+                "instructions": f"{_instrucciones(c)} {pregunta}",
+                "criteria": dict(ESTADOS_V1),
+            }
+    return q
+
+
+def preguntas_v2(estudio: Estudio, oraciones: list[Oracion]) -> dict:
+    opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio del paciente."}
+    q = {}
+    for c in estudio.criterios:
+        terminos = ", ".join(c.verificacion.terminos + c.sinonimos)
+        contexto = contexto_criterio(estudio, c)
+        q[f"{c.id}__oracion"] = {
+            "type": "choice",
+            "instructions": f"{contexto} ¿Qué oración trae la información del paciente para decidir este criterio? "
+            f"Puede aparecer como: {terminos}, o abreviado. Si ninguna oración lo trata, elige {OTRA}.",
+            "criteria": opciones,
+        }
+        if c.verificacion.clase in ("presencia", "abierto"):
+            pregunta = c.pregunta or f"¿Se cumple «{c.texto_original}» para el paciente?"
+            q[f"{c.id}__estado"] = {"type": "choice", "instructions": f"{contexto} {pregunta}", "criteria": dict(ESTADOS_V2)}
+    return q
+
+
+PREGUNTAS = {"v1": preguntas_v1, "v2": preguntas_v2, "v3": preguntas}

@@ -12,7 +12,7 @@ from pathlib import Path
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.enmascarar import tramos
 from tamizaje.estudio import cargar_estudio, ruta_estudio
-from tamizaje.fusion import descarta
+from tamizaje.decision import descarta
 from tamizaje.lector_decision import interpretar
 from tamizaje.lector_reglas import leer_nota
 from tamizaje.oraciones import dividir

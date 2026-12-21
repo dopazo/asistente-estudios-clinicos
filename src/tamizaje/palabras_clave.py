@@ -11,7 +11,7 @@ Usa solo palabras del archivo y una negación delante: no lee números ni fechas
 import re
 
 from tamizaje.estudio import Estudio
-from tamizaje.fusion import resultado
+from tamizaje.decision import resultado
 from tamizaje.lector_reglas import normalizar, patron
 from tamizaje.modelos import Estado, Nota, Resultado
 from tamizaje.oraciones import dividir

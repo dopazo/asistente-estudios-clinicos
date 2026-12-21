@@ -54,7 +54,7 @@ class Jev:
                 headers={"Authorization": f"Bearer {self.clave}", "Content-Type": "application/json"},
             )
             try:
-                with urllib.request.urlopen(req, timeout=60) as r:  # spec: respaldo si tarda más de 60 s
+                with urllib.request.urlopen(req, timeout=60) as r:  # más de 60 s: falla y la nota queda sin evaluar
                     salida = json.loads(r.read().decode("utf-8"))
                 break
             except urllib.error.HTTPError as e:

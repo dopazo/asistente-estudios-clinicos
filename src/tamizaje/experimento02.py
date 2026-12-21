@@ -26,8 +26,8 @@ from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.enmascarar import enmascarar, tramos
 from tamizaje.estudio import Estudio
 from tamizaje.evaluar import metricas, resultados_correctos
-from tamizaje.experimentos import PRECIO_USD_POR_MILLON, _commit, ece
-from tamizaje.nucleo import evaluar_con_respaldo, evaluar_nota
+from tamizaje.experimentos import PRECIO_USD_POR_MILLON, _commit, ece, fusion_s3
+from tamizaje.nucleo import evaluar_asistente, evaluar_nota
 from tamizaje.palabras_clave import evaluar_palabras_clave
 
 CARPETA = RAIZ / "experimentos" / "exp-02" / "corridas"
@@ -84,6 +84,18 @@ def _evidencia(carpeta) -> dict[tuple[str, str], str]:
         return {(r["nota_id"], r["criterio"]): r["cita"] for r in csv.DictReader(f)}
 
 
+def evaluar_con_respaldo(estudio, estudio_hash, nota, lector_modelo, reintentos: int = 1) -> tuple:
+    """Como se corrió exp-02: si el asistente falla, la nota se evalúa con solo reglas y la ficha dice
+    `reglas_respaldo`. El producto no tiene respaldo: `procesar` deja la nota sin evaluar. Devuelve la ficha y el
+    tipo de la falla, o None."""
+    try:
+        return evaluar_asistente(estudio, estudio_hash, nota, lector_modelo, reintentos), None
+    except Exception as e:  # noqa: BLE001
+        ficha = evaluar_nota(estudio, estudio_hash, nota)
+        ficha.lector = "reglas_respaldo"
+        return ficha, type(e).__name__
+
+
 def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "prueba") -> dict:
     limpio = _arbol_limpio()
     if conjunto == "prueba" and not limpio:
@@ -126,8 +138,8 @@ def correr_exp02(estudio: Estudio, estudio_hash: str, lector, conjunto: str = "p
                 asis, falla = evaluar_con_respaldo(estudio, estudio_hash, n, lector, REINTENTOS)
                 s3 = solo = None
                 if falla is None:  # mismas oraciones: el lector reutiliza las respuestas, sin otra llamada
-                    s3 = evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector)
-                    solo = evaluar_nota(sin_umbral, estudio_hash, n, lector_modelo=lector, usar_reglas=False)
+                    s3 = evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector, decidir=fusion_s3)
+                    solo = evaluar_nota(sin_umbral, estudio_hash, n, lector_modelo=lector)
             segundos.append(time.perf_counter() - t0)
             if falla:
                 ca["respaldo_reglas"].append({"nota_id": n.nota_id, "causa": falla})

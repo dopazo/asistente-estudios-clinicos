@@ -13,7 +13,7 @@ from datetime import datetime
 
 from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
-from tamizaje.estructurar import MODELO, estructurar
+from tamizaje.estructurar import MODELO, SISTEMA, SISTEMA_BASE, estructurar
 from tamizaje.estudio import Estudio, calcular_hash, cargar_estudio, leer_datos, ruta_estudio
 from tamizaje.evaluar import metricas, resultados_correctos
 from tamizaje.experimentos import _commit
@@ -21,6 +21,9 @@ from tamizaje.lector_reglas import normalizar
 from tamizaje.nucleo import evaluar_nota
 
 CARPETA = RAIZ / "experimentos" / "exp-03" / "corridas"
+# v1: el prompt del 19-12, sin las reglas sobre cómo usa el motor cada campo; v2: el de `estudio estructurar`.
+SISTEMAS = {"v1": SISTEMA_BASE, "v2": SISTEMA}
+
 # Campos que cambian a quién se incluye o descarta: se comparan exacto.
 CAMPOS = ["tipo", "clase", "minimo", "maximo", "incluye_limites", "unidad", "numero_antes", "minimo_meses",
           "ventana_meses", "lista_de_medicamentos", "aplica_si"]
@@ -125,7 +128,7 @@ def correr_exp03(estudios: dict[str, str], modelo: str = MODELO, version: str = 
     informe = {"modelo": modelo, "prompt": version, "estudios": {}}
     for eid, fuente in estudios.items():
         inicio = datetime.now()
-        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml", version=version, razonamiento=razonamiento)
+        ruta, crudo = estructurar(eid, RAIZ / fuente, modelo, ruta=carpeta / f"{eid}_borrador.yaml", sistema=SISTEMAS[version], razonamiento=razonamiento)
         segundos = (datetime.now() - inicio).total_seconds()
         (carpeta / f"{eid}_crudo.json").write_text(json.dumps(crudo, ensure_ascii=False, indent=2), encoding="utf-8")
         borrador = leer_datos(ruta)

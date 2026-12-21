@@ -7,7 +7,7 @@
 Un asistente que lee una nota clínica, revisa los criterios de **un estudio definido en un archivo** y clasifica a la persona como «posible candidato», «no candidato» o «revisar». Cada criterio lleva la cita literal que lo respalda y, si decidió el modelo, su probabilidad. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico.
 
 - **Genérico:** el motor no conoce ningún estudio; todo sale del archivo del estudio. EST-01 (diabetes tipo 2) es el caso medido y EST-02, un segundo estudio ficticio, prueba el motor con otro estudio: corre sin cambios de código, pero no cumplió la regla fijada (6/10 y un «revisar» → candidato).
-- **Notas en el equipo; al modelo solo texto enmascarado:** las notas originales no salen del equipo. El modelo de decisión es Jev, de Typesafe, en la nube: recibe únicamente texto enmascarado y tiene un costo por nota muy bajo. Sin clave de Jev no se evalúa (decisión del 21-12: las reglas solas no bastan como respaldo). Los modelos locales (GLiDE-0.8B, d1-2B) quedan como alternativas probadas, sin costo y con peor resultado.
+- **Notas en el equipo; al modelo solo texto enmascarado:** las notas originales no salen del equipo. El modelo de decisión es Jev, de Typesafe, en la nube: recibe únicamente texto enmascarado y tiene un costo por nota muy bajo. Sin clave de Jev no se evalúa: las reglas solas no bastan como respaldo. Los modelos locales (GLiDE-0.8B, d1-2B) quedan como alternativas probadas, sin costo y con peor resultado.
 - **La persona decide:** el equipo científico aprueba el archivo del estudio y el médico decide sobre cada paciente.
 
 | Parte | Hace | No hace |
@@ -163,26 +163,20 @@ criterios:
 
 1. **Enmascarar** (R6, CA3): regex para correo, teléfono y RUT (sin validar el dígito verificador); los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas como segunda red (si el modelo no carga, queda solo la heurística y se avisa). No se ocultan edad, sexo ni fechas clínicas. Una última barrera revisa los textos de la ficha y del aviso (no los números ni los identificadores) y cada solicitud a un servicio externo.
 2. **Numerar oraciones:** se divide por punto, salto de línea o punto y coma, sin cortar decimales ni abreviaturas.
-3. **Leer, en paralelo:**
-   - **Reglas:** un lector por clase, armado con los términos, sinónimos y ejemplos del archivo. Firme si la encontró un término o un equivalente del archivo sin señales de duda («meta», «previa», un familiar, un comparador, varios valores distintos); flexible si la encontró un sinónimo o hay duda. El modelo puede confirmar una lectura hallada por sinónimo (por ejemplo «Lantus» para insulina), pero no una lectura dudosa (varios valores, un comparador o una señal de duda): esa queda en `sin_info` con `duda`.
-   - **Modelo de decisión:** por criterio, «¿qué oración lo demuestra?» (`O01`…`Onn`, `other`) y, en `presencia` y `abierto`, «¿qué dice la nota?» (por ejemplo `usa`, `no_usa`, `sin_dato`). Las opciones van en orden alfabético. En las clases numéricas, el código lee el valor junto a su término en la oración elegida.
-4. **Decisión por criterio.** Desde el 19-12, en el asistente decide el modelo con los umbrales del estudio: si supera el umbral, vale su estado; si no, `sin_info` con duda. Es la fila «Nada» de la tabla siguiente, aplicada a todos los criterios. Las reglas no deciden, pero el código sigue leyendo el número o la fecha en la oración que elige el modelo, y la edad que usan los criterios con `aplica_si`. Si esa lectura es **indecidible** (una fecha parcial que cruza el límite, como «junio de 2026» ante el 16-06-2026), el criterio queda `sin_info` aunque el modelo supere el umbral: ninguna lectura de la nota lo decide (cambio del 19-12, tras EST-02). Motivo: en la prueba ciega (exp-02) las reglas no evitaron ningún error del modelo y una regla firme causó el único candidato perdido; en oficiales y ajuste, decidir solo con el modelo da lo mismo que la fusión. La tabla es el diseño anterior (S3), medido en exp-01 y exp-02:
+3. **Preguntar a Jev:** por criterio, «¿qué oración trae el dato?» (`O01`…`Onn`, `other`) y «¿qué dice la nota?» (`si`, `no`, `sin_dato`), cada una con su probabilidad. Las preguntas llevan la fecha de referencia, los plazos ya calculados, los términos del archivo (pueden venir abreviados) y sus aclaraciones. Solo se envían las oraciones enmascaradas.
+4. **Decisión por criterio.** Decide Jev con los umbrales del estudio; el código no decide, pero lee los valores:
 
-   | Reglas | Modelo | Estado |
+   | Clase | Qué hace el código | Estado |
    |---|---|---|
-   | X, firme | Cualquiera | X; se anota si no coincide |
-   | X, flexible | X con probabilidad ≥ umbral | X |
-   | X, flexible | Y (otro estado) con probabilidad ≥ umbral | Y |
-   | X, flexible | Distinto bajo el umbral, sin dato o X bajo el umbral | `sin_info` con duda |
-   | Nada | X con probabilidad ≥ umbral | X |
-   | Nada | X bajo el umbral | `sin_info` con duda |
-   | Nada | Sin dato | `sin_info` |
+   | `presencia`, `abierto` | Nada, salvo revisar el plazo en la oración elegida | El de Jev si supera el umbral; si no, `sin_info` con duda |
+   | `rango_numerico`, `antiguedad` | Lee el número o la fecha junto a su término en la oración que eligió Jev y lo compara con el límite | El que da esa lectura, si Jev eligió la oración con probabilidad sobre el umbral; si el código no puede leer el valor, el estado que responde Jev, con el umbral |
+   | Cualquiera | Una fecha parcial que cruza el límite («junio de 2026» con límite 16-06-2026) es indecidible | `sin_info`, aunque Jev esté seguro |
 
-   El acuerdo con una regla flexible también exige el umbral: sin él, un modelo poco seguro podría confirmar una lectura dudosa. El umbral `descarta` (0,90) se usa si el estado dejaría fuera a la persona; `general` (0,80) en el resto. Están en el archivo del estudio: subirlos manda más casos a revisión y pierde menos candidatos.
+   El umbral `descarta` (0,90) se usa si el estado dejaría fuera a la persona; `general` (0,80) en el resto. Están en el archivo del estudio: subirlos manda más casos a revisión y pierde menos candidatos. Los criterios con `aplica_si` (por ejemplo, embarazo solo en mujeres de 50 años o menos) usan el sexo codificado (N°231) y la edad que lee el código.
 5. **Resultado** (R4): si algún criterio descarta (inclusión `no_cumple` o exclusión `cumple`) → no candidato; si no, y falta alguno → revisar; si no → posible candidato. El descarte gana aunque falten datos.
 6. **Salidas:** la ficha con la cita literal de cada criterio (se copia desde la oración enmascarada y se comprueba `cita in nota_enmascarada`: si la oración de evidencia trae un dato personal, la cita lo muestra como `[RUT]`, `[NOMBRE]`, etc.); el aviso, con plantilla y solo si el resultado es candidato o revisar sin descarte; `datos_faltantes.csv` para el equipo científico; y el registro de eventos del médico (`generado`, `visto`, `acepta_evaluar`, `descarta`, con motivo de una lista cerrada).
 
-**Modo:** asistente (decide Jev con umbral). Sin clave de Jev, `procesar` no evalúa; si Jev no responde o la última barrera bloquea el envío, esa nota queda en `resultados/notas_sin_evaluar_<ID>.csv` para revisión manual. Hasta el 21-12 existían `--solo-reglas` y un respaldo automático a solo reglas (`reglas_respaldo`); se quitaron porque en las notas difíciles las reglas solas perdían candidatos y no detectaban ninguno. El motor conserva el modo de solo reglas como S2, el sistema de comparación de los experimentos.
+**Modo:** asistente (decide Jev con umbral). Sin clave de Jev, `procesar` no evalúa; si Jev no responde o la última barrera bloquea el envío, esa nota queda en `resultados/notas_sin_evaluar_<ID>.csv` para revisión manual. No hay respaldo con reglas: en las notas difíciles, las reglas solas pierden candidatos y no detectan ninguno. El modo de solo reglas existe como S2, el sistema de comparación de los experimentos.
 
 ## 5. Modelos de decisión
 
@@ -376,7 +370,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
 | 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)). Después, el asistente pasa a decidir con Jev sin reglas: 30/30, 10/12 y 24/28 con 0 candidatos perdidos (la prueba ya es post hoc) |
-| 6 | EST-02 y borrador desde el texto (exp-03) | Tablas de EST-02 | ✅ Lista. EST-02: corrida única congelada en `c965c4b`; el asistente acierta 6/10 (S2 3/10), 0 candidatos perdidos y 1 «revisar» → candidato, así que no cumple la regla previa ([resultado](../experimentos/exp-02/resultado-EST-02.md)). Post hoc, con lecturas indecidibles a revisión y las aclaraciones de AINE y embarazo en el archivo: 8/10 y 0 errores peligrosos; con las aclaraciones leídas enteras, 9/10 (EST-01 sin cambios). exp-03: MedGemma 2 y GPT-6 Luna; con el prompt v2 (post hoc), Luna acierta 152/154 campos y 25/30 notas oficiales sin revisar, sin perder candidatos ([resultado](../experimentos/exp-03/resultado.md)) |
+| 6 | EST-02 y borrador desde el texto (exp-03) | Tablas de EST-02 | ✅ Lista. EST-02: corrida única congelada en `c965c4b`; el asistente acierta 6/10 (S2 3/10), 0 candidatos perdidos y 1 «revisar» → candidato, así que no cumple la regla previa ([resultado](../experimentos/exp-02/resultado-EST-02.md)). Post hoc, con lecturas indecidibles a revisión y las aclaraciones de AINE y embarazo en el archivo: 8/10 y 0 errores peligrosos; con el asistente actual, sin respaldo, 8/10 y E2P-07 sin evaluar, a revisión manual. exp-03: MedGemma 2 y GPT-6 Luna; con el prompt v2 (post hoc), Luna acierta 152/154 campos y 25/30 notas oficiales sin revisar, sin perder candidatos ([resultado](../experimentos/exp-03/resultado.md)) |
 
 ## 10. Criterios de aceptación
 
@@ -397,7 +391,7 @@ Verificado el 19-12-2026. Las pruebas automáticas están en `tests/`. Con `TAMI
 - [x] Notas de prueba revisadas antes de ejecutar. Por decisión del autor (18-12), las revisaron 4 revisores independientes en vez del autor. Las de EST-02 las revisó una sesión aparte.
 - [x] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [x] EST-02 evaluado sin cambios de código después de ver sus notas.
-- [x] ~~Con `--solo-reglas` el asistente funciona sin internet y sin GPU~~ (se verificó el 19-12 y se quitó el 21-12 por decisión del autor: sin Jev no se evalúa). El README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
+- [x] Sin clave de Jev, `procesar` no evalúa, y una nota que Jev no responde o que la barrera bloquea queda en `notas_sin_evaluar_<ID>.csv`. El README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
 - [x] A Jev (y a cualquier servicio externo) solo llega texto enmascarado: la última barrera revisa cada solicitud.
 
 ## 11. Límites y trabajo futuro

@@ -1,6 +1,6 @@
 """Del texto de criterios al archivo del estudio: un modelo generativo propone un borrador (sección 3 de la spec).
 
-El comando usa por defecto GPT-6 Luna con el prompt v2, el mejor en exp-03 (clave `OPENAI_API_KEY`): el texto de
+El comando usa por defecto GPT-6 Luna, el mejor en exp-03 (clave `OPENAI_API_KEY`): el texto de
 criterios no trae datos de pacientes, así que puede salir del equipo. La alternativa local es MedGemma 2 4B servido
 por Ollama (`--modelo medgemma2:e4b`). El modelo llena un esquema plano (más fácil para un modelo
 pequeño) y el código lo pasa al esquema del estudio. Los datos que el código conoce (id, fuente y su hash,
@@ -78,7 +78,7 @@ ESQUEMA = {
     "required": ["cie10", "criterios"],
 }
 
-SISTEMA = """Conviertes los criterios de un estudio clínico, escritos en texto libre, en datos estructurados (JSON).
+SISTEMA_BASE = """Conviertes los criterios de un estudio clínico, escritos en texto libre, en datos estructurados (JSON).
 Un criterio por cada punto de las listas de inclusión y exclusión. Campos:
 - id: nombre corto en minúsculas con guion bajo.
 - tipo: inclusion o exclusion.
@@ -99,10 +99,10 @@ Un criterio por cada punto de las listas de inclusión y exclusión. Campos:
 - cie10: códigos CIE-10 que mencione el texto, con sus nombres.
 No inventes criterios, plazos ni límites que el texto no diga."""
 
-# v2 (post hoc, después de exp-03 v1): explica cómo usa el motor cada campo, sin nombrar los criterios de EST-01 ni
-# EST-02 salvo la edad, que está en casi todo estudio. Los errores de v1 venían de no saber eso: términos que no
-# son los de la nota, equivalentes con verbos que también aparecen negados y campos de otra clase.
-SISTEMA_V2 = SISTEMA + """
+# Cómo usa el motor cada campo, sin nombrar ningún criterio salvo la edad, que está en casi todo estudio. Sin esto, el
+# modelo pone términos que no son los de la nota, equivalentes con verbos que también aparecen negados y campos de
+# otra clase (exp-03).
+SISTEMA = SISTEMA_BASE + """
 
 Cómo usa el motor cada campo (síguelo, porque un error aquí descarta o deja sin revisar a pacientes reales):
 - Las reglas buscan los términos tal como aparecen en la nota. En un rango numérico, el término es la palabra que
@@ -144,9 +144,9 @@ EJEMPLO_SALIDA = {
 }
 
 
-def _mensajes(texto: str, version: str = "v1") -> list[dict]:
+def _mensajes(texto: str, sistema: str = SISTEMA) -> list[dict]:
     return [
-        {"role": "system", "content": SISTEMA_V2 if version == "v2" else SISTEMA},
+        {"role": "system", "content": sistema},
         {"role": "user", "content": EJEMPLO_TEXTO},
         {"role": "assistant", "content": json.dumps(EJEMPLO_SALIDA, ensure_ascii=False)},
         {"role": "user", "content": texto},
@@ -167,7 +167,7 @@ def _estricto(esquema):
     return esquema
 
 
-def pedir_a_openai(texto: str, modelo: str, version: str = "v1", razonamiento: str = "none") -> dict:
+def pedir_a_openai(texto: str, modelo: str, sistema: str = SISTEMA, razonamiento: str = "none") -> dict:
     """Chat Completions con el mismo prompt y esquema. Por defecto sin razonamiento y con temperatura 0, como MedGemma.
     Los modelos que exigen razonamiento (GPT-6.1 y 6.2 Sol) solo aceptan la temperatura por defecto."""
     import os
@@ -176,7 +176,7 @@ def pedir_a_openai(texto: str, modelo: str, version: str = "v1", razonamiento: s
     if not clave:
         raise RuntimeError("falta OPENAI_API_KEY: póngala en el archivo .env de la raíz")
     cuerpo = {
-        "model": modelo, "messages": _mensajes(texto, version), "reasoning_effort": razonamiento,
+        "model": modelo, "messages": _mensajes(texto, sistema), "reasoning_effort": razonamiento,
         **({"temperature": 0} if razonamiento == "none" else {}),
         "response_format": {"type": "json_schema", "json_schema": {"name": "estudio", "strict": True, "schema": _estricto(ESQUEMA)}},
     }
@@ -191,13 +191,13 @@ def pedir_a_openai(texto: str, modelo: str, version: str = "v1", razonamiento: s
     return crudo
 
 
-def pedir_al_modelo(texto: str, modelo: str = MODELO, version: str = "v1", razonamiento: str = "none") -> dict:
+def pedir_al_modelo(texto: str, modelo: str = MODELO, sistema: str = SISTEMA, razonamiento: str = "none") -> dict:
     if modelo.startswith("openai/"):
-        return pedir_a_openai(texto, modelo.removeprefix("openai/"), version, razonamiento)
+        return pedir_a_openai(texto, modelo.removeprefix("openai/"), sistema, razonamiento)
     cuerpo = {
         "model": modelo, "stream": False, "think": False, "format": ESQUEMA,
         "options": {"temperature": 0, "num_predict": 6000, "num_ctx": 12000},
-        "messages": _mensajes(texto, version),
+        "messages": _mensajes(texto, sistema),
     }
     req = urllib.request.Request(URL, data=json.dumps(cuerpo).encode("utf-8"), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:
@@ -277,11 +277,11 @@ def escribir(datos: dict, ruta: Path) -> None:
 
 
 def estructurar(estudio_id: str, fuente: Path, modelo: str = MODELO, crudo: dict | None = None, ruta: Path | None = None,
-                version: str = "v2", razonamiento: str = "none") -> tuple[Path, dict]:
+                sistema: str = SISTEMA, razonamiento: str = "none") -> tuple[Path, dict]:
     """Genera el borrador y lo deja en `ruta` (por defecto `estudios/<id>/estudio.yaml`) con sus pendientes.
 
     `crudo` permite reconstruir el borrador desde una salida guardada del modelo, sin volver a llamarlo."""
-    crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo, version, razonamiento)
+    crudo = crudo if crudo is not None else pedir_al_modelo(fuente.read_text(encoding="utf-8"), modelo, sistema, razonamiento)
     datos, pendientes = a_estudio(estudio_id, fuente, crudo)
     ruta = ruta or ruta_estudio(estudio_id)
     try:

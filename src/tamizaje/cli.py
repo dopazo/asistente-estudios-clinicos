@@ -91,13 +91,13 @@ REINTENTOS = 2  # fallas de red o del servicio en una nota
 
 
 def _lector_jev():
-    """Jev (Typesafe) con el prompt v3: el modelo de decisión del asistente. Sin clave no se evalúa: las reglas solas
-    no bastan como respaldo (en las notas difíciles perdían candidatos y no detectaban ninguno; decisión del 21-12)."""
+    """Jev (Typesafe), el modelo de decisión del asistente. Sin clave no se evalúa: las reglas solas no alcanzan
+    (en las notas difíciles pierden candidatos y no detectan ninguno)."""
     from tamizaje.lector_decision import LectorDecision
     from tamizaje.modelo_nube import Jev
 
     try:
-        return LectorDecision(Jev(), "v3")
+        return LectorDecision(Jev())
     except RuntimeError as e:
         typer.secho(f"No se puede evaluar: {e}. El asistente necesita a Jev.", fg="red", err=True)
         raise typer.Exit(1)
@@ -212,7 +212,7 @@ def experimento(
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     razonamiento: Annotated[str, typer.Option(help="Solo exp-03 con openai/: none (por defecto, con temperatura 0), low, medium o high")] = "none",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
-    prompt: Annotated[str, typer.Option(help="Versión de las preguntas: v1, v2 o v3 (exp-01); del prompt de estructurar: v1 o v2 (exp-03)")] = "v1",
+    prompt: Annotated[str | None, typer.Option(help="Versión de las preguntas: v1, v2 o v3 (exp-01, por defecto v3); del prompt de estructurar: v1 o v2 (exp-03, por defecto v2)")] = None,
     conjunto: Annotated[str, typer.Option(help="Solo exp-02: ajuste (probar el corredor) o prueba (una vez, congelado). EST-01 lee datos_dificiles/; otros estudios, estudios_ficticios/<id>/")] = "prueba",
 ):
     """Corre un experimento y guarda la corrida en experimentos/<nombre>/corridas/."""
@@ -223,12 +223,12 @@ def experimento(
         from tamizaje.experimento03 import correr_exp03, resumen as resumen03
 
         textos = {e: ruta_criterios(e).relative_to(RAIZ).as_posix() for e in ("EST-01", "EST-02")}
-        typer.echo(resumen03(correr_exp03(textos, "medgemma2:e4b" if modelo == "jev" else modelo, prompt, razonamiento)))
+        typer.echo(resumen03(correr_exp03(textos, "medgemma2:e4b" if modelo == "jev" else modelo, prompt or "v2", razonamiento)))
         return
     from tamizaje.experimentos import correr_exp01, resumen
     from tamizaje.lector_decision import LectorDecision
     est, h = _cargar(estudio)
-    if nombre == "exp-02":  # el sistema congelado: Jev con el prompt v3, como en `procesar`
+    if nombre == "exp-02":  # el asistente, como en `procesar`
         from tamizaje.experimento02 import correr_exp02, resumen as resumen02, revisar_privacidad
 
         previa = revisar_privacidad(conjunto, est.id)
@@ -250,7 +250,10 @@ def experimento(
         from tamizaje.modelo_local import cargar
 
         backend = cargar(modelo, dispositivo)
-    lector = LectorDecision(backend, prompt)
+    from tamizaje.experimentos import PREGUNTAS
+
+    prompt = prompt or "v3"
+    lector = LectorDecision(backend, PREGUNTAS[prompt], prompt)
     nombre_corrida = modelo if prompt == "v1" else f"{modelo}-{prompt}"
     typer.echo(resumen(correr_exp01(est, h, lector, nombre_corrida)))
 
