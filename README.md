@@ -2,7 +2,7 @@
 
 Lee una nota clínica, la compara con los criterios de un estudio y la clasifica como **posible candidato**, **no candidato** o **revisar**, con la cita literal que respalda cada criterio. Si la persona podría calificar, genera un aviso de 60 palabras o menos para el médico tratante. La decisión siempre es de las personas.
 
-Todos los datos son ficticios. El estudio EST-01 es un ejemplo del desafío, no un protocolo real.
+Todos los datos son ficticios. EST-01, el estudio de diabetes tipo 2 que entrega el desafío, no es un protocolo real.
 
 ```text
 $ uv run tamizaje procesar --estudio EST-01 --nota NOTA-035 --guardadas
@@ -20,18 +20,32 @@ Sin exclusión por: embarazo, función renal, insulina, otro estudio. Vea las ci
 Usted decide si conversa con el paciente.
 ```
 
-En este documento: [probarlo](#probarlo-sin-clave) · [usarlo](#usarlo-con-un-estudio) · [decisiones](#decisiones) · [resultados](#resultados) · [errores](#tres-errores-explicados) · [privacidad](#privacidad) · [costo](#costo) · [límites](#límites) · [uso de IA](#uso-de-ia). También hay un [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [spec](docs/spec-asistente-estudios.md).
+En este documento: [notas](#con-qué-notas-se-prueba) · [probarlo](#probarlo-sin-clave) · [usarlo](#usarlo-con-un-estudio) · [decisiones](#decisiones) · [resultados](#resultados) · [errores](#tres-errores-explicados) · [privacidad](#privacidad) · [costo](#costo) · [límites](#límites) · [uso de IA](#uso-de-ia). También hay un [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [spec](docs/spec-asistente-estudios.md).
+
+## Con qué notas se prueba
+
+El desafío entrega 60 notas, 30 de ellas con la respuesta correcta. Todas siguen la misma plantilla, y unas reglas simples aciertan las 30, así que no muestran cómo le iría al asistente con notas escritas de otra forma. Por eso se agregaron **50 notas propias, más difíciles** ([`datos_dificiles/`](datos_dificiles) y [`estudios_ficticios/`](estudios_ficticios)), también ficticias, escritas con IA ([detalle](#uso-de-ia)) y con su respuesta correcta. Traen, por ejemplo, edades abreviadas («41a»), insulina que usa un familiar o fechas incompletas.
+
+| Notas | Cantidad | Origen | Para qué | `--conjunto` |
+|---|---|---|---|---|
+| `NOTA-…` | 60 (30 con respuesta) | El desafío | Comprobar los criterios de aceptación | `oficial` |
+| `AJU-…` | 12 | Propias, para EST-01 | Desarrollar y corregir el asistente | `ajuste` |
+| `PRU-…` | 28 | Propias, para EST-01 | Evaluarlo con notas que no se habían visto | `prueba` |
+| `E2P-…` | 10 | Propias, para EST-02 | Ver si sirve para otro estudio | `prueba` |
+
+**EST-02** es un segundo estudio ficticio, de enfermedad renal crónica, escrito para este proyecto. No viene en el desafío.
 
 ## Probarlo sin clave
 
-Requiere [uv](https://docs.astral.sh/uv/). El repositorio trae las respuestas reales del modelo para sus notas, así que se puede repetir todo sin clave ni costo:
+Requiere [uv](https://docs.astral.sh/uv/). El asistente consulta a un modelo en la nube (Jev) que necesita una clave de API. El repositorio trae guardadas sus respuestas reales para las notas de la tabla, así que se puede probar sin clave ni costo:
 
 ```bash
 uv sync
 uv run tamizaje procesar --estudio EST-01 --todas --guardadas        # las 60 notas del desafío
-uv run tamizaje evaluar --estudio EST-01 --conjunto oficial          # contra las 30 etiquetadas
-uv run tamizaje evaluar --estudio EST-01 --conjunto prueba           # contra las 28 notas difíciles
-uv run pytest
+uv run tamizaje evaluar --estudio EST-01 --conjunto oficial          # aciertos en las 30 notas del desafío con respuesta
+uv run tamizaje evaluar --estudio EST-01 --conjunto prueba           # aciertos en las 28 notas propias de prueba
+uv run tamizaje evaluar --estudio EST-02 --conjunto prueba           # aciertos en las 10 notas del segundo estudio
+uv run pytest                                                        # pruebas automáticas del código
 ```
 
 La primera ejecución descarga de Hugging Face el modelo local que oculta los nombres; después no necesita conexión. Tarda entre 1,4 y 4 s por nota en CPU, según el equipo.
@@ -67,22 +81,23 @@ El recorrido de una nota: ocultar datos personales → numerar las oraciones →
 
 | Decisión | Por qué | Alternativa descartada |
 |---|---|---|
-| **Un modelo de decisión (Jev, de Typesafe)** responde preguntas cerradas: qué oración lo demuestra y qué dice, con una probabilidad | No redacta, así que no puede inventar una cita: el código copia la oración elegida | Un modelo generativo; modelos locales, que acertaron menos ([exp-01](experimentos/exp-01/resultado.md)) |
-| **Umbral por estudio:** 0,80, y 0,90 si la respuesta deja fuera a la persona | Ante la duda, «revisar» (R5). Un descarte no lo vuelve a mirar nadie, así que exige más seguridad | Aceptar siempre la respuesta más probable |
+| **Un modelo de decisión (Jev, de Typesafe)** responde preguntas cerradas: qué oración lo demuestra y qué dice, con una probabilidad | No redacta, así que no puede inventar una cita: el código copia la oración elegida | Un modelo generativo; modelos locales, que acertaron menos ([comparación](experimentos/exp-01/resultado.md)) |
+| **Umbral por estudio:** la respuesta vale si su probabilidad llega a 0,80, o a 0,90 si deja fuera a la persona; si no, el criterio queda «sin información» | Ante la duda, «revisar» (R5). Un descarte no lo vuelve a mirar nadie, así que exige más seguridad | Aceptar siempre la respuesta más probable |
 | **El código lee números y fechas** en la oración que eligió el modelo | Comparar 7,4 con 7,5 es aritmética, y una fecha que cruza el límite no se adivina | Que el modelo decida también los límites |
-| **Las reglas no deciden** | Solas no detectan ningún candidato en las notas difíciles, y combinadas con el modelo hicieron perder uno | Reglas y modelo juntos; reglas como respaldo sin conexión |
+| **Las reglas escritas a mano no deciden.** Eran la primera versión: buscaban términos, negaciones, números y fechas | Solas no detectan ningún candidato en las notas propias, y combinadas con el modelo hicieron perder uno | Reglas y modelo juntos; reglas como respaldo sin conexión |
 | **El estudio es un archivo YAML** con aprobación y hash | El equipo científico cambia criterios sin tocar código, y cada ficha indica con qué versión se evaluó | Criterios escritos en el código |
-| **Notas difíciles propias** | Las 30 oficiales salen de una plantilla y unas reglas simples las aciertan todas | Informar solo el resultado oficial |
 
 El diagnóstico se codifica con CIE-10 (E11), y el sexo biológico y el tipo de identificador, con las listas de la Norma N°231.
 
 ## Resultados
 
-**Métrica principal: candidatos perdidos**, porque un candidato nunca puede quedar como «no candidato» (R5). Le sigue «revisar» → candidato, que da por resuelto un dato que falta. El costo se mide en revisiones evitables. No se usa la exactitud por criterio como métrica principal: con exclusiones poco frecuentes, responder siempre «no» acierta casi todo.
+**Métrica principal: candidatos perdidos**, porque un candidato nunca puede quedar como «no candidato» (R5). Le sigue «revisar» → candidato, que da por resuelto un dato que falta. El costo se mide en revisiones evitables: personas que van a «revisar» aunque la nota alcanzaba para decidir. No se usa la exactitud por criterio como métrica principal: con exclusiones poco frecuentes, responder siempre «no» acierta casi todo.
 
 ### Asistente actual frente a la regla de palabras clave
 
-| | Oficiales (30) | Difíciles EST-01 (28) | Difíciles EST-02 (10) |
+«Palabras clave» es la regla simple que pide el desafío: busca los términos del estudio y una negación delante. «Solo reglas» es la primera versión del asistente, sin modelo.
+
+| | Del desafío, EST-01 (30) | Propias de prueba, EST-01 (28) | Propias de prueba, EST-02 (10) |
 |---|---|---|---|
 | **Asistente:** resultados correctos | **30/30** | **25/28** | **8/10** |
 | **Asistente:** candidatos perdidos | **0** | **0** | **0** |
@@ -92,18 +107,18 @@ El diagnóstico se codifica con CIE-10 (E11), y el sexo biológico y el tipo de 
 | Palabras clave: candidatos perdidos | 5 | 5 | 3 |
 | Solo reglas: resultados correctos | 30/30 | 14/28 | 3/10 |
 
-**Las cifras de las notas difíciles son optimistas:** el asistente se corrigió después de ver sus errores en ellas. En las 12 notas de ajuste, usadas para desarrollar, acierta 10. La medición sin ese sesgo es la siguiente.
+**Las cifras de las notas propias son optimistas:** el asistente se corrigió después de ver sus errores en ellas. En las 12 de ajuste acierta 10. La medición sin ese sesgo es la siguiente.
 
 ### La medición ciega
 
-Las notas difíciles cubren abreviaturas, negaciones, números engañosos, fechas, datos de otra persona, datos faltantes y datos personales. Ni el autor ni la sesión de IA que programaba las leyeron antes de la corrida. El sistema se congeló con la hipótesis ya escrita, y cada conjunto se corrió **una sola vez**, con la versión de ese momento.
+Una medición es ciega si quien construye el sistema no ha visto las notas. Las de prueba cubren abreviaturas, negaciones, números engañosos, fechas, datos de otra persona, datos faltantes y datos personales. Ni el autor ni la sesión de IA que programaba las leyeron antes de la corrida. El sistema se congeló con la hipótesis ya escrita, y cada conjunto se corrió **una sola vez**, con la versión de ese momento.
 
 | Corrida única | Correctos | Candidatos perdidos | «Revisar» → candidato | Palabras clave |
 |---|---|---|---|---|
 | EST-01, 28 notas ([detalle](experimentos/exp-02/resultado.md)) | **23/28** | 1 | 0 | 12/28 |
 | EST-02, 10 notas ([detalle](experimentos/exp-02/resultado-EST-02.md)) | **6/10** | 0 | 1 | 2/10 |
 
-Con 28 notas, el intervalo de confianza del 95 % va del 64 % al 92 %. EST-02, un estudio renal ficticio, corrió sin cambiar el código, pero no cumplió la meta fijada antes (7 de 10 y ningún error peligroso).
+Con 28 notas, el intervalo de confianza del 95 % va del 64 % al 92 %. EST-02 corrió sin cambiar el código, pero no cumplió la meta fijada antes (7 de 10 y ningún error peligroso).
 
 Esas corridas mostraron tres errores peligrosos, y cada uno llevó a un cambio de diseño:
 
@@ -117,9 +132,9 @@ El detalle por criterio y la curva de umbrales están en [umbrales y errores](ex
 
 ## Tres errores explicados
 
-Son errores del asistente actual. Los tres mandan a revisión a alguien que no lo necesitaba: cuestan tiempo, pero nadie queda descartado por error.
+Son errores del asistente actual en las notas propias; en las 30 del desafío no tiene ninguno. Los tres mandan a revisión a alguien que no lo necesitaba: cuestan tiempo, pero nadie queda descartado por error.
 
-1. **PRU-11: no lee la edad en «41a».** Embarazo solo aplica hasta los 50 años, y el código no reconoce esa abreviatura. El criterio queda «sin información», y una paciente embarazada, que debía salir «no candidato», va a revisión. Pasa lo mismo cuando la nota trae el año de nacimiento.
+1. **PRU-11: no lee la edad en «41a».** Embarazo solo aplica hasta los 50 años, y el código no reconoce esa abreviatura. El criterio queda «sin información», y una paciente embarazada, que debía salir «no candidato», va a revisión. Pasa algo parecido cuando la nota trae el año de nacimiento.
 2. **E2P-07: confunde «AINE» con el nombre de una persona.** El enmascarador lo tapa, y la última barrera bloquea el envío porque la palabra también está en los criterios del estudio. La nota queda sin evaluar.
 3. **AJU-08: duda porque la insulina es de la madre.** La nota dice «madre usuaria de insulina», y la lista de medicamentos del paciente no la incluye. El modelo responde «sin dato» con 0,57, y un candidato queda en revisión. Bajar el umbral no lo arregla: la respuesta elegida no es la correcta.
 
@@ -141,12 +156,12 @@ Son errores del asistente actual. Los tres mandan a revisión a alguien que no l
 | Estructurar un estudio, una vez | GPT-6 Luna | cerca de USD 0,001 |
 | Ocultar nombres | DeTars-PII, local | USD 0 |
 
-**Sin servicios pagados** funcionan las respuestas guardadas y la evaluación, pero no las notas nuevas. La mejor alternativa local probada, GLiDE-0.8B, acertó 5 de 12 notas de ajuste, frente a 10 de 12 de Jev.
+**Sin servicios pagados** funcionan las respuestas guardadas y la evaluación, pero no las notas nuevas. La mejor alternativa local probada, GLiDE-0.8B, acertó 5 de las 12 notas de ajuste, frente a 10 de 12 de Jev.
 
 ## Límites
 
 - **Las notas son inventadas:** muestran fallas ante dificultades conocidas, no el rendimiento en un hospital.
-- **Ya no quedan notas ciegas.** Para medir el asistente actual sin sesgo hacen falta notas nuevas, escritas aparte.
+- **Ya no quedan notas sin ver.** Para medir el asistente actual sin sesgo hacen falta notas nuevas, escritas aparte.
 - **Depende de un servicio externo:** sin conexión o sin clave no evalúa notas nuevas.
 - **El borrador del estudio puede traer errores graves.** En una corrida, GPT-6 Luna acertó 152 de 154 campos y aun así habría hecho perder 3 candidatos ([exp-03](experimentos/exp-03/resultado.md)). Por eso lo aprueba una persona.
 
@@ -158,7 +173,7 @@ Se trabajó con **Claude Code** en todo el proyecto. El autor eligió el problem
 |---|---|---|
 | Diseño y spec | Buscó modelos y enmascaradores, y redactó la spec | Propuso usar un modelo de decisión con enmascarado local, un motor que sirva para otros estudios y un umbral visible |
 | Código y pruebas | Los escribió | Pidió quitar la API, el respaldo con reglas y el código que no se usaba |
-| Notas difíciles | Sesiones aparte, sin ver el código, escribieron y revisaron las 38 notas de prueba y sus etiquetas | Aprobó las convenciones de etiquetado. **No revisó las notas una por una** |
+| Notas propias | Sesiones aparte, sin ver el código, escribieron y revisaron las 38 de prueba (28 de EST-01 y 10 de EST-02) y sus etiquetas | Aprobó las convenciones de etiquetado. **No revisó las notas una por una** |
 | Análisis de errores | Tras la prueba ciega, parchó las reglas hasta llegar a 28/28 | Advirtió que era sobreajuste y que las reglas quizá sobraban. La medición lo confirmó, y se cambió el diseño |
 | Borrador de estudios | GPT-6 Luna perdía 3 candidatos | Sospechó del prompt; al reescribirlo, bajó a 0 en esa corrida |
 
@@ -170,7 +185,7 @@ Dentro del producto hay tres modelos: Jev decide los criterios, DeTars-PII ocult
 |---|---|
 | `src/tamizaje/` | El asistente y la evaluación |
 | `estudios/`, `notas/` | Lo que se usa: estudios, notas y respuestas guardadas |
-| `datos_dificiles/`, `estudios_ficticios/` | Notas difíciles etiquetadas de EST-01 y EST-02 |
+| `datos_dificiles/`, `estudios_ficticios/` | Notas propias de EST-01 (ajuste y prueba) y de EST-02, con su respuesta correcta |
 | `experimentos/` | Hipótesis, corridas y resultados, incluidos los que fallaron |
 | `scripts/`, `tests/`, `docs/` | Mediciones, pruebas, spec y diagrama |
 
