@@ -23,10 +23,10 @@ Usted decide si conversa con el paciente.
 - **Qué comparé:** palabras clave, reglas escritas a mano, un modelo generativo médico, modelos de decisión locales y en la nube, y reglas combinadas con un modelo.
 - **Qué elegí:** un modelo de decisión que elige la frase y responde con una probabilidad. Si no está seguro, la nota va a revisión.
 - **Cómo le va:** en las 30 notas del desafío con respuesta, mi asistente acierta 30. El método simple de comparación que pide el desafío, buscar palabras clave, acierta 15 de esas mismas 30 y descarta por error a 5 de los 10 candidatos.
-- **Prueba más exigente:** agregué 50 notas ficticias más difíciles, porque las del desafío siguen una misma plantilla.
-- **Costo:** USD 0,00023 por nota. Ningún dato personal sale del equipo en las notas probadas.
+- **Prueba más exigente:** las notas del desafío siguen una misma plantilla, así que agregué 50 ficticias más difíciles: 12 para desarrollar y 38 para evaluar. La primera vez que mi asistente vio esas 38, acertó 29; palabras clave acertó 14.
+- **Costo:** USD 0,00023 por nota. En las notas probadas, ningún dato personal salió del equipo.
 
-Todos los datos son ficticios. Ver también el [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [especificación](docs/spec-asistente-estudios.md).
+EST-01 es el estudio de diabetes tipo 2 del desafío. Todos los datos son ficticios. Ver también el [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [especificación](docs/spec-asistente-estudios.md).
 
 ## Probarlo sin clave
 
@@ -35,8 +35,8 @@ Requiere [uv](https://docs.astral.sh/uv/). El modelo está en la nube y necesita
 ```bash
 uv sync
 uv run tamizaje procesar --estudio EST-01 --todas --guardadas        # evalúa las 60 notas del desafío
-uv run tamizaje evaluar --estudio EST-01 --conjunto oficial          # aciertos en las 30 del desafío con respuesta
-uv run tamizaje evaluar --estudio EST-01 --conjunto prueba           # aciertos en 28 de las notas que agregué
+uv run tamizaje evaluar --estudio EST-01 --conjunto oficial          # compara con la respuesta correcta: 30 notas del desafío
+uv run tamizaje evaluar --estudio EST-01 --conjunto prueba           # lo mismo con 28 de las notas que agregué
 uv run pytest                                                        # pruebas automáticas del código
 ```
 
@@ -50,25 +50,25 @@ La primera vez descarga el modelo local que oculta los nombres. Tarda entre 1,4 
 
 ### Los enfoques que comparé
 
-Todos leyeron las mismas 12 notas difíciles, con 84 criterios en total:
+Todos leyeron las mismas 12 notas difíciles. Cada nota tiene 7 criterios, así que hay 84 respuestas que comparar con la correcta. En esta tabla, cada modelo responde sin ayuda de las reglas:
 
-| Enfoque | Criterios correctos | Candidatos perdidos | «Revisar» que salió candidato | Qué aprendí |
+| Enfoque | Criterios correctos (de 84) | Candidatos descartados por error | Avisados como candidatos aunque faltaba un dato | Qué aprendí |
 |---|---|---|---|---|
 | Palabras clave (la regla simple) | 60 | 4 | 0 | No entiende números, fechas ni contexto |
 | Reglas escritas a mano | 65 | 0 | 0 | Demasiado prudentes: no reconocen a ningún candidato y casi todo va a revisión |
 | Modelo de decisión local: GLiDE-0.8B | 70 | 1 | 0 | Gratis y privado, pero acierta menos |
 | Modelo de decisión local: d1-2B | 72 | 2 | 1 | Más grande y no más seguro |
 | Modelo generativo médico local: MedGemma 2 4B | 78 | 0 | **3** | Lee bien, pero si un dato no aparece responde «no» en vez de «falta» |
-| Modelo de decisión en la nube: Jev | **79** | 0 | 1 | El mejor, y su probabilidad es confiable |
+| Modelo de decisión en la nube: Jev | **79** | 0 | 1 | El que más acierta, y la probabilidad que informa coincide con lo que acierta |
 
-Los modelos se compararon solos, con las mismas preguntas iniciales. Después mejoré la forma de usar Jev:
+Elegido Jev, mejoré las preguntas y probé dos formas de usarlo. Aquí se cuentan notas completas, no criterios:
 
-| Versión con Jev | 12 notas difíciles | 28 notas de prueba | Decisión |
+| Forma de usar Jev | Aciertos en las 12 notas para desarrollar | Aciertos en 28 notas para evaluar | Decisión |
 |---|---|---|---|
-| Combinado con las reglas | 10 correctas | 23 correctas, 1 candidato perdido | Descartada: una regla equivocada se impuso al modelo |
-| **Solo, con un mínimo de probabilidad** | 10 correctas | **24 correctas, 0 perdidos** | **Elegida** |
+| Combinado con las reglas | 10 | 23, con 1 candidato descartado por error | Descartada: una regla se equivocó y anuló la respuesta correcta de Jev |
+| **Sin reglas; si la probabilidad es baja, la nota va a revisión** | 10 | **24, sin candidatos descartados por error** | **Elegida** |
 
-Las 28 notas de prueba se usaron primero con la versión combinada; la elegida se midió después, con las mismas respuestas de Jev.
+Las 28 notas se evaluaron primero con la versión combinada. Al ver ese error probé la versión sin reglas, así que su 24 no es una medición con notas nuevas.
 
 También comparé [tres modelos para ocultar nombres](experimentos/enmascarador/resultado.md) y [cuatro para pasar los criterios de texto a un archivo](experimentos/exp-03/resultado.md). El detalle de los enfoques está en [exp-01](experimentos/exp-01/resultado.md) y [exp-02](experimentos/exp-02/resultado.md).
 
@@ -83,20 +83,22 @@ Ocultar datos personales → numerar las oraciones → preguntar al modelo por c
 
 ## Resultados
 
-La métrica principal es **candidatos perdidos**: personas que calificaban y quedaron como «no candidato». Es el error más grave, porque nadie las vuelve a revisar.
+Un **acierto** es una nota en que el resultado coincide con la respuesta correcta. El error más grave es **descartar a un candidato**: la persona calificaba, quedó como «no candidato» y nadie la vuelve a revisar. Por eso es la métrica principal.
 
-| Notas | Palabras clave | Asistente, primera vez que las vio | Asistente hoy |
+La tabla compara el método de palabras clave con mi asistente, en las mismas notas:
+
+| Notas | Palabras clave | Mi asistente, la primera vez que vio las notas | Mi asistente hoy |
 |---|---|---|---|
-| Desafío (30) | 15 correctas, 5 perdidos | — | **30 correctas, 0 perdidos** |
-| Agregadas para EST-01 (28) | 12 correctas, 5 perdidos | **23 correctas, 1 perdido** | 25 correctas, 0 perdidos |
-| Agregadas para un segundo estudio (10) | 2 correctas, 3 perdidos | **6 correctas, 0 perdidos** | 8 correctas, 0 perdidos |
+| 30 del desafío | 15 aciertos, 5 candidatos descartados | No aplica: se usaron para desarrollar | **30 aciertos, 0 descartados** |
+| 28 agregadas, mismo estudio | 12 aciertos, 5 candidatos descartados | **23 aciertos, 1 descartado** | 25 aciertos, 0 descartados |
+| 10 agregadas, otro estudio | 2 aciertos, 3 candidatos descartados | **6 aciertos, 0 descartados** | 8 aciertos, 0 descartados |
 
 **Qué concluir:**
 
-- **Con notas nuevas, lo esperable es la columna «primera vez»:** cerca de 8 de cada 10 en EST-01. La columna «hoy» es más alta porque corregí el asistente después de ver esos errores.
-- **Supera con claridad a las palabras clave** en los tres grupos.
-- **Sirve para otro estudio, pero necesita ajuste.** El segundo (EST-02, enfermedad renal, inventado para esta prueba) funcionó sin cambiar el código, pero quedó bajo la meta de 7 que había fijado. Además, un caso de «revisar» salió como candidato, error que ya corregí.
-- **Los errores que quedan son prudentes:** hoy todos mandan a revisión a alguien que no lo necesitaba.
+- **Con notas nuevas del mismo estudio, espero cerca de 8 aciertos de cada 10,** como la primera vez. La columna «hoy» es más alta porque corregí el asistente después de ver sus errores en esas notas.
+- **Mi asistente acierta más que las palabras clave** en los tres grupos de notas.
+- **Sirve para otro estudio, pero necesita ajuste.** El segundo (EST-02, enfermedad renal, inventado para esta prueba) funcionó sin cambiar el código, pero acertó 6 de 10 y mi meta era 7. Además, avisó como candidata a una persona a la que le faltaba un dato; ese error ya está corregido.
+- **Los errores que quedan cuestan tiempo, no candidatos:** en las 5 notas que hoy no acierta, manda a revisión un caso que se podía resolver con la nota.
 
 Los errores por criterio y el efecto de cambiar el mínimo de probabilidad están en [umbrales y errores](experimentos/exp-02/umbrales-y-errores.md).
 
@@ -108,7 +110,7 @@ Son del asistente actual, en las notas que agregué:
 2. **Confunde «AINE» con el nombre de una persona (E2P-07).** Lo oculta por privacidad, y la nota queda sin evaluar.
 3. **Duda porque la insulina es de la madre (AJU-08).** La nota dice «madre usuaria de insulina». El modelo no está seguro, y un candidato va a revisión.
 
-**Por qué la decisión no debe ser suya:** en otra nota, la primera versión descartó a un candidato porque su esposa usaba insulina. El médico que conoce al paciente lo nota de inmediato; el asistente solo ve lo escrito. Por eso muestra la frase y no decide.
+**Por qué la decisión final no debe ser del asistente:** en otra nota, una versión anterior descartó a un candidato porque su esposa usaba insulina. El médico que conoce al paciente lo nota de inmediato; el asistente solo ve lo escrito. Por eso muestra la frase y no decide.
 
 ## Privacidad
 
@@ -126,12 +128,12 @@ Son del asistente actual, en las notas que agregué:
 | Pasar los criterios de un estudio a un archivo, una vez | cerca de USD 0,001 |
 | Ocultar los nombres, en el equipo | USD 0 |
 
-Sin pagar se puede repetir la evaluación con las respuestas guardadas, pero no evaluar notas nuevas. La alternativa local (GLiDE-0.8B) acertó 5 de las 12 notas difíciles, frente a 10 de Jev.
+Sin pagar se puede repetir la evaluación con las respuestas guardadas, pero no evaluar notas nuevas. La alternativa local (GLiDE-0.8B) acertó 5 de las 12 notas para desarrollar; Jev acertó 10.
 
 ## Límites
 
 - **Las notas son inventadas.** Muestran dónde falla, no cómo le iría en un hospital.
-- **Son pocas.** Con 23 aciertos en 28 notas, el acierto real podría estar entre el 64 % y el 92 %.
+- **Son pocas.** Con 23 aciertos en 28 notas, el porcentaje real de aciertos podría estar entre el 64 % y el 92 %.
 - **Hacen falta notas nuevas** para medir la versión actual, porque ya se corrigió mirando estas.
 - **Depende de un servicio externo** para evaluar notas nuevas.
 - **El modelo puede equivocarse con una probabilidad alta,** y ahí nada lo frena.
@@ -144,8 +146,8 @@ Trabajé con **Claude Code** en todo el proyecto. Escribió el código, las prue
 |---|---|---|
 | Diseño | Buscó modelos y redactó la especificación | Propuse el modelo de decisión, ocultar los datos en el equipo y que sirviera para otros estudios |
 | Notas agregadas | Las escribió. Las 38 de evaluación, en sesiones que no veían el código | Aprobé cómo etiquetarlas. **No las revisé una por una** |
-| Errores | Ajustó las reglas hasta acertar 28 de 28 | Advertí que era sobreajuste y que las reglas quizá sobraban. Al medirlo, se confirmó y cambié el diseño |
-| Archivo del estudio | Un modelo proponía borradores que perdían 3 candidatos | Sospeché de las instrucciones. Al reescribirlas bajó a 0, aunque otra corrida volvió a fallar: por eso importa que lo apruebe una persona |
+| Errores | Después de ver los errores en las 28 notas, ajustó las reglas hasta acertarlas todas | Advertí que eso era sobreajuste y que las reglas quizá sobraban. Al medir sin ellas, no se descartó a ningún candidato, y las quité |
+| Archivo del estudio | Un modelo propuso un archivo que descartaba por error a 3 candidatos | Sospeché de las instrucciones que le dábamos. Al reescribirlas no descartó a ninguno, pero al repetir la prueba volvió a fallar. Por eso una persona debe aprobar el archivo |
 
 ## Usarlo con un estudio nuevo
 
