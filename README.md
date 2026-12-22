@@ -22,7 +22,7 @@ Usted decide si conversa con el paciente.
 
 - **Qué comparé:** palabras clave, reglas escritas a mano, un modelo generativo médico, modelos de decisión locales y en la nube, y reglas combinadas con un modelo.
 - **Qué elegí:** un modelo de decisión que elige la frase y responde con una probabilidad. Si no está seguro, la nota va a revisión.
-- **Cómo le va:** acierta las 30 notas etiquetadas del desafío sin perder candidatos. La regla de palabras clave acierta 15 y pierde 5 candidatos.
+- **Cómo le va:** en las 30 notas del desafío con respuesta, mi asistente acierta 30. El método simple de comparación que pide el desafío, buscar palabras clave, acierta 15 de esas mismas 30 y descarta por error a 5 de los 10 candidatos.
 - **Prueba más exigente:** agregué 50 notas ficticias más difíciles, porque las del desafío siguen una misma plantilla.
 - **Costo:** USD 0,00023 por nota. Ningún dato personal sale del equipo en las notas probadas.
 
