@@ -1,0 +1,15 @@
+{
+  "experimento": "exp-01",
+  "modelo": "medgemma2-4b-v3",
+  "backend": "ollama/medgemma2:e4b",
+  "estudio": "EST-01",
+  "estudio_hash": "c27aaa5f21f5b4d87bd97cadc9593877ed5fa0b3ad7ed5584bf415be62e73af1",
+  "umbrales": {
+    "general": 0.8,
+    "descarta": 0.9
+  },
+  "commit": "7b95485",
+  "inicio": "2026-12-22T00:33:59",
+  "dispositivo": "ollama",
+  "prompt": "v3"
+}

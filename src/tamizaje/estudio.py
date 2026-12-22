@@ -84,6 +84,11 @@ class Estudio(BaseModel):
     def criterio(self, criterio_id: str) -> Criterio:
         return next(c for c in self.criterios if c.id == criterio_id)
 
+    def terminos(self) -> frozenset[str]:
+        """Todas las expresiones del archivo, en minúsculas y con plural simple: no son nombres de personas."""
+        frases = [f for c in self.criterios for f in (*c.verificacion.terminos, *c.sinonimos, *(x for v in c.equivalentes.values() for x in v))]
+        return frozenset(f.lower() + s for f in frases for s in ("", "s"))
+
 
 class EstudioNoAprobado(Exception):
     pass

@@ -241,7 +241,7 @@ def experimento(
     estudio: Annotated[str, typer.Option(help="Id del estudio")] = "EST-01",
     razonamiento: Annotated[str, typer.Option(help="Solo exp-03 con openai/: none (por defecto, con temperatura 0), low, medium o high")] = "none",
     dispositivo: Annotated[str | None, typer.Option(help="cuda o cpu; por defecto, cuda si hay")] = None,
-    prompt: Annotated[str | None, typer.Option(help="Versión de las preguntas: v1, v2 o v3 (exp-01, por defecto v3); del prompt de estructurar: v1 o v2 (exp-03, por defecto v2)")] = None,
+    prompt: Annotated[str | None, typer.Option(help="Versión de las preguntas: v1 a v4 (exp-01, por defecto v3); del prompt de estructurar: v1 o v2 (exp-03, por defecto v2)")] = None,
     conjunto: Annotated[str, typer.Option(help="Solo exp-02: ajuste (probar el corredor) o prueba (una vez, congelado). EST-01 lee datos_dificiles/; otros estudios, estudios_ficticios/<id>/")] = "prueba",
 ):
     """Corre un experimento y guarda la corrida en experimentos/<nombre>/corridas/."""

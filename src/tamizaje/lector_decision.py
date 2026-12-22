@@ -67,10 +67,22 @@ def _rango_texto(c: Criterio) -> str:
     )
 
 
-def preguntas(estudio: Estudio, oraciones: list[Oracion]) -> dict:
+def _significados(c: Criterio) -> str:
+    """Lo que el archivo del estudio sabe y el texto del criterio no dice: expresiones equivalentes y la convención de
+    la lista de medicamentos."""
+    partes = []
+    for estado, respuesta in (("cumple", "sí"), ("no_cumple", "no")):
+        if frases := c.equivalentes.get(estado):
+            partes.append(f"Dicho del paciente y sin negarlo, equivale a «{respuesta}»: {', '.join(frases)}.")
+    if c.verificacion.lista_de_medicamentos:
+        partes.append("Si la nota trae la lista de medicamentos del paciente y no aparece en ella, la respuesta es «no».")
+    return "".join(" " + p for p in partes)
+
+
+def preguntas(estudio: Estudio, oraciones: list[Oracion], significados: bool = True) -> dict:
     """Dos preguntas por criterio: qué oración trae el dato y qué dice. La de estado se usa en las clases numéricas
     solo cuando el código no puede leer el valor. Lleva la fecha de referencia, los plazos ya calculados, los términos
-    (pueden venir abreviados) y las aclaraciones del estudio."""
+    (pueden venir abreviados), las aclaraciones y los significados que da el estudio. `significados=False` es la v3."""
     opciones = {o.id: o.enmascarada for o in oraciones} | {OTRA: "Ninguna oración trata este criterio del paciente."}
     q = {}
     for c in estudio.criterios:
@@ -79,6 +91,8 @@ def preguntas(estudio: Estudio, oraciones: list[Oracion]) -> dict:
         contexto = contexto_criterio(estudio, c)
         if c.verificacion.clase == "rango_numerico":
             contexto += " " + _rango_texto(c)
+        if significados:
+            contexto += _significados(c)
         q[f"{c.id}__oracion"] = {
             "type": "choice",
             "instructions": f"{contexto} ¿Qué oración trae la información del paciente para decidir este criterio? "
@@ -134,7 +148,7 @@ def interpretar(estudio: Estudio, oraciones: list[Oracion], respuestas: dict) ->
 class LectorDecision:
     """Callable que `nucleo.evaluar_nota` usa como `lector_modelo`."""
 
-    def __init__(self, backend: Backend, preguntas=preguntas, version: str = "v3"):
+    def __init__(self, backend: Backend, preguntas=preguntas, version: str = "v4"):
         """`preguntas` y `version` solo cambian en exp-01, que compara versiones anteriores de las preguntas."""
         self.backend = backend
         self._preguntas = preguntas

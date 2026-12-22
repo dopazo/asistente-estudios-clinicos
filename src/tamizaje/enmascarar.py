@@ -47,11 +47,12 @@ def _nombres_modelo(texto: str) -> tuple[tuple[int, int], ...]:
     return tuple((e["start"], e["end"]) for e in modelo_nombres().detect(texto) if e["category"] == "PERSON")
 
 
-def tramos(texto: str) -> list[Tramo]:
-    """Posiciones de los datos personales del texto, sin solaparse."""
+def tramos(texto: str, terminos: frozenset[str] = frozenset()) -> list[Tramo]:
+    """Posiciones de los datos personales del texto, sin solaparse. `terminos`: los del archivo aprobado del estudio,
+    en minúsculas; una detección de nombre que coincide completa con uno de ellos («AINE») no es una persona."""
     crudos: list[Tramo] = [(m.start(), m.end(), marca) for patron, marca in REGEX for m in patron.finditer(texto)]
-    crudos += [(m.start(), m.end(), "[NOMBRE]") for m in NOMBRE_HEURISTICO.finditer(texto)]
-    crudos += [(a, b, "[NOMBRE]") for a, b in _nombres_modelo(texto)]
+    nombres = [(m.start(), m.end()) for m in NOMBRE_HEURISTICO.finditer(texto)] + list(_nombres_modelo(texto))
+    crudos += [(a, b, "[NOMBRE]") for a, b in nombres if texto[a:b].strip().lower() not in terminos]
     unidos: list[Tramo] = []
     for a, b, marca in sorted(crudos, key=lambda t: (t[0], -t[1])):  # el más largo manda: RUT antes que teléfono
         if unidos and a < unidos[-1][1]:

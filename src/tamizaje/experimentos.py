@@ -10,6 +10,7 @@ de ajuste. Entre los que cumplen se elige el más liviano. Las notas de prueba n
 
 import csv
 import json
+from functools import partial
 import re
 import subprocess
 import time
@@ -273,4 +274,4 @@ def preguntas_v2(estudio: Estudio, oraciones: list[Oracion]) -> dict:
     return q
 
 
-PREGUNTAS = {"v1": preguntas_v1, "v2": preguntas_v2, "v3": preguntas}
+PREGUNTAS = {"v1": preguntas_v1, "v2": preguntas_v2, "v3": partial(preguntas, significados=False), "v4": preguntas}

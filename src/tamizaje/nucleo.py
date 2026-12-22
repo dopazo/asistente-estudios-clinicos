@@ -11,6 +11,8 @@ from tamizaje.lector_reglas import leer_nota, normalizar, patron
 from tamizaje.modelos import CriterioEvaluado, Ficha, Lectura, Nota, Oracion
 from tamizaje.oraciones import dividir
 
+SIN_EDAD = "sin edad"
+
 
 def _aplica(c: Criterio, nota: Nota, oraciones: list[Oracion], edad: Lectura | None) -> Decision | None:
     """None si el criterio aplica; si no, el estado que corresponde (no_aplica o sin_info)."""
@@ -29,7 +31,7 @@ def _aplica(c: Criterio, nota: Nota, oraciones: list[Oracion], edad: Lectura | N
         return Decision("no_aplica", None, "no_aplica")
     if regla.edad_maxima is not None:
         if edad is None or edad.valor is None:
-            return Decision("sin_info", None, "sin_dato", duda=True, valor="sin edad")
+            return Decision("sin_info", None, "sin_dato", duda=True, valor=SIN_EDAD)
         if float(edad.valor.replace(",", ".")) > regla.edad_maxima:
             return Decision("no_aplica", edad.oracion, "no_aplica", valor=edad.valor)
     return None
@@ -48,7 +50,7 @@ def evaluar_nota(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo=
     solo cuentan los números y fechas que lee en la oración que eligió el modelo, y la edad para los criterios que
     dependen de ella. Sin `lector_modelo` es S2, el sistema de comparación con solo reglas. `decidir` permite a los
     experimentos probar otra regla de decisión con la misma firma que `fusion_s3`."""
-    ts = tramos(nota.texto)  # una sola pasada del detector por nota
+    ts = tramos(nota.texto, estudio.terminos())  # una sola pasada del detector por nota
     datos_personales = detectar(nota.texto, ts)
     oraciones = dividir(nota.texto, ts)
     nota_enmascarada = enmascarar(nota.texto, ts)  # R6: lo que el asistente procesa y muestra
@@ -68,7 +70,10 @@ def evaluar_nota(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo=
             decision = decide_modelo(c, modelo.get(c.id), estudio.umbrales, valor=reglas[c.id].valor)
         else:
             decision = decide_reglas(c, reglas[c.id])
-        decisiones[c.id] = _aplica(c, nota, oraciones, edad) or decision
+        no_aplica = _aplica(c, nota, oraciones, edad)
+        if no_aplica and no_aplica.valor == SIN_EDAD and lector_modelo and not decidir and decision.estado != "sin_info":
+            no_aplica = None  # el código no leyó la edad, pero el modelo respondió con probabilidad suficiente
+        decisiones[c.id] = no_aplica or decision
 
     criterios = []
     for c in estudio.criterios:

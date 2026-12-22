@@ -168,3 +168,24 @@ El autor elige **Jev** (`jev-1.16.0`, en la nube) como modelo de decisión del a
 - **GLiDE-0.8B como alternativa local:** sin costo y sin enviar nada afuera, con peor resultado (5/12). Sirve a quien deba funcionar sin servicios pagados.
 - **Cautela:** las correcciones se hallaron mirando las 12 notas de ajuste, así que estas cifras están infladas. La medición principal será con las 28 notas de prueba, aún no ejecutada.
 - **Pendiente anterior:** «Integrar GLiDE-0.8B en `tamizaje procesar`» queda sin efecto; se integró Jev.
+
+## MedGemma 2 4B con las preguntas v3 (corrida `medgemma2-4b-v3-20261222-003359`, 22-12-2026)
+
+La primera corrida usó las preguntas v1. Como el error de MedGemma podía venir de ellas, se repitió con las v3 ([hipótesis previa](hipotesis-medgemma-v3.md)). Los dos modelos responden solos, sin reglas ni mínimo de probabilidad:
+
+| 42 notas (30 del desafío y 12 de ajuste) | MedGemma v1 | MedGemma v3 | Jev v3 |
+|---|---|---|---|
+| Aciertos | 32 | 34 | **39** |
+| Criterios de ajuste correctos | 78/84 | 79/84 | **81/84** |
+| Candidatos descartados por error | 1 | 1 | **0** |
+| «Revisar» → candidato | 6 | 5 | **1** |
+
+**Se cumple la predicción: mejora, pero no llega a 0.** Parte del problema sí era la pregunta: NOTA-015 y NOTA-019 pasan a «sin dato». Lo que queda no se explica por ella:
+
+- **Valores que cambian en el tiempo o se contradicen:** en AJU-06 la HbA1c era 8,8 % en marzo y 7,1 % en noviembre. La pregunta pide la más reciente, y respondió «cumple» con 0,999. En AJU-10 hay dos valores y no se sabe cuál vale; respondió «cumple» con 0,977.
+- **Plazos:** en NOTA-052 el estudio terminó en enero de 2025, fuera de los 6 meses. Lo contó como participación reciente (0,82) y descartó a una candidata.
+- **Datos que faltan:** NOTA-017 y AJU-11 siguen en «no» para embarazo, con más de 0,99.
+
+**Por qué importa:** varios errores tienen una probabilidad mayor que el mínimo de 0,80 o 0,90, así que mandar a revisión las respuestas inseguras no los detiene.
+
+**Límites de la comparación:** las preguntas v3 se ajustaron con Jev, lo que lo favorece. A MedGemma se le pidió una sola letra, sin razonar antes; con razonamiento podría responder mejor. El tiempo de esta corrida (16 s por nota) no es comparable, porque el equipo ejecutaba otras tareas.

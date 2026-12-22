@@ -315,3 +315,55 @@ def test_exp02_carpeta_por_estudio():
 
     assert carpeta_conjunto("EST-01", "prueba") == RAIZ / "datos_dificiles" / "prueba"
     assert carpeta_conjunto("EST-02", "prueba") == RAIZ / "estudios_ficticios" / "EST-02" / "prueba"
+
+
+# --- Un ciclo más con Jev (exp-04) ---------------------------------------------------------------
+
+
+class _Fijo:
+    """Responde siempre lo mismo: `estados` por criterio; el resto, «no» o la primera oración."""
+
+    nombre = "fijo"
+
+    def __init__(self, **estados):
+        self.estados = estados
+
+    def decidir(self, estado, preguntas):
+        salida = {}
+        for q in preguntas:
+            criterio, tipo = q.rsplit("__", 1)
+            salida[q] = {"O01": 1.0} if tipo == "oracion" else {self.estados.get(criterio, ("no", 1.0))[0]: self.estados.get(criterio, ("no", 1.0))[1]}
+        return salida
+
+
+@pytest.mark.parametrize(
+    ("respuesta", "esperado"),
+    [(("no", 0.95), "no_cumple"), (("si", 0.95), "cumple"), (("si", 0.85), "sin_info"), (("sin_dato", 0.99), "sin_info")],
+)
+def test_sin_edad_legible_vale_la_respuesta_segura_del_modelo(estudio_aprobado, notas, respuesta, esperado):
+    from tamizaje.lector_decision import LectorDecision
+
+    est, h = estudio_aprobado
+    nota = notas["NOTA-003"].model_copy(update={"sexo_biologico": "2", "texto": "Pcte de 47a en control por diabetes."})
+    ficha = evaluar_nota(est, h, nota, lector_modelo=LectorDecision(_Fijo(embarazo=respuesta)))
+    assert next(c for c in ficha.criterios if c.criterio == "embarazo").estado == esperado
+
+
+def test_un_termino_del_estudio_no_se_oculta_como_nombre(monkeypatch):
+    from tamizaje import enmascarar
+
+    texto = "Consulta por AINE y viene con Rosa."
+    monkeypatch.setattr(enmascarar, "_nombres_modelo", lambda t: ((13, 17), (30, 34)))
+    assert enmascarar.enmascarar(texto, enmascarar.tramos(texto)) == "Consulta por [NOMBRE] y viene con [NOMBRE]."
+    est, _ = cargar_estudio(ruta_estudio("EST-02"))
+    assert enmascarar.enmascarar(texto, enmascarar.tramos(texto, est.terminos())) == "Consulta por AINE y viene con [NOMBRE]."
+
+
+def test_las_preguntas_llevan_los_significados_del_estudio(estudio_aprobado):
+    from tamizaje.lector_decision import preguntas
+
+    est, _ = estudio_aprobado
+    q = preguntas(est, dividir("Paciente de 50 años."))
+    assert "equivale a «sí»: ERC etapa 4" in q["renal__estado"]["instructions"]
+    assert "lista de medicamentos" in q["insulina__estado"]["instructions"]
+    assert "lista de medicamentos" not in q["edad__estado"]["instructions"]

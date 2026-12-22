@@ -82,7 +82,7 @@ def clave_solicitud(estado: str, preguntas: dict) -> str:
 
 
 class JevGuardado:
-    """Respuestas reales de Jev, guardadas con `scripts/guardar_respuestas.py`: permite probar sin clave ni costo.
+    """Respuestas reales de Jev, guardadas con `scripts/ciclo_jev.py`: permite probar sin clave ni costo.
     Solo sirve para esas notas con esos estudios; cualquier otra solicitud falla y la nota queda sin evaluar."""
 
     nombre = "typesafe/jev-1.16.0 (respuestas guardadas)"

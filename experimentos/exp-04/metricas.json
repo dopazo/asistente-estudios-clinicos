@@ -1,0 +1,91 @@
+{
+  "v3": {
+    "EST-01 oficial": {
+      "aciertos": "30/30",
+      "criterios": "210/210",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": []
+    },
+    "EST-01 ajuste": {
+      "aciertos": "10/12",
+      "criterios": "82/84",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": [
+        "AJU-02 renal: cumple → sin_info",
+        "AJU-02 resultado: no_candidato → revisar",
+        "AJU-08 insulina: no_cumple → sin_info",
+        "AJU-08 resultado: candidato → revisar"
+      ]
+    },
+    "EST-01 prueba": {
+      "aciertos": "28/28",
+      "criterios": "193/196",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": [
+        "PRU-12 embarazo: no_aplica → no_cumple",
+        "PRU-21 otro_estudio: cumple → sin_info",
+        "PRU-22 embarazo: no_aplica → no_cumple"
+      ]
+    },
+    "EST-02 prueba": {
+      "aciertos": "9/10",
+      "criterios": "68/70",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": [
+        "E2P-05 embarazo: no_aplica → no_cumple",
+        "E2P-06 vfg: no_cumple → sin_info",
+        "E2P-06 resultado: no_candidato → revisar"
+      ]
+    },
+    "consultas_nuevas": 1,
+    "tokens_entrada": 5343
+  },
+  "v4": {
+    "EST-01 oficial": {
+      "aciertos": "30/30",
+      "criterios": "210/210",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": []
+    },
+    "EST-01 ajuste": {
+      "aciertos": "12/12",
+      "criterios": "84/84",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": []
+    },
+    "EST-01 prueba": {
+      "aciertos": "28/28",
+      "criterios": "193/196",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": [
+        "PRU-12 embarazo: no_aplica → no_cumple",
+        "PRU-21 otro_estudio: cumple → sin_info",
+        "PRU-22 embarazo: no_aplica → no_cumple"
+      ]
+    },
+    "EST-02 prueba": {
+      "aciertos": "8/10",
+      "criterios": "65/70",
+      "candidatos_descartados": 0,
+      "revisar_a_candidato": 0,
+      "errores": [
+        "E2P-04 expectativa_vida: no_cumple → sin_info",
+        "E2P-04 resultado: candidato → revisar",
+        "E2P-05 vfg: cumple → sin_info",
+        "E2P-05 embarazo: no_aplica → no_cumple",
+        "E2P-06 vfg: no_cumple → sin_info",
+        "E2P-06 resultado: no_candidato → revisar",
+        "E2P-07 dialisis_trasplante: sin_info → no_cumple"
+      ]
+    },
+    "consultas_nuevas": 110,
+    "tokens_entrada": 635080
+  }
+}

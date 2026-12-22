@@ -24,7 +24,7 @@ Usted decide si conversa con el paciente.
 - **Qué elegí:** un modelo de decisión que elige la frase y responde con una probabilidad. Si no está seguro, la nota va a revisión.
 - **Cómo le va:** en las 30 notas del desafío con respuesta, mi asistente acierta 30. El método simple de comparación que pide el desafío, buscar palabras clave, acierta 15 de esas mismas 30 y descarta por error a 5 de los 10 candidatos.
 - **Prueba más exigente:** las notas del desafío siguen una misma plantilla, así que agregué 50 ficticias más difíciles: 12 para desarrollar y 38 para evaluar. La primera vez que mi asistente vio esas 38, acertó 29; palabras clave acertó 14.
-- **Costo:** USD 0,00023 por nota. En las notas probadas, ningún dato personal salió del equipo.
+- **Costo:** USD 0,00024 por nota. En las notas probadas, ningún dato personal salió del equipo.
 
 EST-01 es el estudio de diabetes tipo 2 del desafío. Todos los datos son ficticios. Ver también el [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [especificación](docs/spec-asistente-estudios.md).
 
@@ -52,23 +52,23 @@ La primera vez descarga el modelo local que oculta los nombres. Tarda entre 1,4 
 
 Todos leyeron las mismas 12 notas difíciles. Cada nota tiene 7 criterios, así que hay 84 respuestas que comparar con la correcta. En esta tabla, cada modelo responde sin ayuda de las reglas:
 
-| Enfoque | Criterios correctos (de 84) | Candidatos descartados por error | Avisados como candidatos aunque faltaba un dato | Qué aprendí |
+| Enfoque | Criterios correctos (de 84) | Candidatos descartados por error | Avisados como candidatos aunque faltaba un dato | Aprendizaje |
 |---|---|---|---|---|
 | Palabras clave (la regla simple) | 60 | 4 | 0 | No entiende números, fechas ni contexto |
 | Reglas escritas a mano | 65 | 0 | 0 | Demasiado prudentes: no reconocen a ningún candidato y casi todo va a revisión |
 | Modelo de decisión local: GLiDE-0.8B | 70 | 1 | 0 | Gratis y privado, pero acierta menos |
 | Modelo de decisión local: d1-2B | 72 | 2 | 1 | Más grande y no más seguro |
-| Modelo generativo médico local: MedGemma 2 4B | 78 | 0 | **3** | Lee bien, pero si un dato no aparece responde «no» en vez de «falta» |
+| Modelo generativo médico local: MedGemma 2 4B | 78 | 0 | **3** | Lee casi tan bien como Jev, pero se equivoca muy seguro con fechas y valores contradictorios |
 | Modelo de decisión en la nube: Jev | **79** | 0 | 1 | El que más acierta, y la probabilidad que informa coincide con lo que acierta |
 
-Elegido Jev, mejoré las preguntas y probé dos formas de usarlo. Aquí se cuentan notas completas, no criterios:
+Elegido Jev, probé dos formas de usarlo. Aquí se cuentan notas completas, no criterios:
 
 | Forma de usar Jev | Aciertos en las 12 notas para desarrollar | Aciertos en 28 notas para evaluar | Decisión |
 |---|---|---|---|
 | Combinado con las reglas | 10 | 23, con 1 candidato descartado por error | Descartada: una regla se equivocó y anuló la respuesta correcta de Jev |
 | **Sin reglas; si la probabilidad es baja, la nota va a revisión** | 10 | **24, sin candidatos descartados por error** | **Elegida** |
 
-Las 28 notas se evaluaron primero con la versión combinada. Al ver ese error probé la versión sin reglas, así que su 24 no es una medición con notas nuevas.
+La versión sin reglas se probó después de ver el error de la otra, en las mismas notas. Luego corregí los errores que quedaban en [un último ciclo](experimentos/exp-04/resultado.md).
 
 También comparé [tres modelos para ocultar nombres](experimentos/enmascarador/resultado.md) y [cuatro para pasar los criterios de texto a un archivo](experimentos/exp-03/resultado.md). El detalle de los enfoques está en [exp-01](experimentos/exp-01/resultado.md) y [exp-02](experimentos/exp-02/resultado.md).
 
@@ -90,27 +90,25 @@ La tabla compara el método de palabras clave con mi asistente, en las mismas no
 | Notas | Palabras clave | Mi asistente, la primera vez que vio las notas | Mi asistente hoy |
 |---|---|---|---|
 | 30 del desafío | 15 aciertos, 5 candidatos descartados | No aplica: se usaron para desarrollar | **30 aciertos, 0 descartados** |
-| 28 agregadas, mismo estudio | 12 aciertos, 5 candidatos descartados | **23 aciertos, 1 descartado** | 25 aciertos, 0 descartados |
+| 28 agregadas, mismo estudio | 12 aciertos, 5 candidatos descartados | **23 aciertos, 1 descartado** | 28 aciertos, 0 descartados |
 | 10 agregadas, otro estudio | 2 aciertos, 3 candidatos descartados | **6 aciertos, 0 descartados** | 8 aciertos, 0 descartados |
 
 **Qué concluir:**
 
-- **Con notas nuevas del mismo estudio, espero cerca de 8 aciertos de cada 10,** como la primera vez. La columna «hoy» es más alta porque corregí el asistente después de ver sus errores en esas notas.
+- **Con notas nuevas del mismo estudio, espero cerca de 8 aciertos de cada 10,** como la primera vez. La columna «hoy» no sirve para estimarlo: corregí el asistente viendo sus errores en esas mismas notas.
 - **Mi asistente acierta más que las palabras clave** en los tres grupos de notas.
 - **Sirve para otro estudio, pero necesita ajuste.** El segundo (EST-02, enfermedad renal, inventado para esta prueba) funcionó sin cambiar el código, pero acertó 6 de 10 y mi meta era 7. Además, avisó como candidata a una persona a la que le faltaba un dato; ese error ya está corregido.
-- **Los errores que quedan cuestan tiempo, no candidatos:** en las 5 notas que hoy no acierta, manda a revisión un caso que se podía resolver con la nota.
+- **Los errores que quedan cuestan tiempo, no candidatos:** en las 2 notas que hoy no acierta, manda a revisión un caso que se podía resolver con la nota.
 
 Los errores por criterio y el efecto de cambiar el mínimo de probabilidad están en [umbrales y errores](experimentos/exp-02/umbrales-y-errores.md).
 
 ## Tres errores explicados
 
-Son del asistente actual, en las notas que agregué:
+1. **Atribuyó al paciente la insulina de su esposa (PRU-02, corregido).** La nota dice «viene con su señora, usuaria de insulina». Una regla escrita a mano vio la palabra «insulina» y descartó a un candidato, aunque Jev había respondido bien. Es el error más grave que encontré, y por eso quité las reglas.
+2. **Duda con varias mediciones (E2P-06, vigente).** La nota trae tres valores de función renal, de 2024, marzo y noviembre de 2026. Vale el último, pero Jev reparte su probabilidad entre dos frases y la nota va a revisión.
+3. **Duda con una frase indirecta (E2P-04, vigente).** Hay que saber si la expectativa de vida es menor a un año, y la nota solo dice «pronóstico favorable». Jev responde bien, pero con 0,77 de probabilidad; el mínimo es 0,80, y un candidato va a revisión.
 
-1. **No lee la edad en «41a» (PRU-11).** Embarazo solo aplica hasta los 50 años. Sin la edad, el criterio queda «sin información», y una paciente embarazada va a revisión en vez de quedar como «no candidato».
-2. **Confunde «AINE» con el nombre de una persona (E2P-07).** Lo oculta por privacidad, y la nota queda sin evaluar.
-3. **Duda porque la insulina es de la madre (AJU-08).** La nota dice «madre usuaria de insulina». El modelo no está seguro, y un candidato va a revisión.
-
-**Por qué la decisión final no debe ser del asistente:** en otra nota, una versión anterior descartó a un candidato porque su esposa usaba insulina. El médico que conoce al paciente lo nota de inmediato; el asistente solo ve lo escrito. Por eso muestra la frase y no decide.
+**Por qué la decisión final no debe ser del asistente:** en el primer caso, el médico que conoce al paciente nota el error de inmediato. El asistente solo ve lo escrito, y también puede equivocarse con una probabilidad alta. Por eso muestra la frase y no decide.
 
 ## Privacidad
 
@@ -124,7 +122,7 @@ Son del asistente actual, en las notas que agregué:
 
 | Uso | Costo |
 |---|---|
-| Evaluar una nota con Jev | USD 0,00023 (unos USD 0,23 por cada 1.000) |
+| Evaluar una nota con Jev | USD 0,00024 (unos USD 0,24 por cada 1.000) |
 | Pasar los criterios de un estudio a un archivo, una vez | cerca de USD 0,001 |
 | Ocultar los nombres, en el equipo | USD 0 |
 

@@ -15,7 +15,7 @@ from tamizaje import RAIZ
 from tamizaje.datos import leer_etiquetas, leer_notas
 from tamizaje.estudio import cargar_estudio, ruta_estudio
 from tamizaje.evaluar import metricas, resultados_correctos
-from tamizaje.experimentos import PRECIO_USD_POR_MILLON, _commit
+from tamizaje.experimentos import PREGUNTAS, PRECIO_USD_POR_MILLON, _commit
 from tamizaje.lector_decision import LectorDecision
 from tamizaje.modelo_nube import Jev
 from tamizaje.experimento02 import REINTENTOS, evaluar_con_respaldo
@@ -55,7 +55,7 @@ def main():
     load_dotenv(RAIZ / ".env")
     jev = Jev()
     grab = Grabadora(jev)
-    lector = LectorDecision(grab)
+    lector = LectorDecision(grab, PREGUNTAS["v3"], "v3")
     carpeta = RAIZ / "experimentos/exp-02/corridas" / f"aclaraciones-{datetime.now():%Y%m%d-%H%M%S}"
     carpeta.mkdir(parents=True)
     hashes, resumen, n_total = {}, {}, 0
