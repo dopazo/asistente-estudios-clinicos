@@ -87,20 +87,31 @@ Un **acierto** es una nota en que el resultado coincide con la respuesta correct
 
 La tabla compara el método de palabras clave con mi asistente, en las mismas notas:
 
-| Notas | Palabras clave | Mi asistente, la primera vez que vio las notas | Mi asistente hoy |
-|---|---|---|---|
-| 30 del desafío | 15 aciertos, 5 candidatos descartados | No aplica: se usaron para desarrollar | **30 aciertos, 0 descartados** |
-| 28 agregadas, mismo estudio | 12 aciertos, 5 candidatos descartados | **23 aciertos, 1 descartado** | 28 aciertos, 0 descartados |
-| 10 agregadas, otro estudio | 2 aciertos, 3 candidatos descartados | **6 aciertos, 0 descartados** | 8 aciertos, 0 descartados |
+| Notas | Palabras clave | Mi asistente |
+|---|---|---|
+| 30 del desafío | 15 aciertos, 5 candidatos descartados | **30 aciertos, 0 descartados** |
+| 28 agregadas, mismo estudio | 12 aciertos, 5 candidatos descartados | **28 aciertos, 0 descartados** |
+| 10 agregadas, otro estudio | 2 aciertos, 3 candidatos descartados | **8 aciertos, 0 descartados** |
 
 **Qué concluir:**
 
-- **Con notas nuevas del mismo estudio, espero cerca de 8 aciertos de cada 10,** como la primera vez. La columna «hoy» no sirve para estimarlo: corregí el asistente viendo sus errores en esas mismas notas.
+- **Con notas nuevas del mismo estudio, espero cerca de 8 aciertos de cada 10, no 28 de 28.** La primera vez que vio esas 28 notas acertó 23 y descartó por error a 1 candidato; después lo corregí mirando esos errores.
 - **Mi asistente acierta más que las palabras clave** en los tres grupos de notas.
-- **Sirve para otro estudio, pero necesita ajuste.** El segundo (EST-02, enfermedad renal, inventado para esta prueba) funcionó sin cambiar el código, pero acertó 6 de 10 y mi meta era 7. Además, avisó como candidata a una persona a la que le faltaba un dato; ese error ya está corregido.
-- **Los errores que quedan cuestan tiempo, no candidatos:** en las 2 notas que hoy no acierta, manda a revisión un caso que se podía resolver con la nota.
+- **Sirve para otro estudio, pero necesita ajuste.** El segundo (EST-02, enfermedad renal, inventado para esta prueba) funcionó sin cambiar el código, pero la primera vez acertó 6 de 10 y mi meta era 7. Además, avisó como candidata a una persona a la que le faltaba un dato; ese error ya está corregido.
+- **Los errores que quedan cuestan tiempo, no candidatos:** en las 2 notas que no acierta, manda a revisión un caso que se podía resolver con la nota.
 
-Los errores por criterio y el efecto de cambiar el mínimo de probabilidad están en [umbrales y errores](experimentos/exp-02/umbrales-y-errores.md).
+### Errores por criterio
+
+En las 28 notas agregadas para el estudio del desafío, cada criterio se responde 28 veces. Edad, diagnóstico y función renal no tuvieron errores; los demás:
+
+| Criterio | Errores la primera vez | Errores hoy | Causa principal |
+|---|---|---|---|
+| Embarazo | 3 | 2 | El código no siempre logra leer la edad, por ejemplo «41a» o el año de nacimiento. Hoy ya no cambia el resultado de la nota |
+| HbA1c | 2 | 0 | Leía la fecha del examen, o un valor antiguo, como si fuera el valor actual |
+| Insulina | 1 | 0 | La usaba la esposa, no el paciente |
+| Otro estudio clínico | 0 | 1 | Jev acierta, pero sin la seguridad que se exige para descartar |
+
+El detalle del segundo estudio y el efecto de cambiar el mínimo de probabilidad están en [umbrales y errores](experimentos/exp-02/umbrales-y-errores.md).
 
 ## Tres errores explicados
 
@@ -143,7 +154,7 @@ Trabajé con **Claude Code** en todo el proyecto. Escribió el código, las prue
 | Parte | Qué hizo la IA | Qué decidí o corregí |
 |---|---|---|
 | Diseño | Buscó modelos y redactó la especificación | Propuse el modelo de decisión, ocultar los datos en el equipo y que sirviera para otros estudios |
-| Notas agregadas | Las escribió. Las 38 de evaluación, en sesiones que no veían el código | Aprobé cómo etiquetarlas. **No las revisé una por una** |
+| Notas agregadas | Las escribió. Las 38 de evaluación, en sesiones que no veían el código | Aprobé cómo etiquetarlas. No las revisé una por una. |
 | Errores | Después de ver los errores en las 28 notas, ajustó las reglas hasta acertarlas todas | Advertí que eso era sobreajuste y que las reglas quizá sobraban. Al medir sin ellas, no se descartó a ningún candidato, y las quité |
 | Archivo del estudio | Un modelo propuso un archivo que descartaba por error a 3 candidatos | Sospeché de las instrucciones que le dábamos. Al reescribirlas no descartó a ninguno, pero al repetir la prueba volvió a fallar. Por eso una persona debe aprobar el archivo |
 
