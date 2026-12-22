@@ -1,4 +1,4 @@
-"""Evaluación contra notas etiquetadas: S1 (palabras clave) frente a S2 (reglas).
+"""Evaluación contra notas etiquetadas: el asistente frente a S1 (palabras clave) y S2 (reglas).
 
 Métricas en orden de importancia (sección 7 de la spec). No se usa exactitud: con pocas exclusiones,
 responder siempre que una exclusión poco frecuente no se da acierta casi todo sin leer nada.
@@ -9,12 +9,15 @@ import json
 from pathlib import Path
 
 from tamizaje import RAIZ
-from tamizaje.datos import leer_etiquetas, leer_notas
+from tamizaje.datos import carpeta_conjunto, leer_etiquetas, leer_notas
 from tamizaje.estudio import Estudio
+from tamizaje.lector_decision import LectorDecision
+from tamizaje.modelo_nube import DatosPersonalesEnSolicitud, JevGuardado, SinRespuestaGuardada
 from tamizaje.nucleo import evaluar_nota
 from tamizaje.palabras_clave import evaluar_palabras_clave
 
 RESULTADOS = RAIZ / "resultados" / "evaluacion"
+SISTEMAS = ("asistente", "S1_palabras_clave", "S2_reglas")
 CLASES_RESULTADO = ["candidato", "no_candidato", "revisar"]
 CLASES_CRITERIO = ["cumple", "no_cumple", "sin_info", "no_aplica"]
 
@@ -63,32 +66,45 @@ def metricas(estudio: Estudio, filas: list[dict]) -> dict:
     }
 
 
-def evaluar_oficial(estudio: Estudio, estudio_hash: str, salida: Path | None = None) -> dict:
-    etiquetas = leer_etiquetas()
-    notas = [n for n in leer_notas() if n.nota_id in etiquetas]
-    filas = {"S1_palabras_clave": [], "S2_reglas": []}
-    errores = []
+def evaluar_conjunto(estudio: Estudio, estudio_hash: str, conjunto: str = "oficial", salida: Path | None = None) -> dict:
+    """El asistente usa las respuestas de Jev guardadas: se puede repetir sin clave ni costo. Una nota que no se pudo
+    evaluar cuenta como «revisar» con todo sin información, que es lo que pasa en `procesar`."""
+    if conjunto == "oficial":
+        etiquetas, notas = leer_etiquetas(), leer_notas()
+    else:
+        carpeta = carpeta_conjunto(estudio.id, conjunto)
+        etiquetas, notas = leer_etiquetas(carpeta / "etiquetas.csv"), leer_notas(carpeta / "notas.csv")
+    ids = [c.id for c in estudio.criterios]
+    lector = LectorDecision(JevGuardado())
+    filas = {s: [] for s in SISTEMAS}
+    errores, sin_evaluar = [], []
     for n in notas:
+        if n.nota_id not in etiquetas:
+            continue
         real = etiquetas[n.nota_id]
         estados_s1, res_s1 = evaluar_palabras_clave(estudio, n)
-        ficha = evaluar_nota(estudio, estudio_hash, n)
-        estados_s2 = {c.criterio: c.estado for c in ficha.criterios}
-        filas["S1_palabras_clave"].append({"real": real, "pred": {**estados_s1, "resultado": res_s1}})
-        filas["S2_reglas"].append({"real": real, "pred": {**estados_s2, "resultado": ficha.resultado}})
-        for sistema, est, res in (("S1_palabras_clave", estados_s1, res_s1), ("S2_reglas", estados_s2, ficha.resultado)):
-            for k, v in {**est, "resultado": res}.items():
+        try:
+            asistente = _pred(evaluar_nota(estudio, estudio_hash, n, lector_modelo=lector))
+        except (DatosPersonalesEnSolicitud, SinRespuestaGuardada) as e:
+            sin_evaluar.append({"nota_id": n.nota_id, "motivo": str(e)})
+            asistente = {k: "sin_info" for k in ids} | {"resultado": "revisar"}
+        preds = (asistente, {**estados_s1, "resultado": res_s1}, _pred(evaluar_nota(estudio, estudio_hash, n)))
+        for sistema, pred in zip(SISTEMAS, preds):
+            filas[sistema].append({"real": real, "pred": pred})
+            for k, v in pred.items():
                 if v != real[k]:
                     errores.append({"sistema": sistema, "nota_id": n.nota_id, "campo": k, "esperado": real[k], "obtenido": v})
 
     informe = {
         "estudio": estudio.id,
         "estudio_hash": estudio_hash,
-        "conjunto": "oficial",
+        "conjunto": conjunto,
+        "sin_evaluar": sin_evaluar,
         "sistemas": {s: metricas(estudio, f) for s, f in filas.items()},
     }
     salida = salida or RESULTADOS
     salida.mkdir(parents=True, exist_ok=True)
-    base = salida / f"{estudio.id}_oficial"
+    base = salida / f"{estudio.id}_{conjunto}"
     base.with_suffix(".json").write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
     with base.with_name(base.name + "_errores.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["sistema", "nota_id", "campo", "esperado", "obtenido"])
@@ -98,26 +114,35 @@ def evaluar_oficial(estudio: Estudio, estudio_hash: str, salida: Path | None = N
     return informe
 
 
+def _pred(ficha) -> dict:
+    return {c.criterio: c.estado for c in ficha.criterios} | {"resultado": ficha.resultado}
+
+
 def tabla_markdown(informe: dict) -> str:
     s = informe["sistemas"]
     nombres = list(s)
     filas = [
         ("Candidatos perdidos (meta 0)", "candidatos_perdidos"),
+        ("«Revisar» → candidato (meta 0)", "revisar_a_candidato"),
         ("Avisos equivocados", "avisos_equivocados"),
         ("Macro-F1 del resultado", "macro_f1_resultado"),
         ("Revisiones evitables", "revisiones_evitables"),
         ("Macro-F1 por criterio", "macro_f1_criterio"),
     ]
     lineas = [
-        f"# {informe['estudio']}: notas oficiales etiquetadas ({s[nombres[0]]['notas']})",
+        f"# {informe['estudio']}: conjunto {informe['conjunto']} ({s[nombres[0]]['notas']} notas etiquetadas)",
         "",
         "| Métrica | " + " | ".join(nombres) + " |",
         "|---|" + "---|" * len(nombres),
     ]
+    lineas.append("| Resultados correctos | " + " | ".join(f"{resultados_correctos(s[n])}/{s[n]['notas']}" for n in nombres) + " |")
     for etiqueta, clave in filas:
         lineas.append(f"| {etiqueta} | " + " | ".join(str(s[n][clave]) for n in nombres) + " |")
     lineas.append(
         "| Criterios acertados | " + " | ".join(f"{s[n]['aciertos_criterio']}/{s[n]['total_criterio']}" for n in nombres) + " |"
     )
+    if informe["sin_evaluar"]:
+        ids = ", ".join(x["nota_id"] for x in informe["sin_evaluar"])
+        lineas += ["", f"Sin evaluar por el asistente, cuentan como «revisar»: {ids}."]
     lineas += ["", "Hash del estudio: `" + informe["estudio_hash"] + "`", ""]
     return "\n".join(lineas)

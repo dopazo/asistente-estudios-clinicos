@@ -4,7 +4,7 @@ import re
 import time
 
 from tamizaje.datos import LISTA_IDENTIFICADOR, LISTA_SEXO, SEXO_INDETERMINADO, codigo_n231, lista_n231
-from tamizaje.enmascarar import barrera_datos, detectar, enmascarar, tramos
+from tamizaje.enmascarar import ModeloNombresNoDisponible, barrera_datos, detectar, enmascarar, tramos
 from tamizaje.estudio import Criterio, Estudio
 from tamizaje.decision import Decision, decide_modelo, decide_reglas, resultado
 from tamizaje.lector_reglas import leer_nota, normalizar, patron
@@ -108,15 +108,15 @@ def evaluar_nota(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo=
 
 def evaluar_asistente(estudio: Estudio, estudio_hash: str, nota: Nota, lector_modelo, reintentos: int = 1) -> Ficha:
     """El asistente: decide Jev con los umbrales del estudio. Reintenta si el servicio falla; si falla en todos los
-    intentos, propaga el error de la última falla. Una solicitud bloqueada por la barrera no se reintenta."""
-    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud
+    intentos, propaga el error de la última falla. Lo que no depende del servicio no se reintenta."""
+    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud, SinRespuestaGuardada
 
     for intento in range(reintentos):
         if intento:
             time.sleep(2 * intento)
         try:
             return evaluar_nota(estudio, estudio_hash, nota, lector_modelo=lector_modelo)
-        except DatosPersonalesEnSolicitud:
+        except (DatosPersonalesEnSolicitud, SinRespuestaGuardada, ModeloNombresNoDisponible):
             raise
         except Exception:  # noqa: BLE001  # se reintenta; el último error se propaga
             if intento == reintentos - 1:

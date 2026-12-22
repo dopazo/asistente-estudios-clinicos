@@ -1,9 +1,9 @@
 """El comando completo sobre una copia aprobada del estudio, sin escribir en resultados/."""
 
+import csv
 import json
 import shutil
 from datetime import date
-from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -31,76 +31,84 @@ def entorno(tmp_path, monkeypatch):
     return tmp_path / "resultados"
 
 
-CORRIDA = Path(__file__).parents[1] / "experimentos/exp-02/corridas/aclaraciones-20261219-200902/respuestas.jsonl"
-
-
-def _jev_guardado(notas_ids):
-    """Un lector como el de `procesar`, pero con las respuestas de Jev ya guardadas: no llama al servicio.
-    Una nota sin respuesta guardada falla como fallaría Jev sin conexión."""
-    from tamizaje.datos import leer_notas
-    from tamizaje.enmascarar import tramos
-    from tamizaje.lector_decision import LectorDecision, _estado_texto
-    from tamizaje.oraciones import dividir
-
-    guardadas = {}
-    for linea in CORRIDA.open(encoding="utf-8"):
-        f = json.loads(linea)
-        if f["conjunto"] == "EST-01 oficial":
-            guardadas[f["nota_id"]] = f["respuestas"]
-    tabla = {_estado_texto(dividir(n.texto, tramos(n.texto))): guardadas.get(n.nota_id) for n in leer_notas() if n.nota_id in notas_ids}
-
-    class Guardado:
-        nombre = "typesafe/jev-1.16.0 (respuestas guardadas)"
-
-        def decidir(self, estado, preguntas):
-            if tabla.get(estado) is None:
-                raise ConnectionError("sin respuesta guardada")
-            return tabla[estado]
-
-    return LectorDecision(Guardado())
-
-
 def test_procesar_sin_clave_no_evalua(entorno):
-    """Sin Jev no hay respaldo con reglas: el comando se niega y no escribe fichas (21-12)."""
+    """Sin Jev no hay respaldo con reglas: el comando se niega y no escribe fichas."""
     r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--nota", "NOTA-028"])
     assert r.exit_code == 1
     assert "TYPESAFE_API_KEY" in r.output and "necesita a Jev" in r.output
     assert not (entorno / "fichas").exists()
 
 
-def test_procesar_una_nota(entorno, monkeypatch):
-    monkeypatch.setattr(tamizaje.cli, "_lector_jev", lambda: _jev_guardado({"NOTA-028"}))
-    r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--nota", "NOTA-028"])
+def test_procesar_una_nota_con_respuestas_guardadas(entorno):
+    r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--nota", "NOTA-028", "--guardadas"])
     assert r.exit_code == 0, r.output
     assert "no_candidato" in r.output and "insulina glargina" in r.output
     ficha = json.loads((entorno / "fichas" / "EST-01" / "NOTA-028.json").read_text(encoding="utf-8"))
     assert ficha["ficha"]["lector"] == "asistente" and ficha["aviso"] is None
+    assert "guardadas" in ficha["ficha"]["modelo"]
 
 
-def test_nota_que_jev_no_responde_queda_sin_evaluar(entorno, monkeypatch, tmp_path):
-    """NOTA-001 no tiene respuesta guardada: falla como sin conexión. No se evalúa con reglas: va a la lista."""
+def _csv_notas(ruta, cambios):
+    """Notas oficiales en un CSV aparte; `cambios` agrega texto a una nota, que queda sin respuesta guardada."""
     from tamizaje.datos import leer_notas
 
-    csv_notas = tmp_path / "notas.csv"
-    filas = [n for n in leer_notas() if n.nota_id in ("NOTA-001", "NOTA-003")]
-    with csv_notas.open("w", encoding="utf-8", newline="") as f:
-        w = __import__("csv").writer(f)
+    with ruta.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
         w.writerow(["nota_id", "paciente_id", "tipo_identificador", "sexo_biologico_codigo", "medico_id", "texto"])
-        w.writerows([n.nota_id, n.paciente_id, n.tipo_identificador, n.sexo_biologico, n.medico_id, n.texto] for n in filas)
-    monkeypatch.setattr(tamizaje.cli, "_lector_jev", lambda: _jev_guardado({"NOTA-001", "NOTA-003"}))
-    monkeypatch.setattr(tamizaje.cli, "REINTENTOS", 1)
-    r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--todas", "--notas", str(csv_notas)])
+        for n in leer_notas():
+            if n.nota_id in cambios:
+                w.writerow([n.nota_id, n.paciente_id, n.tipo_identificador, n.sexo_biologico, n.medico_id, n.texto + cambios[n.nota_id]])
+    return str(ruta)
+
+
+def test_nota_sin_respuesta_queda_sin_evaluar(entorno, tmp_path):
+    """No se evalúa con reglas: va a la lista, y si tenía una ficha anterior, esa ficha se quita."""
+    ficha = entorno / "fichas" / "EST-01" / "NOTA-001.json"
+    buenas = _csv_notas(tmp_path / "a.csv", {"NOTA-001": "", "NOTA-003": ""})
+    orden = ["procesar", "--estudio", "EST-01", "--todas", "--guardadas", "--notas"]
+    assert runner.invoke(app, [*orden, buenas]).exit_code == 0
+    assert ficha.exists()
+    r = runner.invoke(app, [*orden, _csv_notas(tmp_path / "b.csv", {"NOTA-001": " Control en 3 meses.", "NOTA-003": ""})])
     assert r.exit_code == 1
-    assert [p.name for p in (entorno / "fichas" / "EST-01").glob("*.json")] == ["NOTA-003.json"]
+    assert not ficha.exists() and ficha.with_name("NOTA-003.json").exists()
     sin = (entorno / "notas_sin_evaluar_EST-01.csv").read_text(encoding="utf-8").splitlines()
-    assert len(sin) == 2 and sin[1].startswith("NOTA-001,") and "Jev no respondió" in sin[1]
+    assert len(sin) == 2 and sin[1].startswith("NOTA-001,") and "no hay respuesta guardada" in sin[1]
     assert (entorno / "registro.jsonl").exists()  # NOTA-003 es candidata: aviso generado
+
+
+def test_procesar_una_nota_conserva_las_listas_de_las_demas(entorno):
+    """NOTA-025 no trae HbA1c. Procesar otra nota no la borra de los datos faltantes, y repetirla no la duplica."""
+    lista = entorno / "datos_faltantes_EST-01.csv"
+    for nota in ("NOTA-025", "NOTA-028", "NOTA-025"):
+        assert runner.invoke(app, ["procesar", "--estudio", "EST-01", "--nota", nota, "--guardadas"]).exit_code == 0
+    assert [l.split(",")[0] for l in lista.read_text(encoding="utf-8").splitlines()[1:]].count("NOTA-025") == 1
+
+
+def test_sin_modelo_de_nombres_no_evalua(entorno, monkeypatch):
+    """Sin DeTars-PII un nombre podría salir del equipo: el comando se niega y no llega a Jev."""
+    import detars_pii
+
+    from tamizaje import enmascarar
+
+    def falla(*a, **k):
+        raise OSError("sin conexión")
+
+    monkeypatch.setattr(detars_pii.Detector, "from_pretrained", falla)
+    enmascarar.modelo_nombres.cache_clear()
+    try:
+        r = runner.invoke(app, ["procesar", "--estudio", "EST-01", "--nota", "NOTA-028", "--guardadas"])
+        assert r.exit_code == 1 and "DeTars-PII" in r.output
+        assert not (entorno / "fichas").exists()
+        with pytest.raises(enmascarar.ModeloNombresNoDisponible):
+            enmascarar.enmascarar("Marta refiere mareos. Consulta con Pedro, su esposo.")
+    finally:
+        enmascarar.modelo_nombres.cache_clear()
 
 
 def test_evaluar(entorno):
     r = runner.invoke(app, ["evaluar", "--estudio", "EST-01", "--conjunto", "oficial"])
     assert r.exit_code == 0, r.output
-    assert "210/210" in r.output
+    assert "| Resultados correctos | 30/30 |" in r.output and "210/210" in r.output
     assert (entorno / "evaluacion" / "EST-01_oficial.json").exists()
 
 
@@ -112,7 +120,7 @@ def test_registrar(entorno):
 
 
 def test_con_modelo_decide_el_modelo_sin_reglas(monkeypatch):
-    """Desde el 19-12 (exp-02) el asistente no combina reglas y modelo: decide el modelo con umbral."""
+    """El asistente no combina reglas y modelo: decide el modelo con umbral."""
     from tamizaje import nucleo
 
     llamadas = []

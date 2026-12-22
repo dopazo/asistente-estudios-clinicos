@@ -1,4 +1,4 @@
-"""CA1–CA6 con --solo-reglas, y las 210 etiquetas oficiales."""
+"""CA1–CA6 y las 210 etiquetas oficiales, con el lector que elige `fichas` (ver conftest)."""
 
 import re
 

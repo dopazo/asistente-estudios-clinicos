@@ -49,6 +49,14 @@ def leer_notas(ruta: Path = DATOS_OFICIALES / "notas_clinicas.csv") -> list[Nota
         ]
 
 
+def carpeta_conjunto(estudio_id: str, conjunto: str) -> Path:
+    """Notas difíciles: EST-01 usa `datos_dificiles/`; los demás estudios, `estudios_ficticios/<id>/`."""
+    if conjunto not in ("ajuste", "prueba"):
+        raise ValueError(f"conjunto desconocido: {conjunto}")
+    base = RAIZ / "datos_dificiles" if estudio_id == "EST-01" else RAIZ / "estudios_ficticios" / estudio_id
+    return base / conjunto
+
+
 def leer_etiquetas(ruta: Path = DATOS_OFICIALES / "etiquetas.csv") -> dict[str, dict[str, str]]:
     with ruta.open(encoding="utf-8-sig", newline="") as f:
         return {r["nota_id"]: {k: v for k, v in r.items() if k != "nota_id"} for r in csv.DictReader(f)}

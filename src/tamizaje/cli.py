@@ -12,7 +12,8 @@ from tamizaje import RAIZ
 from tamizaje.aviso import MOTIVOS_DESCARTE, generar_aviso, registrar
 from tamizaje.datos import leer_notas
 from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, leer_datos, ruta_criterios, ruta_estudio, validar
-from tamizaje.evaluar import evaluar_oficial, tabla_markdown
+from tamizaje.enmascarar import ModeloNombresNoDisponible, modelo_nombres
+from tamizaje.evaluar import evaluar_conjunto, tabla_markdown
 from tamizaje.nucleo import evaluar_asistente
 
 app = typer.Typer(no_args_is_help=True, help="Asistente de tamizaje para estudios clínicos.")
@@ -38,10 +39,12 @@ def procesar(
     nota: Annotated[str | None, typer.Option(help="Id de una nota")] = None,
     todas: Annotated[bool, typer.Option(help="Procesa todas las notas")] = False,
     notas_csv: Annotated[Path, typer.Option("--notas", help="CSV con las notas a evaluar")] = NOTAS,
+    guardadas: Annotated[bool, typer.Option("--guardadas", help="Usa las respuestas de Jev ya guardadas, sin clave ni costo. Solo para las notas incluidas en el repositorio")] = False,
 ):
     """Evalúa notas con Jev y guarda fichas, avisos, datos faltantes y notas sin evaluar en resultados/."""
     est, h = _cargar(estudio)
-    lector = _lector_jev()
+    lector = _lector_jev(guardadas)
+    _exigir_modelo_nombres()
     notas = leer_notas(notas_csv)
     if nota:
         notas = [n for n in notas if n.nota_id == nota]
@@ -61,6 +64,7 @@ def procesar(
         except Exception as e:  # noqa: BLE001  # la nota queda sin evaluar: la revisa una persona
             motivo = _motivo(e)
             sin_evaluar.append({"nota_id": n.nota_id, "paciente_id": n.paciente_id, "motivo": motivo})
+            (carpeta / f"{n.nota_id}.json").unlink(missing_ok=True)  # una ficha anterior ya no vale
             typer.secho(f"{n.nota_id}: sin evaluar ({motivo}). Queda para revisión manual.", fg="yellow", err=True)
             continue
         aviso = generar_aviso(est, ficha)
@@ -72,14 +76,9 @@ def procesar(
         faltantes += [{"nota_id": n.nota_id, "paciente_id": n.paciente_id, "criterio": c} for c in ficha.datos_faltantes]
         if len(notas) == 1:
             _mostrar(est, ficha, aviso)
-    with (SALIDA / f"datos_faltantes_{est.id}.csv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["nota_id", "paciente_id", "criterio"])
-        w.writeheader()
-        w.writerows(faltantes)
-    with (SALIDA / f"notas_sin_evaluar_{est.id}.csv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["nota_id", "paciente_id", "motivo"])
-        w.writeheader()
-        w.writerows(sin_evaluar)
+    procesadas = {n.nota_id for n in notas}
+    _actualizar_lista(SALIDA / f"datos_faltantes_{est.id}.csv", "criterio", faltantes, procesadas)
+    _actualizar_lista(SALIDA / f"notas_sin_evaluar_{est.id}.csv", "motivo", sin_evaluar, procesadas)
     if len(notas) > 1:
         typer.echo(f"{len(notas) - len(sin_evaluar)} fichas en {carpeta}")
     if sin_evaluar:
@@ -90,24 +89,49 @@ def procesar(
 REINTENTOS = 2  # fallas de red o del servicio en una nota
 
 
-def _lector_jev():
+def _actualizar_lista(ruta: Path, campo: str, nuevas: list[dict], procesadas: set[str]) -> None:
+    """Reemplaza las filas de las notas recién procesadas y conserva las de las demás, igual que las fichas."""
+    previas = []
+    if ruta.exists():
+        with ruta.open(encoding="utf-8", newline="") as f:
+            previas = [r for r in csv.DictReader(f) if r["nota_id"] not in procesadas]
+    with ruta.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["nota_id", "paciente_id", campo])
+        w.writeheader()
+        w.writerows(sorted(previas + nuevas, key=lambda r: r["nota_id"]))
+
+
+def _exigir_modelo_nombres():
+    """Sin el modelo que oculta los nombres no se evalúa: un nombre podría salir del equipo (R6)."""
+    try:
+        modelo_nombres()
+    except ModeloNombresNoDisponible as e:
+        typer.secho(f"No se puede evaluar: {e}. Sin él, un nombre podría salir del equipo.", fg="red", err=True)
+        raise typer.Exit(1)
+
+
+def _lector_jev(guardadas: bool = False):
     """Jev (Typesafe), el modelo de decisión del asistente. Sin clave no se evalúa: las reglas solas no alcanzan
     (en las notas difíciles pierden candidatos y no detectan ninguno)."""
     from tamizaje.lector_decision import LectorDecision
-    from tamizaje.modelo_nube import Jev
+    from tamizaje.modelo_nube import Jev, JevGuardado
 
+    if guardadas:
+        return LectorDecision(JevGuardado())
     try:
         return LectorDecision(Jev())
     except RuntimeError as e:
-        typer.secho(f"No se puede evaluar: {e}. El asistente necesita a Jev.", fg="red", err=True)
+        typer.secho(f"No se puede evaluar: {e}. El asistente necesita a Jev; con --guardadas puede probarlo con las notas del repositorio.", fg="red", err=True)
         raise typer.Exit(1)
 
 
 def _motivo(e: Exception) -> str:
-    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud
+    from tamizaje.modelo_nube import DatosPersonalesEnSolicitud, SinRespuestaGuardada
 
     if isinstance(e, DatosPersonalesEnSolicitud):
         return "la última barrera bloqueó el envío: la solicitud traía un posible dato personal"
+    if isinstance(e, SinRespuestaGuardada):
+        return str(e)
     return f"Jev no respondió ({type(e).__name__})"
 
 
@@ -128,14 +152,19 @@ def _mostrar(est, ficha, aviso):
 @app.command()
 def evaluar(
     estudio: Annotated[str, typer.Option(help="Id del estudio")],
-    conjunto: Annotated[str, typer.Option(help="Solo oficial")] = "oficial",
+    conjunto: Annotated[str, typer.Option(help="oficial, ajuste o prueba")] = "oficial",
 ):
-    """Compara S1 (palabras clave) y S2 (reglas) con las notas etiquetadas."""
-    if conjunto != "oficial":
-        typer.secho("Solo existe el conjunto oficial. Las notas difíciles se evalúan con `experimento exp-02`.", fg="red", err=True)
+    """Compara el asistente (con las respuestas de Jev guardadas), S1 (palabras clave) y S2 (reglas) con las notas etiquetadas."""
+    from tamizaje.datos import carpeta_conjunto
+
+    if conjunto not in ("oficial", "ajuste", "prueba") or (conjunto == "oficial" and estudio != "EST-01") or (
+        conjunto != "oficial" and not carpeta_conjunto(estudio, conjunto).exists()
+    ):
+        typer.secho(f"No hay notas etiquetadas «{conjunto}» para {estudio}. EST-01 tiene oficial, ajuste y prueba; EST-02, prueba.", fg="red", err=True)
         raise typer.Exit(1)
     est, h = _cargar(estudio)
-    typer.echo(tabla_markdown(evaluar_oficial(est, h, salida=SALIDA / "evaluacion")))
+    _exigir_modelo_nombres()
+    typer.echo(tabla_markdown(evaluar_conjunto(est, h, conjunto, salida=SALIDA / "evaluacion")))
 
 
 @estudio_app.command("validar")
@@ -234,8 +263,6 @@ def experimento(
         previa = revisar_privacidad(conjunto, est.id)
         typer.echo(f"Privacidad previa: {previa['datos']} datos en {previa['notas']} notas; con fuga: {previa['notas_con_fuga'] or 'ninguna'}")
         lector = _lector_jev()
-        if lector is None:
-            raise typer.Exit(1)
         try:
             typer.echo(resumen02(correr_exp02(est, h, lector, conjunto)))
         except RuntimeError as e:

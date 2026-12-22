@@ -3,16 +3,14 @@
 - Correos, teléfonos y RUT: expresiones regulares. No se valida el dígito verificador del RUT.
 - Nombres: DeTars-PII, un modelo local en CPU (ONNX), elegido en la fase 3 por no filtrar ningún nombre
   ni tapar texto clínico (`experimentos/enmascarador/`). Se suma una heurística (dos o más palabras
-  con mayúscula inicial en medio de una oración) como segunda red; si el modelo no está disponible,
-  queda solo la heurística y se avisa.
+  con mayúscula inicial en medio de una oración) como segunda red. Si el modelo no carga, no se
+  procesa ninguna nota: la heurística sola deja pasar un nombre suelto o al inicio de la oración.
 
 Las posiciones se calculan una vez sobre la nota completa, para que las oraciones enmascaradas
 calcen con la nota enmascarada.
 """
 
-import os
 import re
-import sys
 from functools import cache, lru_cache
 
 CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -28,31 +26,25 @@ REGEX = [(CORREO, "[CORREO]"), (RUT, "[RUT]"), (TELEFONO, "[TELEFONO]")]
 Tramo = tuple[int, int, str]  # inicio, fin, marca
 
 
+class ModeloNombresNoDisponible(RuntimeError):
+    """Sin el modelo de nombres no se puede asegurar R6: no se procesa ninguna nota."""
+
+
 @cache
-def _modelo_nombres():
-    """DeTars-PII si está disponible; None si no (se usa solo la heurística)."""
-    if os.environ.get("TAMIZAJE_SIN_MODELO_NOMBRES"):
-        return None
+def modelo_nombres():
+    """DeTars-PII. La primera vez se descarga de Hugging Face; después funciona sin conexión."""
     try:
         from detars_pii import Detector
 
         return Detector.from_pretrained()
     except Exception as e:  # sin modelo descargado ni internet, por ejemplo
-        print(f"Aviso: no se pudo cargar DeTars-PII ({e}); los nombres se ocultan solo con la heurística.", file=sys.stderr)
-        return None
+        raise ModeloNombresNoDisponible(f"no se pudo cargar DeTars-PII, el modelo que oculta los nombres ({e})") from e
 
 
 @lru_cache(maxsize=2048)
 def _nombres_modelo(texto: str) -> tuple[tuple[int, int], ...]:
     """Nombres según el modelo (~1,4 s por nota en CPU); se recuerda por texto."""
-    modelo = _modelo_nombres()
-    if modelo is None:
-        return ()
-    return tuple((e["start"], e["end"]) for e in modelo.detect(texto) if e["category"] == "PERSON")
-
-
-def modelo_nombres() -> str:
-    return "DeTars-PII" if _modelo_nombres() else "heurística"
+    return tuple((e["start"], e["end"]) for e in modelo_nombres().detect(texto) if e["category"] == "PERSON")
 
 
 def tramos(texto: str) -> list[Tramo]:

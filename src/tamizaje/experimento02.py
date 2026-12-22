@@ -22,7 +22,7 @@ from datetime import datetime
 
 from tamizaje import RAIZ
 from tamizaje.aviso import MAXIMO_PALABRAS, contar_palabras, generar_aviso
-from tamizaje.datos import leer_etiquetas, leer_notas
+from tamizaje.datos import carpeta_conjunto, leer_etiquetas, leer_notas
 from tamizaje.enmascarar import enmascarar, tramos
 from tamizaje.estudio import Estudio
 from tamizaje.evaluar import metricas, resultados_correctos
@@ -33,14 +33,6 @@ from tamizaje.palabras_clave import evaluar_palabras_clave
 CARPETA = RAIZ / "experimentos" / "exp-02" / "corridas"
 REINTENTOS = 3  # fallas de red o del servicio en una nota; después, esa nota queda con solo reglas
 SISTEMAS = ("asistente", "S1_palabras_clave", "S2_reglas", "S3_fusion", "modelo_solo")
-
-
-def carpeta_conjunto(estudio_id: str, conjunto: str):
-    """EST-01 usa `datos_dificiles/`; los demás estudios, `estudios_ficticios/<id>/`."""
-    if conjunto not in ("ajuste", "prueba"):
-        raise ValueError(f"conjunto desconocido: {conjunto}")
-    base = RAIZ / "datos_dificiles" if estudio_id == "EST-01" else RAIZ / "estudios_ficticios" / estudio_id
-    return base / conjunto
 PALABRA = re.compile(r"\w+")
 
 

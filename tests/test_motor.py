@@ -11,7 +11,7 @@ from tamizaje import RAIZ
 from tamizaje.aviso import registrar
 from tamizaje.datos import CodigoDesconocido, codigo_n231
 from tamizaje.estudio import EstudioNoAprobado, aprobar, cargar_estudio, ruta_estudio, validar
-from tamizaje.evaluar import evaluar_oficial
+from tamizaje.evaluar import evaluar_conjunto
 from tamizaje.lector_reglas import leer_frase
 from tamizaje.nucleo import evaluar_nota
 from tamizaje.oraciones import dividir
@@ -160,6 +160,26 @@ def test_reglas_casos_de_las_convenciones(estudio_aprobado, criterio, frase, est
 # --- Registro y evaluación ----------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("criterio", "frase", "estado", "valor"),
+    [
+        ("hba1c", "HbA1c del 3 de marzo de 2026: 9,1 %.", "cumple", "9,1"),
+        ("hba1c", "HbA1c del 5 de octubre: 6,9 %.", "no_cumple", "6,9"),
+        ("hba1c", "HbA1c (03-10-2026): 8,8 %.", "cumple", "8,8"),
+        ("hba1c", "HbA1c 21/10: 8,2 %.", "cumple", "8,2"),
+        ("hba1c", "Hemoglobina glicosilada de agosto 2026: 7,7 %.", "cumple", "7,7"),
+        ("renal", "VFG del 12 de septiembre de 2026: 78 mL/min.", "no_cumple", "78"),
+        ("renal", "VFG en 2026: 22 mL/min.", "cumple", "22"),
+        ("hba1c", "HbA1c del 9 de noviembre de 2026 pendiente.", "sin_info", None),
+        ("hba1c", "HbA1c 7,9 %, tomada el 14 de octubre de 2026.", "cumple", "7,9"),
+    ],
+)
+def test_la_fecha_del_examen_no_es_su_valor(estudio_aprobado, criterio, frase, estado, valor):
+    est, _ = estudio_aprobado
+    lectura = leer_frase(est.criterio(criterio), frase, est.fecha_referencia)
+    assert (lectura.estado, lectura.valor) == (estado, valor)
+
+
 def test_registro_de_eventos(tmp_path):
     ruta = tmp_path / "registro.jsonl"
     registrar("PAC-303", "EST-01", "visto", ruta=ruta)
@@ -171,7 +191,10 @@ def test_registro_de_eventos(tmp_path):
 
 def test_evaluacion_oficial(estudio_aprobado, tmp_path):
     est, h = estudio_aprobado
-    informe = evaluar_oficial(est, h, salida=tmp_path)
+    informe = evaluar_conjunto(est, h, salida=tmp_path)
+    asistente = informe["sistemas"]["asistente"]  # con las respuestas de Jev guardadas
+    assert informe["sin_evaluar"] == []
+    assert asistente["candidatos_perdidos"] == 0 and asistente["aciertos_criterio"] == 210
     s2 = informe["sistemas"]["S2_reglas"]
     assert s2["candidatos_perdidos"] == 0
     assert s2["aciertos_criterio"] == 210
@@ -183,10 +206,8 @@ def test_evaluacion_oficial(estudio_aprobado, tmp_path):
 
 def test_nombre_al_inicio_de_oracion():
     """La heurística no ve un nombre que abre la oración; el modelo sí."""
-    from tamizaje.enmascarar import modelo_nombres, tramos
+    from tamizaje.enmascarar import tramos
 
-    if modelo_nombres() != "DeTars-PII":
-        pytest.skip("DeTars-PII no está disponible")
     texto = "Control de diabetes. Carolina Muñoz Leiva llamó para pedir resultados."
     assert "Carolina Muñoz Leiva" in [texto[a:b] for a, b, _ in tramos(texto)]
 

@@ -1,19 +1,28 @@
-"""Modelos de decisión en la nube, solo como comparación en exp-01. Se llaman por HTTP, sin SDK.
+"""Jev, el modelo de decisión del asistente, en la nube (por HTTP, sin SDK) o con sus respuestas ya guardadas.
 
 Antes de cada solicitud se revisa que no lleve datos personales (R6): solo viaja texto enmascarado.
 La clave se lee de una variable de entorno; nunca se escribe en archivos ni en registros.
 """
 
+import hashlib
 import json
 import os
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
+from tamizaje import RAIZ
 from tamizaje.enmascarar import REGEX
+
+GUARDADAS = RAIZ / "notas" / "respuestas_jev.jsonl"
 
 
 class DatosPersonalesEnSolicitud(Exception):
+    pass
+
+
+class SinRespuestaGuardada(Exception):
     pass
 
 
@@ -65,3 +74,27 @@ class Jev:
         self.uso = salida.get("usage", {})
         self.tokens_entrada += self.uso.get("input_tokens", 0)
         return {k: dict(v["probabilities"]) for k, v in salida["answers"].items()}
+
+
+def clave_solicitud(estado: str, preguntas: dict) -> str:
+    """Identifica una solicitud exacta: si cambia la nota o el estudio, la respuesta guardada deja de servir."""
+    return hashlib.sha256(json.dumps([estado, preguntas], ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+class JevGuardado:
+    """Respuestas reales de Jev, guardadas con `scripts/guardar_respuestas.py`: permite probar sin clave ni costo.
+    Solo sirve para esas notas con esos estudios; cualquier otra solicitud falla y la nota queda sin evaluar."""
+
+    nombre = "typesafe/jev-1.16.0 (respuestas guardadas)"
+
+    def __init__(self, ruta: Path = GUARDADAS):
+        with ruta.open(encoding="utf-8") as f:
+            self.respuestas = {r["clave"]: r["respuestas"] for r in map(json.loads, f)}
+        self.datos_de_la_nota: list[str] = []
+
+    def decidir(self, estado: str, preguntas: dict) -> dict[str, dict[str, float]]:
+        revisar_solicitud({"state": estado, "questions": preguntas}, self.datos_de_la_nota)  # la misma barrera que con Jev
+        clave = clave_solicitud(estado, preguntas)
+        if clave not in self.respuestas:
+            raise SinRespuestaGuardada("no hay respuesta guardada para esta nota con este estudio")
+        return self.respuestas[clave]

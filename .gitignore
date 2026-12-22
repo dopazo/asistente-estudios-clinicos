@@ -16,6 +16,9 @@ __pycache__/
 dist/
 build/
 
+# Salidas locales del asistente
+resultados/
+
 # Modelos descargados y cachés locales
 modelos/
 .cache/

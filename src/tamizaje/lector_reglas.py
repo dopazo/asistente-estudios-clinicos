@@ -43,6 +43,14 @@ FECHA_DIA = re.compile(rf"\b(\d{{1,2}}) de ({_MES}) de (\d{{4}})\b")
 FECHA_MES = re.compile(rf"\b({_MES}) (?:de |del )?(\d{{4}})\b")
 FECHA_ANIO = re.compile(r"\b((?:19|20)\d{2})\b")
 NUMERO = r"(\d+(?:[.,]\d+)?)"
+# Fechas de un examen, que no son su valor: «del 3 de marzo de 2026», «(03-03-2026)», «03/03», «de marzo 2026», «en 2025».
+FECHA_DE_EXAMEN = re.compile(
+    rf"[(\[]?\s*(?:\b(?:con fecha|de fecha|fecha|del|de|al|el|en)\s+)*"
+    rf"(?:\b\d{{1,2}}[/-]\d{{1,2}}[/-](?:\d{{4}}|\d{{2}})\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b|\b\d{{1,2}}[/-](?:19|20)\d{{2}}\b"
+    rf"|\b\d{{1,2}}/(?:0?[1-9]|1[0-2])\b"
+    rf"|\b(?:\d{{1,2}} de )?(?:{_MES})(?: (?:de |del )?(?:19|20)\d{{2}})?\b"
+    rf"|(?<=\b(?:de|en) )(?:19|20)\d{{2}}\b)\s*[)\]]?"
+)
 
 
 @cache
@@ -87,14 +95,15 @@ def buscar_fecha(texto: str) -> tuple[date, date, str] | None:
 # --- Lectura de una oración según la clase ---------------------------------------------------
 def _rango(c: Criterio, norm: str, m: re.Match) -> Lectura | None:
     """None si esta aparición del término no trae el valor buscado (por ejemplo, es una duración)."""
-    v = c.verificacion
+    v, despues = c.verificacion, norm[m.end() :]
     if v.numero_antes:
         n = re.search(NUMERO + r"\s*$", norm[: m.start()])
-        if n and (DURACION_ANTES.search(norm[: n.start()]) or DURACION_DESPUES.search(norm[m.end() :])):
+        if n and (DURACION_ANTES.search(norm[: n.start()]) or DURACION_DESPUES.search(despues)):
             return None
         comparador = False
     else:
-        n = re.match(r"^[\s:=]*(?:[a-z]+\s+){0,2}?([<>≤≥]\s*)?" + NUMERO, norm[m.end() :])
+        despues = FECHA_DE_EXAMEN.sub(" ", despues)
+        n = re.match(r"^[\s:=]*(?:[a-z]+\s+){0,2}?([<>≤≥]\s*)?" + NUMERO, despues)
         comparador = bool(n and n.group(1))
     if not n:
         return Lectura(estado="sin_info", nota="sin valor")
@@ -107,7 +116,7 @@ def _rango(c: Criterio, norm: str, m: re.Match) -> Lectura | None:
     lectura = Lectura(estado="cumple" if dentro else "no_cumple", valor=texto_valor, firme=True)
     if comparador:
         lectura.firme, lectura.duda, lectura.nota = False, True, "valor con comparador"
-    elif v.unidad and len(re.findall(NUMERO + r"\s*" + re.escape(normalizar(v.unidad)), norm[m.end() :])) > 1:
+    elif v.unidad and len(re.findall(NUMERO + r"\s*" + re.escape(normalizar(v.unidad)), despues)) > 1:
         lectura.firme, lectura.duda, lectura.nota = False, True, "varios valores en la oración"
     return lectura
 

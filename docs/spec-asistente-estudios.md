@@ -161,7 +161,7 @@ criterios:
 
 ## 4. Flujo por nota
 
-1. **Enmascarar** (R6, CA3): regex para correo, teléfono y RUT (sin validar el dígito verificador); los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas como segunda red (si el modelo no carga, queda solo la heurística y se avisa). No se ocultan edad, sexo ni fechas clínicas. Una última barrera revisa los textos de la ficha y del aviso (no los números ni los identificadores) y cada solicitud a un servicio externo.
+1. **Enmascarar** (R6, CA3): regex para correo, teléfono y RUT (sin validar el dígito verificador); los nombres los detecta DeTars-PII, un modelo local, más una heurística de mayúsculas como segunda red (si el modelo no carga, no se evalúa ninguna nota). No se ocultan edad, sexo ni fechas clínicas. Una última barrera revisa los textos de la ficha y del aviso (no los números ni los identificadores) y cada solicitud a un servicio externo.
 2. **Numerar oraciones:** se divide por punto, salto de línea o punto y coma, sin cortar decimales ni abreviaturas.
 3. **Preguntar a Jev:** por criterio, «¿qué oración trae el dato?» (`O01`…`Onn`, `other`) y «¿qué dice la nota?» (`si`, `no`, `sin_dato`), cada una con su probabilidad. Las preguntas llevan la fecha de referencia, los plazos ya calculados, los términos del archivo (pueden venir abreviados) y sus aclaraciones. Solo se envían las oraciones enmascaradas.
 4. **Decisión por criterio.** Decide Jev con los umbrales del estudio; el código no decide, pero lee los valores:
@@ -334,15 +334,16 @@ uv run tamizaje estudio validar EST-01
 uv run tamizaje estudio aprobar EST-01
 uv run tamizaje procesar --estudio EST-01 --nota NOTA-003    # con Jev
 uv run tamizaje procesar --estudio EST-01 --todas
-uv run tamizaje evaluar --estudio EST-01 --conjunto oficial
+uv run tamizaje procesar --estudio EST-01 --todas --guardadas   # sin clave: respuestas de Jev guardadas
+uv run tamizaje evaluar --estudio EST-01 --conjunto oficial     # o ajuste, prueba
 uv run tamizaje registrar PAC-303 visto --estudio EST-01
 uv run tamizaje experimento exp-01 --modelo glide-0.8b|d1-2b|medgemma2-4b|jev [--dispositivo cuda|cpu]
 uv run pytest
 ```
 
-También existen `estudio estructurar EST-XX` (borrador desde `estudios/EST-XX/criterios.md`), `procesar --notas <csv>` y `experimento exp-02 --estudio EST-02`; el README los describe. Lo que esta spec preveía como `evaluar --conjunto dificil --curva-umbrales` quedó en `experimento exp-02` y en `scripts/curva_umbral.py`.
+También existen `estudio estructurar EST-XX` (borrador desde `estudios/EST-XX/criterios.md`), `procesar --notas <csv>` y `experimento exp-02 --estudio EST-02`; el README los describe. Lo que esta spec preveía como `evaluar --conjunto dificil --curva-umbrales` quedó en `evaluar --conjunto prueba` y en `scripts/curva_umbral.py`.
 
-`procesar` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); sin clave se niega, y una nota que Jev no responde queda en `notas_sin_evaluar_<ID>.csv`.
+`procesar` usa Jev (necesita `TYPESAFE_API_KEY` en `.env`); sin clave se niega, y una nota que Jev no responde queda en `notas_sin_evaluar_<ID>.csv`. Con `--guardadas` usa las respuestas de `notas/respuestas_jev.jsonl`, cada una identificada por el hash de su solicitud: si cambia la nota o el estudio, no se usa. Procesar una sola nota conserva las listas de las demás, y si una nota queda sin evaluar se quita su ficha anterior.
 
 **Dependencias de los modelos.** Las del proyecto son livianas; los modelos se instalan al correr, con `--with`, para no engordar el entorno:
 
@@ -356,7 +357,7 @@ uv run tamizaje experimento exp-01 --modelo jev
 ```
 
 MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no necesita dependencias de Python adicionales.
-**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `fusion`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `experimento02`, `experimento03`, `estructurar` y `cli`), `estudios/<ID>/` (texto y archivo de cada estudio), `notas/` (notas a evaluar), `estudios_ficticios/` y `datos_dificiles/` (notas etiquetadas de los experimentos), `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
+**Estructura:** `src/tamizaje/` (existen `modelos`, `estudio`, `datos`, `enmascarar`, `oraciones`, `lector_reglas`, `lector_decision`, `modelo_local`, `modelo_nube`, `palabras_clave`, `decision`, `nucleo`, `aviso`, `evaluar`, `experimentos`, `experimento02`, `experimento03`, `estructurar` y `cli`), `estudios/<ID>/` (texto y archivo de cada estudio), `notas/` (notas a evaluar), `estudios_ficticios/` y `datos_dificiles/` (notas etiquetadas de los experimentos), `experimentos/`, `resultados/`, `scripts/`, `tests/` y `README.md`. `03_estudios_clinicos/` no se modifica.
 
 **Dependencias** (con `uv add`; nunca `pip`). Hoy el `pyproject.toml` declara `detars-pii` (el modelo de nombres), `pydantic`, `pyyaml` y `typer`, más `pytest` en desarrollo. La API de Jev se llama por HTTP, sin SDK. La clave de Typesafe la crea el autor y queda en `.env`. Los modelos de decisión se instalan con `--with`, como se muestra arriba. El borrador usa la API de OpenAI por HTTP (`OPENAI_API_KEY` en `.env`) o MedGemma 2 en Ollama.
 
@@ -369,7 +370,7 @@ MedGemma 2 4B se sirve con Ollama en el equipo (`http://127.0.0.1:11434`); no ne
 | 2 | Notas de ajuste; notas de prueba en sesión aparte; revisión del autor | Conjuntos completos | ✅ Lista. Revisión de las notas de prueba hecha por 4 revisores independientes, a pedido del autor |
 | 3 | Enmascarador de nombres | Cero nombres filtrados | ✅ Lista. DeTars-PII: 0 nombres filtrados y 0 caracteres de más en 72 notas ([resultado](../experimentos/enmascarador/resultado.md)) |
 | 4 | Modelos de decisión (exp-01): Jev, modelos locales y MedGemma 2 como otro enfoque | Un modelo cumple la regla, o solo reglas | ✅ Lista. **Jev elegido** porque funciona mejor (10/12 frente a 5/12 de GLiDE en ajuste) e integrado en `tamizaje procesar`, con respaldo a solo reglas ([resultado](../experimentos/exp-01/resultado.md)). GLiDE-0.8B y d1-2B quedan como alternativas locales. MedGemma 2 se descartó: toma lo no mencionado como «no» y saca casos de revisión |
-| 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)). Después, el asistente pasa a decidir con Jev sin reglas: 30/30, 10/12 y 24/28 con 0 candidatos perdidos (la prueba ya es post hoc) |
+| 5 | Congelar, exp-02, errores y README | CA7 | ✅ Lista. Prueba ciega, una corrida (commit `5f8296f`): S3 acierta 23/28 resultados y 190/196 criterios, frente a 13/28 de S2 y 12/28 de S1. Pierde un candidato (PRU-02, igual que S2): una regla firme toma la insulina de la esposa ([resultado](../experimentos/exp-02/resultado.md)). Después, el asistente pasa a decidir con Jev sin reglas: 30/30, 10/12 y 24/28 con 0 candidatos perdidos (la prueba ya es post hoc). Con la corrección de la fecha leída como valor (PRU-15), 25/28 ([detalle](../experimentos/exp-02/umbrales-y-errores.md)) |
 | 6 | EST-02 y borrador desde el texto (exp-03) | Tablas de EST-02 | ✅ Lista. EST-02: corrida única congelada en `c965c4b`; el asistente acierta 6/10 (S2 3/10), 0 candidatos perdidos y 1 «revisar» → candidato, así que no cumple la regla previa ([resultado](../experimentos/exp-02/resultado-EST-02.md)). Post hoc, con lecturas indecidibles a revisión y las aclaraciones de AINE y embarazo en el archivo: 8/10 y 0 errores peligrosos; con el asistente actual, sin respaldo, 8/10 y E2P-07 sin evaluar, a revisión manual. exp-03: MedGemma 2 y GPT-6 Luna; con el prompt v2 (post hoc), Luna acierta 152/154 campos y 25/30 notas oficiales sin revisar, sin perder candidatos ([resultado](../experimentos/exp-03/resultado.md)) |
 
 ## 10. Criterios de aceptación
@@ -382,13 +383,13 @@ Verificado el 19-12-2026. Las pruebas automáticas están en `tests/`. Con `TAMI
 - [x] **CA4:** NOTA-025 da `hba1c = sin_info` y `revisar`.
 - [x] **CA5:** NOTA-028 da `insulina = cumple`, con cita, y `no_candidato`.
 - [x] **CA6:** avisos de 60 palabras o menos, solo con el código del paciente.
-- [x] **CA7:** el README muestra S1, S2 y S3 y 3 errores explicados, tomados de la prueba.
+- [x] **CA7:** el README muestra el asistente, la regla de palabras clave (S1) y S2, y 3 errores explicados del asistente actual.
 - [x] CA1–CA6 pasan con el modelo y con solo reglas (S2). Con Jev pasan las 8 pruebas de aceptación, incluidas las 210 etiquetas.
 - [x] El código no nombra criterios de EST-01; con su archivo, las reglas aciertan las 210 etiquetas. Si una no se logra sin código específico, se informa como límite.
 - [x] `EST-01.yaml` pasa la validación, y el motor rechaza archivos en borrador, con pendientes o modificados.
 - [x] Cada ficha muestra origen y probabilidad por criterio, CIE-10, sexo y tipo de identificador con su valor N°231, y el hash del estudio.
 - [x] Los códigos N°231 se leen de las listas oficiales; un código desconocido se informa y los de sexo 3, 93 y 99 dejan en `sin_info` los criterios que dependen del sexo.
-- [x] Notas de prueba revisadas antes de ejecutar. Por decisión del autor (18-12), las revisaron 4 revisores independientes en vez del autor. Las de EST-02 las revisó una sesión aparte.
+- [x] Notas de prueba revisadas antes de ejecutar. Por decisión del autor (18-12), las revisaron 4 sesiones de IA independientes en vez del autor. Las de EST-02 las revisó otra sesión de IA.
 - [x] Los tres experimentos tienen hipótesis previa, corridas guardadas, tabla y errores; el README los resume con el análisis de errores por criterio y la curva de umbrales.
 - [x] EST-02 evaluado sin cambios de código después de ver sus notas.
 - [x] Sin clave de Jev, `procesar` no evalúa, y una nota que Jev no responde o que la barrera bloquea queda en `notas_sin_evaluar_<ID>.csv`. El README informa costo y segundos por nota de Jev (unos USD 0,00022 y 1,2 s).
