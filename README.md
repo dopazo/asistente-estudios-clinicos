@@ -1,5 +1,7 @@
 # Asistente de tamizaje para estudios clínicos
 
+> Solución al **desafío técnico de [Talento UC CHRISTUS](https://talento.ucchristus.ai/)**, problema 3: «Estudios clínicos: aviso al médico de un posible candidato».
+
 Lee una nota clínica, la compara con los criterios de un estudio y responde **posible candidato**, **no candidato** o **revisar**. Cada criterio muestra la frase exacta de la nota que lo respalda. Si la persona podría calificar, genera un aviso breve para su médico, que es quien decide.
 
 ```text
