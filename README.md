@@ -81,7 +81,7 @@ Ocultar datos personales → numerar las oraciones → preguntar al modelo por c
 - **La cita no se puede inventar.** El modelo elige el número de la oración y el código la copia.
 - **Ante la duda, «revisar».** Una respuesta vale desde 0,80 de probabilidad, o 0,90 si deja fuera a la persona.
 - **El código lee los números y las fechas** en la oración que eligió el modelo. Comparar 7,4 con 7,5 es aritmética.
-- **Cada estudio es un archivo.** Un modelo propone el borrador desde el texto de los criterios, y una persona lo revisa y aprueba. Agregar un estudio no requiere programar.
+- **Cada estudio es un archivo.** Los criterios vienen en texto libre, así que GPT-6 Luna (OpenAI) los estructura en un YAML, y una persona lo revisa y aprueba. Así se pueden agregar otros estudios sin cambiar el código.
 
 ## Resultados
 
@@ -128,7 +128,7 @@ El detalle del segundo estudio y el efecto de cambiar el mínimo de probabilidad
 - **Se oculta en el equipo, antes de todo:** nombres, teléfonos, correos y RUT.
 - **Hay una segunda revisión** antes de cada envío y de cada salida. Si encuentra un dato personal, la nota no se envía.
 - **Si el modelo que oculta nombres no carga, no se evalúa ninguna nota.**
-- **Qué sale del equipo:** la nota sin datos personales y los criterios, a Typesafe (Jev). A OpenAI, solo el texto de los criterios.
+- **Qué sale del equipo:** la nota sin datos personales y los criterios, a Typesafe (Jev). A OpenAI (GPT-6 Luna), solo el texto de los criterios.
 - **Con pacientes reales** haría falta un contrato con el proveedor y la aprobación del responsable de privacidad.
 
 ## Costo
@@ -136,7 +136,7 @@ El detalle del segundo estudio y el efecto de cambiar el mínimo de probabilidad
 | Uso | Costo |
 |---|---|
 | Evaluar una nota con Jev | USD 0,00024 (unos USD 0,24 por cada 1.000) |
-| Pasar los criterios de un estudio a un archivo, una vez | cerca de USD 0,001 |
+| Estructurar los criterios de un estudio con GPT-6 Luna, una vez | cerca de USD 0,001 |
 | Ocultar los nombres, en el equipo | USD 0 |
 
 Sin pagar se puede repetir la evaluación con las respuestas guardadas, pero no evaluar notas nuevas. La alternativa local (GLiDE-0.8B) acertó 5 de las 12 notas para desarrollar; Jev acertó 10.
