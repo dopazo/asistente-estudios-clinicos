@@ -28,7 +28,7 @@ Usted decide si conversa con el paciente.
 - **Prueba más exigente:** las notas del desafío siguen una misma plantilla, así que agregué 50 ficticias más difíciles: 12 para desarrollar y 38 para evaluar. La primera vez que mi asistente vio esas 38, acertó 29; palabras clave acertó 14.
 - **Costo:** USD 0,00024 por nota. En las notas probadas, ningún dato personal salió del equipo.
 
-EST-01 es el estudio de diabetes tipo 2 del desafío. Todos los datos son ficticios. Ver también el [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [especificación](docs/spec-asistente-estudios.md).
+EST-01 es el estudio de diabetes tipo 2 del desafío. Todos los datos son ficticios. Ver también el [diagrama interactivo](docs/arquitectura.html) (se descarga y se abre en el navegador) y la [especificación](docs/spec-asistente-estudios.md) usada durante el desarrollo.
 
 ## Probarlo sin clave
 
